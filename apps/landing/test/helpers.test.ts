@@ -18,10 +18,46 @@ import {
   premiumPrice,
 } from '../src/lib/pricing.ts';
 import { isNoindex, normalizePath } from '../src/lib/seo.ts';
+import { fillSeller, formatDocument, missingSellerFields, readSeller, SELLER_MARKER } from '../src/lib/seller.ts';
 import { simulateAlert } from '../src/lib/simulator.ts';
 
 // Intl formats BRL with a no-break space after "R$".
 const brl = (s: string) => s.replace(/R\$ /g, 'R$\u00a0');
+
+describe('seller', () => {
+  // Fake test values, not a real person.
+  const env = {
+    PUBLIC_SELLER_NAME: 'Fulano de Tal',
+    PUBLIC_SELLER_DOCUMENT: '111.222.333-44',
+    PUBLIC_SELLER_ADDRESS: 'Rua Exemplo, 100, S\u00e3o Paulo - SP',
+    PUBLIC_SELLER_EMAIL: 'suporte@example.com',
+  };
+
+  it('formats CPF and CNPJ, including the alphanumeric CNPJ', () => {
+    expect(formatDocument('11122233344')).toEqual({ kind: 'CPF', formatted: '111.222.333-44' });
+    expect(formatDocument('12.345.678/0001-95')).toEqual({ kind: 'CNPJ', formatted: '12.345.678/0001-95' });
+    expect(formatDocument('12abc34501de35')).toEqual({ kind: 'CNPJ', formatted: '12.ABC.345/01DE-35' });
+    expect(formatDocument('1234')).toBeNull();
+  });
+
+  it('treats empty values and placeholders as missing', () => {
+    expect(missingSellerFields(env)).toEqual([]);
+    expect(missingSellerFields({ ...env, PUBLIC_SELLER_NAME: '<PREENCHER>', PUBLIC_SELLER_EMAIL: ' ' })).toEqual([
+      'PUBLIC_SELLER_NAME',
+      'PUBLIC_SELLER_EMAIL',
+    ]);
+    expect(missingSellerFields({ ...env, PUBLIC_SELLER_DOCUMENT: '123' })).toHaveLength(1);
+    expect(readSeller({ ...env, PUBLIC_SELLER_ADDRESS: undefined })).toBeNull();
+  });
+
+  it('fills the marker with escaped text, or a notice without the variables', () => {
+    const seller = readSeller({ ...env, PUBLIC_SELLER_NAME: 'Fulano <Tal> & Cia' });
+    expect(fillSeller(`<p>${SELLER_MARKER}</p>`, seller)).toBe(
+      '<p>Fulano &lt;Tal&gt; &amp; Cia \u00b7 CPF 111.222.333-44 \u00b7 Rua Exemplo, 100, S\u00e3o Paulo - SP \u00b7 suporte@example.com</p>',
+    );
+    expect(fillSeller(`<p>${SELLER_MARKER}</p>`, null)).toContain('&lt;PREENCHER');
+  });
+});
 
 describe('links', () => {
   it('builds app URLs keeping a sub-path of the base', () => {

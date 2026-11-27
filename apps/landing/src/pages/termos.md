@@ -16,7 +16,7 @@ review: true
 
 ## Quem oferece o serviço
 
-`<PREENCHER: nome ou razão social, CPF ou CNPJ, endereço e e-mail de contato>`
+%%VENDEDOR%%
 
 ## Aceite destes termos
 

@@ -11,7 +11,7 @@ Legenda: 🔒 segredo (nunca no repositório) · ✏️ decisão ou dado não si
 - [x] ✏️⛔ Domínio final: `querorevisar.com.br` (decidido em 26/11/2026; a compra é o item R1 de `docs/fila-de-lancamento.md`). Usado em `WEB_ORIGINS`, `APP_URL`, `LANDING_URL`, e-mails e back_url do Mercado Pago.
 - [ ] ✏️ E-mail remetente (sugestão: `alertas@querorevisar.com.br` e `suporte@querorevisar.com.br`) e e-mail de suporte.
 - [ ] ✏️⛔ Texto da Política de privacidade e dos Termos de uso (LGPD).
-- [ ] ✏️ CNPJ ou CPF do vendedor (necessário para a conta do Mercado Pago e para os termos).
+- [x] ✏️ Quem vende: **CPF (pessoa física) por enquanto** (decidido em 27/11/2026; migrar para CNPJ depois, com um contador). Nome, CPF e endereço vão nas variáveis `SELLER_NAME`/`SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT`/`SELLER_ADDRESS` do GitHub, nunca no repositório (item C10 da fila).
 
 ## Supabase (dev e prod)
 
@@ -103,7 +103,7 @@ Os workflows em `.github/workflows/` leem **variables** (não sigilosas) e **sec
 - [x] ✏️ Plano anual: decidido em 26/11/2026 (R$ 149/ano = 10 × R$ 14,90). Implementado na API (`?interval=annual`, `MP_PREMIUM_ANNUAL_PRICE_CENTS`), no app (Conta) e na landing. Falta testar no sandbox do Mercado Pago (V9). Texto novo no app, para revisão: botão "Assinar por R$ 149/ano · R$ 12,42 por mês" na tela Conta. O botão "Assinar" da landing ainda não leva o anual escolhido ao app (o app abre o checkout mensal por padrão).
 - [ ] ✏️ Botão "Apple" do protótipo da landing está escondido (`FEATURES.appleLogin`, decisão D07). Ligar junto com a flag `apple_login`.
 - [ ] ✏️ "175 itens" (faixa de números e plano grátis) é o texto do protótipo; `data/catalog.json` tem 196 itens hoje. Confirmar o número.
-- [ ] ✏️ Textos novos sem protótipo, para revisão: banner "Cookies de análise" ("Usamos cookies de análise para entender como o site é usado. Nenhum dado pessoal é enviado…", "Recusar", "Aceitar"), bloco "Rever escolha" em `/privacidade`, página 404 ("Página não encontrada"), título "Grátis e Premium" em `/precos`, "Fale com a gente" em `/ajuda`, link "Pular para o conteúdo" (acessibilidade).
+- [ ] ✏️ Textos novos sem protótipo, para revisão: linha de identificação de quem vende no rodapé ("Nome · CPF 000.000.000-00 · Endereço · e-mail", também em `/privacidade` e `/termos`), banner "Cookies de análise" ("Usamos cookies de análise para entender como o site é usado. Nenhum dado pessoal é enviado…", "Recusar", "Aceitar"), bloco "Rever escolha" em `/privacidade`, página 404 ("Página não encontrada"), título "Grátis e Premium" em `/precos`, "Fale com a gente" em `/ajuda`, link "Pular para o conteúdo" (acessibilidade).
 - [ ] 🔒 `PUBLIC_POSTHOG_KEY` da landing (sem ela não há banner nem analytics). ✏️ `PUBLIC_POSTHOG_HOST` é opcional (padrão `https://us.i.posthog.com`) e ainda não está em `env/landing.env.example`. No projeto PostHog, ativar "Discard client IP data" (LGPD).
 - [ ] ✏️ `PUBLIC_SITE_URL` e `PUBLIC_APP_URL` de produção no build da landing (canonical, Open Graph, sitemap e robots usam `PUBLIC_SITE_URL`).
 - Integração com o app (F06): a landing abre `PUBLIC_APP_URL/entrar` com `?mode=signup`, `?provider=google|apple`, `&plan=premium` e o e-mail digitado no fragmento (`#email=…`, nunca na query). O app precisa ler o fragmento e limpá-lo com `history.replaceState` antes de iniciar o PostHog. O botão "Consultar placa" de `/precos` abre `PUBLIC_APP_URL/consultas`.

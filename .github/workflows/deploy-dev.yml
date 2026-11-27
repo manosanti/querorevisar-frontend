@@ -132,6 +132,10 @@ jobs:
           SENTRY_PROJECT_WEB: ${{ vars.SENTRY_PROJECT_WEB }}
           PUBLIC_APP_URL: ${{ vars.DEV_APP_URL }}
           PUBLIC_SITE_URL: ${{ vars.DEV_LANDING_URL }}
+          PUBLIC_SELLER_NAME: ${{ vars.SELLER_NAME }}
+          PUBLIC_SELLER_DOCUMENT: ${{ secrets.SELLER_DOCUMENT }}
+          PUBLIC_SELLER_ADDRESS: ${{ secrets.SELLER_ADDRESS }}
+          PUBLIC_SELLER_EMAIL: ${{ vars.SELLER_EMAIL }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

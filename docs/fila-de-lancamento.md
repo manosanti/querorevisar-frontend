@@ -31,7 +31,7 @@ Legenda: 👤 você · 🤖 Claude · 👥 juntos.
 Pronto quando: a decisão está escrita no próprio item, no lugar do `?`.
 
 - [x] **D1 · Domínio.** Decisão: `querorevisar.com.br` (26/11/2026). A compra é o item R1.
-- [ ] **D2 · Quem vende.** CNPJ ou CPF, nome ou razão social e endereço. Usados no Registro.br, no Mercado Pago, nos termos e no rodapé. Decisão (26/11/2026): ainda não será apresentado; fica pendente (bloqueia R1, 3F, J1, J2 e C10).
+- [x] **D2 · Quem vende.** CNPJ ou CPF, nome ou razão social e endereço. Usados no Registro.br, no Mercado Pago, nos termos e no rodapé. Decisão (27/11/2026): **CPF (pessoa física) por enquanto**; migrar para CNPJ depois, com um contador. Os dados nunca entram no repositório: vão nas variáveis `SELLER_NAME` e `SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT` e `SELLER_ADDRESS` (G2 e G3). Na troca para CNPJ: trocar o titular do domínio no Registro.br, ver com o Mercado Pago a conta de pessoa jurídica e atualizar esses quatro valores.
 - [x] **D3 · Consulta por placa no lançamento.** (a) Lançar sem consultas pagas. A FIPE continua grátis. A oferta do Premium perde "cadastro por placa" e "2 créditos de consulta por mês", que dependem do mesmo fornecedor. (b) Contratar um fornecedor de `docs/vehicle-data.md`. Decisão (26/11/2026): opção (b), fornecedor ainda a escolher pelo dono. A consulta é paga: sem plano, o usuário paga em créditos; no Premium, usa primeiro os 2 créditos mensais. Até o contrato, a produção recusa a consulta (C5).
 - [x] **D4 · Plano anual (R$ 149/ano, anunciado na landing).** Criar no app e no Mercado Pago ou tirar da landing. Decisão (26/11/2026): criar o plano anual no app e no Mercado Pago (C9, feito no código).
 - [x] **D5 · Login com Google no lançamento.** Sim (item 3I) ou não (o botão sai, item C8). Decisão (26/11/2026): sim, Google no lançamento (item 3I). O C8 não é necessário.
@@ -68,7 +68,7 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 - [ ] **C7 · Backup sem alarme falso.** `backup.yml` e `restore-test.yml` terminam verdes, com aviso, enquanto não houver banco de produção. O backup sai do environment `production` e vai para um environment `backup`, porque com aprovação manual ele ficaria esperando alguém aprovar todo dia. Pronto quando: uma execução manual sem segredos termina verde com o aviso. _Estado (26/11/2026): código pronto e a verificação de segredos foi simulada localmente (sai o aviso e `ready=false`). Falta a execução manual no GitHub (Actions → backup → Run workflow), que só existe depois que estes workflows chegarem à branch padrão; por isso o item continua aberto._
 - [x] **C8 · Google conforme D5.** _Não necessário: D5 = sim, o botão fica._ Se a decisão for "não", o botão sai do app e da landing. Pronto quando: o e2e do login passa sem o botão.
 - [x] **C9 · Plano anual conforme D4.** Criado: API (`?interval=annual`, migração V3, `MP_PREMIUM_ANNUAL_PRICE_CENTS`), app (botão na Conta) e landing (preço de `@qr/core`). Pronto quando: o teste `annual premium lasts 12 months` passa; a prova no Mercado Pago real é o V9 e o F4.
-- [ ] **C10 · Identificação de quem vende** (depois de D2). Nome, CNPJ ou CPF, endereço e e-mail no rodapé da landing (Decreto 7.962/2013). Pronto quando: aparece em todas as páginas do build da landing.
+- [x] **C10 · Identificação de quem vende** (depois de D2). Nome, CNPJ ou CPF, endereço e e-mail no rodapé da landing e no lugar de `%%VENDEDOR%%` em `/privacidade` e `/termos` (Decreto 7.962/2013 e LGPD), vindos das variáveis `PUBLIC_SELLER_*` do build. Pronto quando: o build com `PUBLIC_SELLER_*` mostra a linha em todas as páginas, e o build de produção (`PUBLIC_SITE_URL=https://querorevisar.com.br`) sem elas falha.
 - [x] **C11 · Chaves VAPID.** Um script gera o par sem dependência externa. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`.
 - [x] **C12 · E-mails do Supabase em português.** Modelos de confirmação, código ou link de acesso, troca de e-mail e redefinição de senha em `infra/supabase/templates/`, para colar no painel (3A). Os textos são novos, então passam pela sua revisão (J4; a lista está em `PENDENCIAS.md`). _Não verificado: sem Docker aqui, o Supabase local não subiu, e as variáveis vêm da documentação conhecida (supabase.com estava fora da rede da sessão)._
 - [x] **C13 · Preços conforme D6** _(não necessário agora: D6 manteve os valores)_ (só se algum valor mudar). `packages/core`, `CREDIT_UNIT_PRICE_CENTS`, `MP_PREMIUM_PRICE_CENTS` e a landing com os mesmos valores. Pronto quando: os testes de preço passam e a landing mostra o que o app cobra.
@@ -140,7 +140,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3F. Mercado Pago
 
-- [ ] Ter uma conta de vendedor em nome de D2, com **chave Pix cadastrada**. Sem chave, o Pix não gera QR.
+- [ ] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR.
 - [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`).
 - [ ] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`.
 - [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`.
@@ -211,8 +211,8 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 
 ## 6. Jurídico e conteúdo (👤, com apoio 🤖)
 
-- [ ] **J1 · Política de privacidade.** Preencher os 13 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md`, de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`.
-- [ ] **J2 · Termos de uso.** Preencher os 16 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`.
+- [ ] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`.
+- [ ] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`.
 - [ ] **J3 · 🤖 Publicar as duas páginas.** Tirar `review: true` e as duas rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`. Pronto quando: as duas páginas estão no sitemap do build.
 - [ ] **J4 · Revisar os textos novos.** E-mail de suporte em `/ajuda`, banner de cookies, página 404, "Grátis e Premium", "Fale com a gente" e os modelos de e-mail do C12.
 - [ ] **J5 · Nota fiscal.** Combinar com um contador como emitir nota das vendas. Fica fora do código, mas sem isso não dá para vender.
@@ -288,6 +288,8 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 | `EMAIL_FROM` (C4)                    | `QueroRevisar <alertas@querorevisar.com.br>` (D7) |
 | `VEHICLE_DATA_PROVIDER` (C4, D3 = b) | nome do fornecedor                                |
 | `VEHICLE_DATA_BASE_URL` (C4, D3 = b) | URL da API do fornecedor                          |
+| `SELLER_NAME`                        | seu nome completo (D2)                            |
+| `SELLER_EMAIL`                       | e-mail de contato do rodapé (D7)                  |
 | `SENTRY_ORG`                         | 3G (não criar sem Sentry)                         |
 | `SENTRY_PROJECT_WEB`                 | 3G (não criar sem Sentry)                         |
 | `ADS_MODE`                           | `off` até o AdSense                               |
@@ -319,6 +321,8 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 | `R2_ACCESS_KEY_ID`               | 3D                                                                    |
 | `R2_SECRET_ACCESS_KEY`           | 3D                                                                    |
 | `BACKUP_AGE_PUBLIC_KEY`          | 3D (`age1…`)                                                          |
+| `SELLER_DOCUMENT`                | seu CPF (D2); aparece no site, mas não nos logs                       |
+| `SELLER_ADDRESS`                 | endereço que vai no rodapé e nos termos (D2)                          |
 | `BACKUP_AGE_PRIVATE_KEY`         | só no environment `restore-drill`, se D9 = chave do teste             |
 
 ### B3. Secret Manager (Google Cloud)
