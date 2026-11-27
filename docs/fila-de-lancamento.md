@@ -31,7 +31,7 @@ Legenda: 👤 você · 🤖 Claude · 👥 juntos.
 Pronto quando: a decisão está escrita no próprio item, no lugar do `?`.
 
 - [x] **D1 · Domínio.** Decisão: `querorevisar.com.br` (26/11/2026). A compra é o item R1.
-- [x] **D2 · Quem vende.** CNPJ ou CPF, nome ou razão social e endereço. Usados no Registro.br, no Mercado Pago, nos termos e no rodapé. Decisão (27/11/2026): **CPF (pessoa física) por enquanto**; migrar para CNPJ depois, com um contador. Os dados nunca entram no repositório: vão nas variáveis `SELLER_NAME` e `SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT` e `SELLER_ADDRESS` (G2 e G3). Na troca para CNPJ: trocar o titular do domínio no Registro.br, ver com o Mercado Pago a conta de pessoa jurídica e atualizar esses quatro valores.
+- [x] **D2 · Quem vende.** CNPJ ou CPF, nome ou razão social e endereço. Usados no Registro.br, no Mercado Pago, nos termos e no rodapé. Decisão (27/11/2026): **CPF (pessoa física) por enquanto**; migrar para CNPJ depois, com um contador (provavelmente ME, porque app por assinatura não costuma caber no MEI). O endereço pode ser comercial, como um escritório virtual, para não publicar o de casa. Os dados nunca entram no repositório: vão nas variáveis `SELLER_NAME` e `SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT` e `SELLER_ADDRESS` (G2 e G3). Na troca para CNPJ: trocar o titular do domínio no Registro.br, ver com o Mercado Pago a conta de pessoa jurídica e atualizar esses quatro valores.
 - [x] **D3 · Consulta por placa no lançamento.** (a) Lançar sem consultas pagas. A FIPE continua grátis. A oferta do Premium perde "cadastro por placa" e "2 créditos de consulta por mês", que dependem do mesmo fornecedor. (b) Contratar um fornecedor de `docs/vehicle-data.md`. Decisão (26/11/2026): opção (b), fornecedor ainda a escolher pelo dono. A consulta é paga: sem plano, o usuário paga em créditos; no Premium, usa primeiro os 2 créditos mensais. Até o contrato, a produção recusa a consulta (C5).
 - [x] **D4 · Plano anual (R$ 149/ano, anunciado na landing).** Criar no app e no Mercado Pago ou tirar da landing. Decisão (26/11/2026): criar o plano anual no app e no Mercado Pago (C9, feito no código).
 - [x] **D5 · Login com Google no lançamento.** Sim (item 3I) ou não (o botão sai, item C8). Decisão (26/11/2026): sim, Google no lançamento (item 3I). O C8 não é necessário.
@@ -322,7 +322,7 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 | `R2_SECRET_ACCESS_KEY`           | 3D                                                                    |
 | `BACKUP_AGE_PUBLIC_KEY`          | 3D (`age1…`)                                                          |
 | `SELLER_DOCUMENT`                | seu CPF (D2); aparece no site, mas não nos logs                       |
-| `SELLER_ADDRESS`                 | endereço que vai no rodapé e nos termos (D2)                          |
+| `SELLER_ADDRESS`                 | endereço no rodapé e nos termos (D2); pode ser comercial              |
 | `BACKUP_AGE_PRIVATE_KEY`         | só no environment `restore-drill`, se D9 = chave do teste             |
 
 ### B3. Secret Manager (Google Cloud)
