@@ -30,7 +30,7 @@ val localdb: SourceSet = sourceSets.create("localdb")
 dependencyManagement {
     imports {
         // Postgres binaries used by zonky (tests without Docker and `localDb`).
-        mavenBom("io.zonky.test.postgres:embedded-postgres-binaries-bom:18.7.0")
+        mavenBom("io.zonky.test.postgres:embedded-postgres-binaries-bom:19.0.0")
     }
 }
 
