@@ -135,7 +135,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3E. Resend
 
-- [ ] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**.
+- [x] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**. _Feito em 01/12/2026: domínio **Verified** na região São Paulo (`sa-east-1`), com a infraestrutura Forge da Resend. A configuração automática criou na Cloudflare o DKIM `resend._domainkey` e os CNAME `send` e `rsend` (`*.forge.rmta.net`) no lugar de MX e TXT; o DMARC foi acrescentado à mão._
 - [ ] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B).
 
 ### 3F. Mercado Pago
