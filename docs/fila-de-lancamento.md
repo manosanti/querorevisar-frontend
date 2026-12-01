@@ -36,10 +36,10 @@ Pronto quando: a decisão está escrita no próprio item, no lugar do `?`.
 - [x] **D4 · Plano anual (R$ 149/ano, anunciado na landing).** Criar no app e no Mercado Pago ou tirar da landing. Decisão (26/11/2026): criar o plano anual no app e no Mercado Pago (C9, feito no código).
 - [x] **D5 · Login com Google no lançamento.** Sim (item 3I) ou não (o botão sai, item C8). Decisão (26/11/2026): sim, Google no lançamento (item 3I). O C8 não é necessário.
 - [x] **D6 · Preços e créditos.** Premium R$ 14,90/mês. Crédito avulso R$ 4,90. Pacotes: 5 = R$ 21,90, 12 = R$ 47,90 e 30 = R$ 104,90. Créditos por consulta: laudo 6, leilão 3, restrições 2, débitos 2, dados da placa 1. Os créditos não expiram. Confirmar ou mudar. Decisão (26/11/2026): manter os valores por enquanto; o dono fará os cálculos e ajustará depois. O C13 não é necessário agora.
-- [ ] **D7 · E-mails.** Remetente (sugestão: `alertas@querorevisar.com.br`) e suporte (sugestão: `suporte@querorevisar.com.br`, recebido pelo item R4). Decisão: ?
-- [ ] **D8 · Repositório.** Continua público ou vira privado. No plano grátis, um repositório privado limita o GitHub Actions a 2.000 min/mês. Decisão: ?
-- [ ] **D9 · Teste mensal de restauração.** Chave age só para o teste, guardada no GitHub, ou restauração local uma vez por mês (nesse caso o agendamento do `restore-test.yml` é desligado). Decisão: ?
-- [ ] **D10 · Regras em aberto.** Compra só com conta de e-mail (hoje é assim). Estorno de créditos (hoje é revisão manual). Contraste do token `--subtle`. "175 itens" (o catálogo tem 196). Decisão: ?
+- [x] **D7 · E-mails.** Remetente e suporte. Decisão (01/12/2026): os e-mails automáticos saem de `alertas@querorevisar.com.br` pela Resend, que só precisa dos registros DNS da 3E, sem caixa de e-mail. Suporte e contato: `contato.querorevisar@gmail.com` (rodapé, `/ajuda` e `VAPID_SUBJECT`).
+- [x] **D8 · Repositório.** Continua público ou vira privado. Decisão (01/12/2026): **público** (vai para o portfólio). Os logs do GitHub Actions também são públicos: por isso CPF e endereço vão como segredos (C10).
+- [x] **D9 · Teste mensal de restauração.** Decisão (01/12/2026): **automático**. O backup é cifrado para uma chave age só: a pública vai em `BACKUP_AGE_PUBLIC_KEY`, a privada em `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill`, e uma cópia do arquivo da chave fica fora da nuvem (gerenciador de senhas), para restaurar mesmo sem o GitHub. O risco extra é pequeno: o GitHub já guarda a URL do banco de produção.
+- [x] **D10 · Regras em aberto.** Decisão (01/12/2026): compra continua exigindo conta com e-mail; estorno de créditos continua com revisão manual (a compra vira `refunded` e os créditos não saem sozinhos); `--subtle` escurece para `#767676` (contraste AA, e o teste de acessibilidade volta a checar contraste); o número de itens da landing vem de `data/catalog.json` (hoje 196).
 
 ## 1. Código (🤖, em paralelo às etapas 2 a 4)
 
@@ -79,7 +79,7 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 - [ ] **R1 · Comprar `querorevisar.com.br`** no Registro.br, em nome de D2. Pronto quando: o domínio aparece ativo na sua conta do Registro.br.
 - [ ] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers.
 - [ ] **R3 · Apontar o DNS.** No Registro.br, trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`.
-- [ ] **R4 · Caixa de suporte** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `suporte@querorevisar.com.br` para o seu e-mail. A Resend só envia: sem esse encaminhamento, ninguém recebe a resposta de um cliente. Pronto quando: um e-mail de teste chega.
+- [ ] **R4 · Respostas aos e-mails** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `alertas@querorevisar.com.br` para `contato.querorevisar@gmail.com` (D7). A Resend só envia: sem esse encaminhamento, a resposta de um cliente a um alerta se perde. Pronto quando: um e-mail de teste para `alertas@querorevisar.com.br` chega no Gmail.
 
 ## 3. Contas e serviços (👤)
 
@@ -131,7 +131,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
   - bucket `querorevisar-backups` → `R2_BUCKET`;
   - endpoint `https://<account-id>.r2.cloudflarestorage.com` → `R2_ENDPOINT`;
   - token do R2 com _Object Read & Write_ só nesse bucket → `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`.
-- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`. O arquivo com a chave privada fica fora da nuvem (pendrive ou gerenciador de senhas), conforme D9.
+- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas).
 
 ### 3E. Resend
 
@@ -172,13 +172,13 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3J. Push (VAPID)
 
-- [ ] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` recebe `mailto:` seguido do e-mail de suporte (D7).
+- [ ] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` já tem o padrão `mailto:contato.querorevisar@gmail.com` no deploy (D7).
 
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [ ] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`.
 - [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas.
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill`, e só se a decisão de D9 for a chave do teste.
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9).
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
@@ -238,7 +238,7 @@ Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passar
 - [ ] **F5 ·** Alertas: rodar `gcloud scheduler jobs run qr-daily --location=southamerica-east1` e depois `gcloud scheduler jobs run qr-send-alerts --location=southamerica-east1`, com um veículo que tenha item vencido. O push e o e-mail chegam.
 - [ ] **F6 ·** Consultas conforme D3, como no V12.
 - [ ] **F7 ·** Excluir a conta de teste: ela some do Supabase de produção.
-- [ ] **F8 ·** Backup: rodar o `backup` manualmente (Actions → backup → Run workflow) e conferir que o arquivo aparece no R2. Restaurar uma vez, conforme D9: `restore-test` verde, ou `infra/backup/restore.sh` local mostrando a contagem de veículos e registros.
+- [ ] **F8 ·** Backup: rodar o `backup` manualmente (Actions → backup → Run workflow) e conferir que o arquivo aparece no R2. Restaurar uma vez (D9): Actions → restore-test → Run workflow termina verde, sem o aviso "Nothing was restored".
 - [ ] **F9 ·** O alerta de orçamento de US$ 1 está ativo (3C).
 - [ ] **F10 ·** `node scripts/check-launch-queue.ts --final` não acusa nenhum item aberto.
 
@@ -268,37 +268,37 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 
 ### B1. GitHub Variables
 
-| Nome                                 | Valor                                             |
-| ------------------------------------ | ------------------------------------------------- |
-| `GCP_PROJECT_ID`                     | ID do projeto (3C)                                |
-| `GCP_DEPLOY_SERVICE_ACCOUNT`         | `qr-deploy@<ID>.iam.gserviceaccount.com`          |
-| `GCP_SCHEDULER_SERVICE_ACCOUNT`      | `qr-scheduler@<ID>.iam.gserviceaccount.com`       |
-| `GCP_RUNTIME_SERVICE_ACCOUNT` (C4)   | `qr-api-runtime@<ID>.iam.gserviceaccount.com`     |
-| `CLOUDFLARE_ACCOUNT_ID`              | 3D                                                |
-| `DEV_API_URL`                        | Anexo A                                           |
-| `DEV_APP_URL`                        | `https://main.querorevisar-app.pages.dev`         |
-| `DEV_LANDING_URL`                    | `https://main.querorevisar-site.pages.dev`        |
-| `DEV_SUPABASE_URL`                   | `https://ldfmadfpdhwpxvhrggin.supabase.co`        |
-| `PROD_API_URL`                       | Anexo A                                           |
-| `PROD_APP_URL`                       | `https://app.querorevisar.com.br`                 |
-| `PROD_LANDING_URL`                   | `https://querorevisar.com.br`                     |
-| `PROD_SUPABASE_URL`                  | `https://<ref de produção>.supabase.co`           |
-| `VAPID_PUBLIC_KEY`                   | 3J                                                |
-| `VAPID_SUBJECT` (C4)                 | `mailto:` + e-mail de suporte (D7)                |
-| `EMAIL_FROM` (C4)                    | `QueroRevisar <alertas@querorevisar.com.br>` (D7) |
-| `VEHICLE_DATA_PROVIDER` (C4, D3 = b) | nome do fornecedor                                |
-| `VEHICLE_DATA_BASE_URL` (C4, D3 = b) | URL da API do fornecedor                          |
-| `SELLER_NAME`                        | seu nome completo (D2)                            |
-| `SELLER_EMAIL`                       | e-mail de contato do rodapé (D7)                  |
-| `SENTRY_ORG`                         | 3G (não criar sem Sentry)                         |
-| `SENTRY_PROJECT_WEB`                 | 3G (não criar sem Sentry)                         |
-| `ADS_MODE`                           | `off` até o AdSense                               |
-| `ADSENSE_CLIENT`                     | não criar até o AdSense                           |
-| `ADSENSE_SLOT_ITENS`                 | não criar até o AdSense                           |
-| `ADSENSE_SLOT_HISTORICO`             | não criar até o AdSense                           |
-| `ADSENSE_SLOT_CONTA`                 | não criar até o AdSense                           |
-| `R2_ENDPOINT`                        | `https://<account-id>.r2.cloudflarestorage.com`   |
-| `R2_BUCKET`                          | `querorevisar-backups`                            |
+| Nome                                 | Valor                                               |
+| ------------------------------------ | --------------------------------------------------- |
+| `GCP_PROJECT_ID`                     | ID do projeto (3C)                                  |
+| `GCP_DEPLOY_SERVICE_ACCOUNT`         | `qr-deploy@<ID>.iam.gserviceaccount.com`            |
+| `GCP_SCHEDULER_SERVICE_ACCOUNT`      | `qr-scheduler@<ID>.iam.gserviceaccount.com`         |
+| `GCP_RUNTIME_SERVICE_ACCOUNT` (C4)   | `qr-api-runtime@<ID>.iam.gserviceaccount.com`       |
+| `CLOUDFLARE_ACCOUNT_ID`              | 3D                                                  |
+| `DEV_API_URL`                        | Anexo A                                             |
+| `DEV_APP_URL`                        | `https://main.querorevisar-app.pages.dev`           |
+| `DEV_LANDING_URL`                    | `https://main.querorevisar-site.pages.dev`          |
+| `DEV_SUPABASE_URL`                   | `https://ldfmadfpdhwpxvhrggin.supabase.co`          |
+| `PROD_API_URL`                       | Anexo A                                             |
+| `PROD_APP_URL`                       | `https://app.querorevisar.com.br`                   |
+| `PROD_LANDING_URL`                   | `https://querorevisar.com.br`                       |
+| `PROD_SUPABASE_URL`                  | `https://<ref de produção>.supabase.co`             |
+| `VAPID_PUBLIC_KEY`                   | 3J                                                  |
+| `VAPID_SUBJECT` (C4)                 | padrão `mailto:contato.querorevisar@gmail.com` (D7) |
+| `EMAIL_FROM` (C4)                    | `QueroRevisar <alertas@querorevisar.com.br>` (D7)   |
+| `VEHICLE_DATA_PROVIDER` (C4, D3 = b) | nome do fornecedor                                  |
+| `VEHICLE_DATA_BASE_URL` (C4, D3 = b) | URL da API do fornecedor                            |
+| `SELLER_NAME`                        | seu nome completo (D2)                              |
+| `SELLER_EMAIL`                       | `contato.querorevisar@gmail.com` (D7)               |
+| `SENTRY_ORG`                         | 3G (não criar sem Sentry)                           |
+| `SENTRY_PROJECT_WEB`                 | 3G (não criar sem Sentry)                           |
+| `ADS_MODE`                           | `off` até o AdSense                                 |
+| `ADSENSE_CLIENT`                     | não criar até o AdSense                             |
+| `ADSENSE_SLOT_ITENS`                 | não criar até o AdSense                             |
+| `ADSENSE_SLOT_HISTORICO`             | não criar até o AdSense                             |
+| `ADSENSE_SLOT_CONTA`                 | não criar até o AdSense                             |
+| `R2_ENDPOINT`                        | `https://<account-id>.r2.cloudflarestorage.com`     |
+| `R2_BUCKET`                          | `querorevisar-backups`                              |
 
 ### B2. GitHub Secrets
 
@@ -323,7 +323,7 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 | `BACKUP_AGE_PUBLIC_KEY`          | 3D (`age1…`)                                                          |
 | `SELLER_DOCUMENT`                | seu CPF (D2); aparece no site, mas não nos logs                       |
 | `SELLER_ADDRESS`                 | endereço no rodapé e nos termos (D2); pode ser comercial              |
-| `BACKUP_AGE_PRIVATE_KEY`         | só no environment `restore-drill`, se D9 = chave do teste             |
+| `BACKUP_AGE_PRIVATE_KEY`         | só no environment `restore-drill` (D9)                                |
 
 ### B3. Secret Manager (Google Cloud)
 
