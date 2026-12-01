@@ -118,7 +118,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 ### 3C. Google Cloud
 
 - [x] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto. _Feito em 01/12/2026: ID `querorevisar-app` (o `querorevisar` já era de outra conta), número `184060573167`; o faturamento está numa conta Google do dono, e o `contato.querorevisar@gmail.com` entra como Owner._
-- [ ] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. Pronto quando: o orçamento aparece na lista.
+- [ ] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. O bloco [D5](#d5-segredos-no-secret-manager) cria esse orçamento junto com os segredos. Pronto quando: o orçamento aparece na lista.
 - [x] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`. _Feito em 01/12/2026: a conferência mostrou as 7 APIs, o repositório `querorevisar`, as 3 contas e o provedor `ACTIVE`._
 - [ ] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3.
 
@@ -481,10 +481,55 @@ curl -fsS -X POST -H "X-Internal-Token: $TOKEN" "$API/internal/jobs/send-alerts"
 
 ### D5. Segredos no Secret Manager
 
-Prefira o console (Security → Secret Manager → Create secret), que não deixa o valor no histórico do terminal. Pelo Cloud Shell:
+Rode no Cloud Shell do projeto, como o bloco D1: copie só o que está **dentro** do bloco. Ele grava `~/qr-finish.sh` e roda com o ID da conta de faturamento e, se quiser, o ID do projeto (padrão `querorevisar-app`). Faz três coisas, e pode rodar de novo (o que já existe é pulado):
+
+1. Cria os segredos do [Anexo B3](#b3-secret-manager-google-cloud) com `<SEM_TOKEN>`. O `qr-dev-internal-token` já sai com 64 caracteres aleatórios.
+2. Pergunta o valor do `qr-resend` e do `qr-fipe-token`. O que você digita não aparece na tela nem fica no histórico; Enter vazio pula.
+3. Cria o orçamento `QueroRevisar` (US$ 1, ou R$ 5 se a conta de faturamento for em reais) com alertas em 50%, 90% e 100%.
 
 ```bash
-printf '%s' '<valor>' | gcloud secrets create qr-prod-database-url --data-file=-
-printf '%s' '<novo valor>' | gcloud secrets versions add qr-prod-database-url --data-file=-   # trocar depois
-gcloud secrets list --format='value(name)'
+cat > ~/qr-finish.sh <<'EOF'
+set -euo pipefail
+BILLING_ACCOUNT="$1"
+PROJECT_ID="${2:-querorevisar-app}"
+exists() { "$@" >/dev/null 2>&1; }
+gcloud config set project "$PROJECT_ID"
+
+for s in qr-dev-database-url qr-prod-database-url qr-dev-database-direct-url qr-prod-database-direct-url \
+  qr-dev-supabase-service-role qr-prod-supabase-service-role qr-dev-mp-access-token qr-prod-mp-access-token \
+  qr-dev-mp-webhook-secret qr-prod-mp-webhook-secret qr-vapid-private qr-resend qr-sentry-api \
+  qr-vehicle-data-api-key qr-fipe-token; do
+  exists gcloud secrets describe "$s" || printf '%s' '<SEM_TOKEN>' | gcloud secrets create "$s" --data-file=-
+done
+exists gcloud secrets describe qr-dev-internal-token \
+  || openssl rand -hex 32 | tr -d '\n' | gcloud secrets create qr-dev-internal-token --data-file=-
+
+for s in qr-resend qr-fipe-token; do
+  read -rsp "Valor de $s (Enter vazio pula): " v; echo
+  if [ -n "$v" ]; then printf '%s' "$v" | gcloud secrets versions add "$s" --data-file=- >/dev/null && echo "$s gravado"; fi
+  unset v
+done
+
+gcloud services enable billingbudgets.googleapis.com
+sleep 30 # API recém-ativada
+CUR=$(gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)')
+if [ "${CUR:-USD}" = BRL ]; then AMOUNT=5.00BRL; else AMOUNT="1.00${CUR:-USD}"; fi
+if [ -z "$(gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --filter='displayName=QueroRevisar' --format='value(name)')" ]; then
+  gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name=QueroRevisar --budget-amount="$AMOUNT" \
+    --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+fi
+
+echo
+echo "== Conferência: os 16 segredos e o orçamento"
+gcloud secrets list --format='value(name)' | sort
+gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" \
+  --format='value(displayName,amount.specifiedAmount.units,amount.specifiedAmount.currencyCode)'
+EOF
+bash ~/qr-finish.sh SEU-ID-DE-FATURAMENTO
+```
+
+Para trocar um valor depois (por exemplo, quando o Supabase de produção existir), use o painel: Security → Secret Manager → o segredo → **New version**. Pelo terminal, prefira `read -rs v` a colar o valor na linha de comando:
+
+```bash
+read -rs v; printf '%s' "$v" | gcloud secrets versions add qr-prod-database-url --data-file=-; unset v
 ```
