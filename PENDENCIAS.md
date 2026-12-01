@@ -9,9 +9,9 @@ Legenda: 🔒 segredo (nunca no repositório) · ✏️ decisão ou dado não si
 ## Domínio e marca
 
 - [x] ✏️⛔ Domínio final: `querorevisar.com.br` (decidido em 26/11/2026; a compra é o item R1 de `docs/fila-de-lancamento.md`). Usado em `WEB_ORIGINS`, `APP_URL`, `LANDING_URL`, e-mails e back_url do Mercado Pago.
-- [ ] ✏️ E-mail remetente (sugestão: `alertas@querorevisar.com.br` e `suporte@querorevisar.com.br`) e e-mail de suporte.
+- [x] ✏️ E-mails (D7, decidido em 01/12/2026): remetente `alertas@querorevisar.com.br` (Resend) e suporte `contato.querorevisar@gmail.com`.
 - [ ] ✏️⛔ Texto da Política de privacidade e dos Termos de uso (LGPD).
-- [ ] ✏️ CNPJ ou CPF do vendedor (necessário para a conta do Mercado Pago e para os termos).
+- [x] ✏️ Quem vende: **CPF (pessoa física) por enquanto** (decidido em 27/11/2026; migrar para CNPJ depois, com um contador). Nome, CPF e endereço vão nas variáveis `SELLER_NAME`/`SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT`/`SELLER_ADDRESS` do GitHub, nunca no repositório (item C10 da fila).
 
 ## Supabase (dev e prod)
 
@@ -90,7 +90,7 @@ Os workflows em `.github/workflows/` leem **variables** (não sigilosas) e **sec
 - [ ] 🔒 Secrets: `GCP_WORKLOAD_IDENTITY_PROVIDER`, `CLOUDFLARE_API_TOKEN`, `DEV_SUPABASE_ANON_KEY`, `PROD_SUPABASE_ANON_KEY`, `DEV_DATABASE_JDBC_URL`/`_USER`/`_PASSWORD`, `PROD_DATABASE_JDBC_URL`/`_USER`/`_PASSWORD`, `PROD_DATABASE_DIRECT_URL`, `SENTRY_DSN_WEB`, `SENTRY_AUTH_TOKEN`, `POSTHOG_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_AGE_PUBLIC_KEY`.
 - [ ] 🔒 Secret Manager (Cloud Run, referenciados no `gcloud run deploy`): `qr-{dev,prod}-database-url`, `qr-{dev,prod}-supabase-service-role`, `qr-{dev,prod}-mp-access-token`, `qr-{dev,prod}-mp-webhook-secret`, `qr-vapid-private`, `qr-resend`, `qr-sentry-api`.
 - [ ] ✏️ Projetos da Cloudflare Pages: `querorevisar-app` (web) e `querorevisar-site` (landing). Repositório do Artifact Registry: `querorevisar` em `southamerica-east1`.
-- [ ] ✏️⛔ Teste mensal de restauração (`restore-test.yml`): precisa da chave **privada** do age no environment `restore-drill` (`BACKUP_AGE_PRIVATE_KEY`). Isso contraria "guardar a chave privada fora da nuvem". Alternativas: usar uma chave só para o teste, ou rodar `infra/backup/restore.sh` localmente uma vez por mês. Decida e, se for local, desative o agendamento do workflow.
+- [x] ✏️ Teste mensal de restauração (D9, decidido em 01/12/2026): automático, com `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` e uma cópia da chave fora da nuvem.
 
 ## Ambiente local desta máquina
 
@@ -99,24 +99,24 @@ Os workflows em `.github/workflows/` leem **variables** (não sigilosas) e **sec
 ## Landing (apps/landing)
 
 - [ ] ✏️⛔ Texto final de `/privacidade` e `/termos` (`apps/landing/src/pages/privacidade.md` e `termos.md`). Hoje só há a estrutura com `<PREENCHER>` e o aviso "Texto em revisão"; as duas páginas ficam fora do Google (`noindex`, fora do sitemap) até o texto final. Ao publicar: remover `review: true` do frontmatter e as rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`.
-- [ ] ✏️ E-mail de suporte no fim de `/ajuda` (`<PREENCHER: e-mail de suporte>`).
+- [x] ✏️ E-mail de suporte no fim de `/ajuda`: `contato.querorevisar@gmail.com` (D7).
 - [x] ✏️ Plano anual: decidido em 26/11/2026 (R$ 149/ano = 10 × R$ 14,90). Implementado na API (`?interval=annual`, `MP_PREMIUM_ANNUAL_PRICE_CENTS`), no app (Conta) e na landing. Falta testar no sandbox do Mercado Pago (V9). Texto novo no app, para revisão: botão "Assinar por R$ 149/ano · R$ 12,42 por mês" na tela Conta. O botão "Assinar" da landing ainda não leva o anual escolhido ao app (o app abre o checkout mensal por padrão).
 - [ ] ✏️ Botão "Apple" do protótipo da landing está escondido (`FEATURES.appleLogin`, decisão D07). Ligar junto com a flag `apple_login`.
-- [ ] ✏️ "175 itens" (faixa de números e plano grátis) é o texto do protótipo; `data/catalog.json` tem 196 itens hoje. Confirmar o número.
-- [ ] ✏️ Textos novos sem protótipo, para revisão: banner "Cookies de análise" ("Usamos cookies de análise para entender como o site é usado. Nenhum dado pessoal é enviado…", "Recusar", "Aceitar"), bloco "Rever escolha" em `/privacidade`, página 404 ("Página não encontrada"), título "Grátis e Premium" em `/precos`, "Fale com a gente" em `/ajuda`, link "Pular para o conteúdo" (acessibilidade).
+- [x] ✏️ "175 itens" do protótipo: a landing passou a ler o total de `data/catalog.json` (hoje 196), decidido em 01/12/2026 (D10).
+- [ ] ✏️ Textos novos sem protótipo, para revisão: linha de identificação de quem vende no rodapé ("Nome · CPF 000.000.000-00 · Endereço · e-mail", também em `/privacidade` e `/termos`), banner "Cookies de análise" ("Usamos cookies de análise para entender como o site é usado. Nenhum dado pessoal é enviado…", "Recusar", "Aceitar"), bloco "Rever escolha" em `/privacidade`, página 404 ("Página não encontrada"), título "Grátis e Premium" em `/precos`, "Fale com a gente" em `/ajuda`, link "Pular para o conteúdo" (acessibilidade).
 - [ ] 🔒 `PUBLIC_POSTHOG_KEY` da landing (sem ela não há banner nem analytics). ✏️ `PUBLIC_POSTHOG_HOST` é opcional (padrão `https://us.i.posthog.com`) e ainda não está em `env/landing.env.example`. No projeto PostHog, ativar "Discard client IP data" (LGPD).
 - [ ] ✏️ `PUBLIC_SITE_URL` e `PUBLIC_APP_URL` de produção no build da landing (canonical, Open Graph, sitemap e robots usam `PUBLIC_SITE_URL`).
 - Integração com o app (F06): a landing abre `PUBLIC_APP_URL/entrar` com `?mode=signup`, `?provider=google|apple`, `&plan=premium` e o e-mail digitado no fragmento (`#email=…`, nunca na query). O app precisa ler o fragmento e limpá-lo com `history.replaceState` antes de iniciar o PostHog. O botão "Consultar placa" de `/precos` abre `PUBLIC_APP_URL/consultas`.
 
 ## Acessibilidade (contraste)
 
-- [ ] ✏️ O token `--subtle` (#929292) do protótipo tem contraste 3,1:1 sobre branco, abaixo do AA (4,5:1) para texto pequeno. Ele aparece em rótulos de tabela, "Publicidade", "Patrocinado" e textos de apoio. No login, o "OU" passou a usar `--muted` (#6a6a6a) para o Lighthouse/axe aprovar. Decidir se o token escurece no design system todo (uma mudança só em `packages/tokens`). Proposta: #767676 (4,54:1, o cinza mais claro que passa AA). A auditoria axe das telas logadas só acusa esse ponto: abas inativas, cabeçalhos de tabela, "Publicidade" e "Patrocinado". O teste `apps/web/e2e/a11y.spec.ts` ignora contraste até essa decisão.
+- [x] ✏️ O token `--subtle` passou de #929292 (3,1:1) para #767676 (4,54:1, AA) em `packages/tokens`, decidido em 01/12/2026 (D10). O teste `apps/web/e2e/a11y.spec.ts` voltou a checar contraste. No espaço de anúncio (fundo `surface-1`, #f7f7f7) o `--subtle` fica em 4,23:1, então "Publicidade" e o texto do anúncio de exemplo usam `--muted`.
 
 ## API (notas da implementação)
 
-- [ ] ✏️ Compra de créditos e assinatura Premium em sandbox/live exigem conta com e-mail (o Mercado Pago pede `payer.email`, e a assinatura sem plano confere o e-mail do pagador). Hoje o usuário anônimo recebe "Crie uma conta com e-mail para comprar créditos." / "...assinar o Premium.". Decidir se fica assim (no modo mock funciona sem conta).
+- [x] ✏️ Compra de créditos e assinatura Premium em sandbox/live exigem conta com e-mail (o Mercado Pago pede `payer.email`). Fica assim (D10, 01/12/2026): o anônimo recebe "Crie uma conta com e-mail para comprar créditos." / "...assinar o Premium.".
 - [ ] ✏️ Premium: o checkout usa assinatura **sem plano** com `status: pending` (o Mercado Pago só aceita assinatura com plano junto com `card_token_id`, ou seja, formulário de cartão próprio). `MP_PREMIUM_PLAN_ID` fica opcional. Ver `docs/mercadopago.md`.
-- [ ] ✏️ Estorno/chargeback de compra de créditos: a compra é marcada `refunded`, mas os créditos não são retirados automaticamente (revisão manual). Definir a regra.
+- [x] ✏️ Estorno/chargeback de compra de créditos: a compra é marcada `refunded` e os créditos não são retirados automaticamente. Fica com revisão manual no lançamento (D10, 01/12/2026).
 - [ ] ✏️ Consulta "Meu veículo": o cadastro não tem cor, então a linha "Cor" mostra "—" (o protótipo mostrava a cor do carro de exemplo).
 - [ ] 🔒 `SUPABASE_SERVICE_ROLE_KEY` é necessário para `DELETE /v1/me` apagar o usuário no Supabase Auth; sem ele os dados são apagados e o usuário do Auth fica (aviso no log).
 - [ ] ✏️ `INTERNAL_JOBS_AUDIENCE` (URL do serviço no Cloud Run) e, opcional, `INTERNAL_JOBS_SERVICE_ACCOUNT` (e-mail da service account do Cloud Scheduler) para os jobs `/internal/jobs/*`.

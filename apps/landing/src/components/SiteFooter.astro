@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/logo-horizontal.png';
+import { SELLER } from '../config';
 
 // Labels from the prototype footer; the targets are the dedicated pages (the prototype pointed Termos and
 // Privacidade at #topo as placeholders).
@@ -24,5 +25,16 @@ const year = new Date().getFullYear();
       ))}
     </nav>
     <div class="text-[13.5px] text-muted">© {year} QueroRevisar</div>
+    {
+      // Seller identification required for online sales (Decreto 7.962/2013); new text, see PENDENCIAS.md.
+      SELLER && (
+        <p class="m-0 w-full text-[13.5px] text-muted">
+          {SELLER.name} · {SELLER.document.kind} {SELLER.document.formatted} · {SELLER.address} ·{' '}
+          <a href={`mailto:${SELLER.email}`} class="hover:text-ink">
+            {SELLER.email}
+          </a>
+        </p>
+      )
+    }
   </div>
 </footer>

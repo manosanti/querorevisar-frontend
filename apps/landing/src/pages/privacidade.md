@@ -18,7 +18,7 @@ consentControls: true
 
 ## Quem é o controlador dos dados
 
-`<PREENCHER: nome ou razão social, CPF ou CNPJ, endereço e e-mail de contato>`
+%%VENDEDOR%%
 
 ## Encarregado pelo tratamento de dados (DPO)
 

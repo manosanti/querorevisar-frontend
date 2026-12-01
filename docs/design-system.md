@@ -33,7 +33,7 @@ Tudo extraído de `reference/QueroRevisar v7 responsivo.dc.html`. Implementar em
 | --ink            | #222222         | texto principal                                     |
 | --ink-2          | #555555         | texto secundário forte                              |
 | --muted          | #6a6a6a         | texto de apoio                                      |
-| --subtle         | #929292         | rótulos de tabela, abas inativas                    |
+| --subtle         | #767676         | rótulos de tabela, abas inativas                    |
 | --border         | #dddddd         | bordas e divisórias de lista                        |
 | --divider        | #ececec         | divisória interna do card do veículo, skeleton      |
 | --surface-1      | #f7f7f7         | inputs de login, cartão do usuário na lateral       |

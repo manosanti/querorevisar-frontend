@@ -1,10 +1,14 @@
 // Copy and demo data of the home page, taken verbatim from docs/reference/QueroRevisar Landing.dc.html.
 import { fmtInt, moneyShort } from '@qr/core';
+import catalog from '../../../../data/catalog.json';
+
+/** Items in the maintenance catalog, read from data/catalog.json so the landing follows the app (decided 01/12/2026). */
+export const CATALOG_TOTAL = catalog.total;
 
 export const FREE_FEATURES = [
   '1 veículo',
   'Todos os alertas por km e por tempo',
-  'Catálogo completo de 175 itens',
+  `Catálogo completo de ${fmtInt(CATALOG_TOTAL)} itens`,
   'Histórico com busca e filtros',
   'Registro em casa ou na oficina',
 ] as const;

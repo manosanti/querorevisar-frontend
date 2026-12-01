@@ -1,8 +1,9 @@
 ---
 // Layout of the Markdown pages (src/pages/*.md): ajuda, privacidade, termos.
 import ConsentControls from '../components/ConsentControls.astro';
-import { POSTHOG_KEY } from '../config';
+import { POSTHOG_KEY, SELLER } from '../config';
 import { isAnalyticsConfigured } from '../lib/consent';
+import { fillSeller } from '../lib/seller';
 import { pageTitle } from '../lib/seo';
 import { eyebrowClass } from '../lib/ui';
 import BaseLayout from './BaseLayout.astro';
@@ -24,6 +25,8 @@ interface Props {
 
 const { frontmatter } = Astro.props;
 const showConsent = frontmatter.consentControls && isAnalyticsConfigured(POSTHOG_KEY);
+// The pages write %%VENDEDOR%% where the seller's identification goes; the data comes from the build variables.
+const content = fillSeller(await Astro.slots.render('default'), SELLER);
 ---
 
 <BaseLayout title={pageTitle(frontmatter.title)} description={frontmatter.description}>
@@ -40,7 +43,7 @@ const showConsent = frontmatter.consentControls && isAnalyticsConfigured(POSTHOG
       </div>
     )}
     <div class="prose mt-8">
-      <slot />
+      <Fragment set:html={content} />
     </div>
     {showConsent && <ConsentControls />}
   </article>

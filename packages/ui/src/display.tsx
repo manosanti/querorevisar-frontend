@@ -332,7 +332,8 @@ export function AdSlot({
       className="my-3 flex flex-col items-center justify-center gap-0.5 rounded-14 border border-dashed border-ad-border bg-surface-1 px-3 text-center"
       style={{ height }}
     >
-      <span className="text-[11.5px] font-semibold tracking-[.04em] text-subtle uppercase">Publicidade</span>
+      {/* --muted, not --subtle: on the surface-1 background --subtle stays below AA (4.23:1). */}
+      <span className="text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">Publicidade</span>
       {mode === 'adsense' && adsenseClient && adsenseSlot ? (
         <ins
           className="adsbygoogle block w-full"
@@ -342,7 +343,7 @@ export function AdSlot({
           data-ad-format={size === 'in-feed' ? 'fluid' : 'rectangle'}
         />
       ) : (
-        <span className="text-[12.5px] text-subtle">
+        <span className="text-[12.5px] text-muted">
           {size === 'in-feed' ? 'AdSense · in-feed responsivo · altura 100 px' : 'AdSense · retângulo médio 300 × 250'}
         </span>
       )}

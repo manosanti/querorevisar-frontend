@@ -72,7 +72,7 @@ jobs:
           SCHEDULER_SA: ${{ vars.GCP_SCHEDULER_SERVICE_ACCOUNT }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM || 'QueroRevisar <alertas@querorevisar.com.br>' }}
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
-          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:suporte@querorevisar.com.br' }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:contato.querorevisar@gmail.com' }}
         run: |
           # env-vars:begin
           jq -n --arg app "$APP_URL" --arg api "$API_URL" --arg sb "$SUPABASE_URL" --arg sa "$SCHEDULER_SA" \
@@ -132,6 +132,10 @@ jobs:
           SENTRY_PROJECT_WEB: ${{ vars.SENTRY_PROJECT_WEB }}
           PUBLIC_APP_URL: ${{ vars.DEV_APP_URL }}
           PUBLIC_SITE_URL: ${{ vars.DEV_LANDING_URL }}
+          PUBLIC_SELLER_NAME: ${{ vars.SELLER_NAME }}
+          PUBLIC_SELLER_DOCUMENT: ${{ secrets.SELLER_DOCUMENT }}
+          PUBLIC_SELLER_ADDRESS: ${{ secrets.SELLER_ADDRESS }}
+          PUBLIC_SELLER_EMAIL: ${{ vars.SELLER_EMAIL }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
