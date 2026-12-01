@@ -76,9 +76,9 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 
 ## 2. Domínio e DNS (👤)
 
-- [ ] **R1 · Comprar `querorevisar.com.br`** no Registro.br, em nome de D2. Pronto quando: o domínio aparece ativo na sua conta do Registro.br.
+- [x] **R1 · Comprar `querorevisar.com.br`** no Registro.br, em nome de D2. Pronto quando: o domínio aparece ativo na sua conta do Registro.br. _Feito em 01/12/2026: comprado pela KingHost; o RDAP do Registro.br (`https://rdap.registro.br/domain/querorevisar.com.br`) mostra o registro às 18:12 UTC, com os DNS da KingHost._
 - [ ] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers.
-- [ ] **R3 · Apontar o DNS.** No Registro.br, trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`.
+- [ ] **R3 · Apontar o DNS.** No painel da KingHost (onde o domínio foi comprado), trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`.
 - [ ] **R4 · Respostas aos e-mails** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `alertas@querorevisar.com.br` para `contato.querorevisar@gmail.com` (D7). A Resend só envia: sem esse encaminhamento, a resposta de um cliente a um alerta se perde. Pronto quando: um e-mail de teste para `alertas@querorevisar.com.br` chega no Gmail.
 
 ## 3. Contas e serviços (👤)
@@ -176,7 +176,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ## 4. GitHub (👤, com 🤖 no fim)
 
-- [ ] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`.
+- [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
 - [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas.
 - [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9).
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
