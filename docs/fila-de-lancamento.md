@@ -385,60 +385,71 @@ Segredos montados pelo `--set-secrets` (valores no B3): `DATABASE_URL`, `DATABAS
 
 ### D1. Google Cloud
 
-Rode no Cloud Shell (console do Google Cloud, ícone `>_`). Ajuste `PROJECT_ID` e `BILLING_ACCOUNT` antes.
+Rode no Cloud Shell (console do Google Cloud, ícone `>_`), logado com a conta que tem o faturamento. Copie só o que está **dentro** do bloco, sem as linhas com três crases: coladas no terminal, elas fazem o bash engolir o script sem mostrar nada. O bloco grava `~/qr-setup.sh` e roda com o ID da conta de faturamento (Billing → Account management) e, se quiser, o ID do projeto. Pode rodar de novo: o que já existe é pulado, e ele para no primeiro erro. O ID da conta de faturamento não entra no repositório.
 
 ```bash
-PROJECT_ID=querorevisar                  # se o ID já existir, escolha outro
-BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX      # Billing → Account management
+cat > ~/qr-setup.sh <<'EOF'
+set -euo pipefail
+BILLING_ACCOUNT="$1"              # XXXXXX-XXXXXX-XXXXXX
+PROJECT_ID="${2:-querorevisar}"   # se esse ID já existir em outra conta, passe outro
 REGION=southamerica-east1
 REPO=manosanti/querorevisar-frontend
+exists() { "$@" >/dev/null 2>&1; }
 
-gcloud projects create "$PROJECT_ID" --name="QueroRevisar"
+exists gcloud projects describe "$PROJECT_ID" || gcloud projects create "$PROJECT_ID" --name="QueroRevisar"
 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
 gcloud config set project "$PROJECT_ID"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com \
   cloudscheduler.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-gcloud artifacts repositories create querorevisar --repository-format=docker --location="$REGION"
+exists gcloud artifacts repositories describe querorevisar --location="$REGION" \
+  || gcloud artifacts repositories create querorevisar --repository-format=docker --location="$REGION"
 
-for sa in qr-deploy qr-api-runtime qr-scheduler; do gcloud iam service-accounts create "$sa"; done
 DEPLOY="qr-deploy@$PROJECT_ID.iam.gserviceaccount.com"
 RUNTIME="qr-api-runtime@$PROJECT_ID.iam.gserviceaccount.com"
 SCHEDULER="qr-scheduler@$PROJECT_ID.iam.gserviceaccount.com"
+for sa in qr-deploy qr-api-runtime qr-scheduler; do
+  exists gcloud iam service-accounts describe "$sa@$PROJECT_ID.iam.gserviceaccount.com" || gcloud iam service-accounts create "$sa"
+done
+sleep 15 # contas novas levam alguns segundos para aceitar papéis
 
 # O GitHub Actions publica a imagem, faz o deploy e cria os jobs do Scheduler.
 for role in roles/run.admin roles/artifactregistry.writer roles/cloudscheduler.admin; do
-  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY" --role="$role" --condition=None
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY" --role="$role" --condition=None >/dev/null
 done
 for sa in "$RUNTIME" "$SCHEDULER"; do
-  gcloud iam service-accounts add-iam-policy-binding "$sa" --member="serviceAccount:$DEPLOY" --role=roles/iam.serviceAccountUser
+  gcloud iam service-accounts add-iam-policy-binding "$sa" --member="serviceAccount:$DEPLOY" --role=roles/iam.serviceAccountUser >/dev/null
 done
 # A API lê os segredos.
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$RUNTIME" \
-  --role=roles/secretmanager.secretAccessor --condition=None
+  --role=roles/secretmanager.secretAccessor --condition=None >/dev/null
 
 # Workload Identity Federation: só este repositório assume a conta de deploy (sem chave JSON).
-gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
-gcloud iam workload-identity-pools providers create-oidc github --location=global --workload-identity-pool=github \
-  --issuer-uri="https://token.actions.githubusercontent.com" \
-  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-  --attribute-condition="assertion.repository=='$REPO'"
+exists gcloud iam workload-identity-pools describe github --location=global \
+  || gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
+exists gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github \
+  || gcloud iam workload-identity-pools providers create-oidc github --location=global --workload-identity-pool=github \
+    --issuer-uri="https://token.actions.githubusercontent.com" \
+    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+    --attribute-condition="assertion.repository=='$REPO'"
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOY" --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO" >/dev/null
 
-# Valores para o Anexo B
+echo
+echo "== Valores para o Anexo B"
 echo "GCP_PROJECT_ID=$PROJECT_ID"
 echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
 echo "PROD_API_URL=https://qr-api-$PROJECT_NUMBER.$REGION.run.app"
 echo "DEV_API_URL=https://qr-api-dev-$PROJECT_NUMBER.$REGION.run.app"
-
-# Conferência: 7 APIs, o repositório, as 3 contas e o provedor ACTIVE
+echo "== Conferência: 7 APIs, o repositório, as 3 contas e o provedor ACTIVE"
 gcloud services list --enabled --format='value(config.name)' \
   | grep -E '^(run|artifactregistry|secretmanager|cloudscheduler|iam|iamcredentials|sts)\.googleapis\.com$'
-gcloud artifacts repositories list --location="$REGION"
+gcloud artifacts repositories list --location="$REGION" --format='value(name)'
 gcloud iam service-accounts list --format='value(email)' | grep qr-
 gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github --format='value(state)'
+EOF
+bash ~/qr-setup.sh SEU-ID-DE-FATURAMENTO
 ```
 
 ### D2. Cloudflare
