@@ -403,6 +403,7 @@ PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectN
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com \
   cloudscheduler.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
+sleep 60 # APIs recém-ativadas levam até um minuto para responder (antes disso: PERMISSION_DENIED)
 exists gcloud artifacts repositories describe querorevisar --location="$REGION" \
   || gcloud artifacts repositories create querorevisar --repository-format=docker --location="$REGION"
 
