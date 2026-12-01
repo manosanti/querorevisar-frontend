@@ -77,8 +77,8 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 ## 2. Domínio e DNS (👤)
 
 - [x] **R1 · Comprar `querorevisar.com.br`** no Registro.br, em nome de D2. Pronto quando: o domínio aparece ativo na sua conta do Registro.br. _Feito em 01/12/2026: comprado pela KingHost; o RDAP do Registro.br (`https://rdap.registro.br/domain/querorevisar.com.br`) mostra o registro às 18:12 UTC, com os DNS da KingHost._
-- [ ] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers.
-- [ ] **R3 · Apontar o DNS.** No painel da KingHost (onde o domínio foi comprado), trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`.
+- [x] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers. _Feito em 01/12/2026: conta no `contato.querorevisar@gmail.com`, nameservers `maciej.ns.cloudflare.com` e `nelly.ns.cloudflare.com`._
+- [x] **R3 · Apontar o DNS.** No painel da KingHost (onde o domínio foi comprado), trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`. _Feito em 01/12/2026: trocado no painel da KingHost; o RDAP do Registro.br mostra a mudança às 20:08 UTC, `a.dns.br`, 8.8.8.8 e 1.1.1.1 respondem com os dois nameservers da Cloudflare, e o painel da Cloudflare mostra **Active**._
 - [ ] **R4 · Respostas aos e-mails** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `alertas@querorevisar.com.br` para `contato.querorevisar@gmail.com` (D7). A Resend só envia: sem esse encaminhamento, a resposta de um cliente a um alerta se perde. Pronto quando: um e-mail de teste para `alertas@querorevisar.com.br` chega no Gmail.
 
 ## 3. Contas e serviços (👤)
