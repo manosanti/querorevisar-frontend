@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { historyTotals } from '../src/lib/content.ts';
+import catalog from '../../../data/catalog.json';
+import { CATALOG_TOTAL, FREE_FEATURES, historyTotals } from '../src/lib/content.ts';
 import {
   CONSENT_STORAGE_KEY,
   isAnalyticsConfigured,
@@ -154,6 +155,13 @@ describe('pricing', () => {
     expect(byId.fipe).toMatchObject({ price: 'Grátis', cost: '' });
     expect(lookupCostLine).toBe('Cada consulta custa de 1 a 6 créditos. Pacotes saem mais barato que o avulso.');
     expect(premiumCreditsLine).toBe('No Premium você ganha 2 créditos de consulta todo mês.');
+  });
+});
+
+describe('catalog size', () => {
+  it('matches the items of data/catalog.json and shows up in the free plan', () => {
+    expect(CATALOG_TOTAL).toBe(catalog.categories.reduce((n, c) => n + c.items.length, 0));
+    expect(FREE_FEATURES).toContain(`Catálogo completo de ${CATALOG_TOTAL} itens`);
   });
 });
 

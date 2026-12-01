@@ -73,4 +73,4 @@ Não. O veículo vendido ou trocado vai para Veículos anteriores, com o histór
 
 ## Ainda com dúvida?
 
-Fale com a gente: `<PREENCHER: e-mail de suporte>`
+Fale com a gente: [contato.querorevisar@gmail.com](mailto:contato.querorevisar@gmail.com)

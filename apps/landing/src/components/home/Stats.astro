@@ -1,6 +1,9 @@
 ---
+import { fmtInt } from '@qr/core';
+import { CATALOG_TOTAL } from '../../lib/content';
+
 const stats = [
-  ['175', 'itens no catálogo, do óleo ao kit relação'],
+  [fmtInt(CATALOG_TOTAL), 'itens no catálogo, do óleo ao kit relação'],
   ['2', 'campos obrigatórios por troca: item e km'],
   ['0', 'alertas escondidos no plano grátis'],
 ] as const;

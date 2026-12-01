@@ -72,7 +72,7 @@ jobs:
           SCHEDULER_SA: ${{ vars.GCP_SCHEDULER_SERVICE_ACCOUNT }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM || 'QueroRevisar <alertas@querorevisar.com.br>' }}
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
-          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:suporte@querorevisar.com.br' }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT || 'mailto:contato.querorevisar@gmail.com' }}
         run: |
           # env-vars:begin
           jq -n --arg app "$APP_URL" --arg api "$API_URL" --arg sb "$SUPABASE_URL" --arg sa "$SCHEDULER_SA" \
