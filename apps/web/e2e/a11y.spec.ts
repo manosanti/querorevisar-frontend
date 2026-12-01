@@ -1,5 +1,4 @@
 // Accessibility regression guard (axe, WCAG 2 A/AA) on the main screens.
-// color-contrast is excluded until the owner decides on the --subtle token (PENDENCIAS.md › Acessibilidade).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { onboardCar } from './helpers.ts';
@@ -17,10 +16,7 @@ test('telas principais sem violações de acessibilidade', async ({ page }) => {
   for (const [name, path] of screens) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    const result = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa'])
-      .disableRules(['color-contrast'])
-      .analyze();
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(result.violations.map(v => `${name}: ${v.id} (${v.nodes.length})`)).toEqual([]);
   }
 });
