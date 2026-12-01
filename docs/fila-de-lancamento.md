@@ -177,8 +177,8 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas.
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9).
+- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). Faltam `PROD_SUPABASE_URL` (3A), `VAPID_PUBLIC_KEY` (3J), `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
