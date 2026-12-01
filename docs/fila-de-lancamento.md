@@ -117,9 +117,9 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3C. Google Cloud
 
-- [ ] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto.
+- [x] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto. _Feito em 01/12/2026: ID `querorevisar-app` (o `querorevisar` já era de outra conta), número `184060573167`; o faturamento está numa conta Google do dono, e o `contato.querorevisar@gmail.com` entra como Owner._
 - [ ] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. Pronto quando: o orçamento aparece na lista.
-- [ ] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`.
+- [x] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`. _Feito em 01/12/2026: a conferência mostrou as 7 APIs, o repositório `querorevisar`, as 3 contas e o provedor `ACTIVE`._
 - [ ] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3.
 
 ### 3D. Cloudflare Pages e R2
@@ -251,14 +251,14 @@ Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passar
 
 ## Anexo A: endereços
 
-| O quê                   | Produção                                                        | Dev                                                                 |
-| ----------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Landing                 | `https://querorevisar.com.br` (o `www` redireciona)             | `https://main.querorevisar-site.pages.dev`                          |
-| App                     | `https://app.querorevisar.com.br`                               | `https://main.querorevisar-app.pages.dev`                           |
-| API                     | `https://qr-api-<número do projeto>.southamerica-east1.run.app` | `https://qr-api-dev-<número do projeto>.southamerica-east1.run.app` |
-| Webhook do Mercado Pago | API de produção + `/webhooks/mercadopago`                       | API de dev + `/webhooks/mercadopago`                                |
-| Supabase                | `https://<ref de produção>.supabase.co`                         | `https://ldfmadfpdhwpxvhrggin.supabase.co`                          |
-| E-mails                 | remetente e suporte de D7                                       | os mesmos                                                           |
+| O quê                   | Produção                                                 | Dev                                                          |
+| ----------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| Landing                 | `https://querorevisar.com.br` (o `www` redireciona)      | `https://main.querorevisar-site.pages.dev`                   |
+| App                     | `https://app.querorevisar.com.br`                        | `https://main.querorevisar-app.pages.dev`                    |
+| API                     | `https://qr-api-184060573167.southamerica-east1.run.app` | `https://qr-api-dev-184060573167.southamerica-east1.run.app` |
+| Webhook do Mercado Pago | API de produção + `/webhooks/mercadopago`                | API de dev + `/webhooks/mercadopago`                         |
+| Supabase                | `https://<ref de produção>.supabase.co`                  | `https://ldfmadfpdhwpxvhrggin.supabase.co`                   |
+| E-mails                 | remetente e suporte de D7                                | os mesmos                                                    |
 
 O endereço do Cloud Run usa o **número** do projeto, não o ID. Se o `curl` do V2 ou do P5 falhar com ele, use o endereço que o console do Cloud Run mostra e atualize `DEV_API_URL` ou `PROD_API_URL`.
 
