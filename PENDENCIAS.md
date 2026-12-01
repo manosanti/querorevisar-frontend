@@ -110,7 +110,7 @@ Os workflows em `.github/workflows/` leem **variables** (não sigilosas) e **sec
 
 ## Acessibilidade (contraste)
 
-- [x] ✏️ O token `--subtle` passou de #929292 (3,1:1) para #767676 (4,54:1, AA) em `packages/tokens`, decidido em 01/12/2026 (D10). O teste `apps/web/e2e/a11y.spec.ts` voltou a checar contraste.
+- [x] ✏️ O token `--subtle` passou de #929292 (3,1:1) para #767676 (4,54:1, AA) em `packages/tokens`, decidido em 01/12/2026 (D10). O teste `apps/web/e2e/a11y.spec.ts` voltou a checar contraste. No espaço de anúncio (fundo `surface-1`, #f7f7f7) o `--subtle` fica em 4,23:1, então "Publicidade" e o texto do anúncio de exemplo usam `--muted`.
 
 ## API (notas da implementação)
 
