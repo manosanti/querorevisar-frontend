@@ -70,7 +70,7 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 - [x] **C9 · Plano anual conforme D4.** Criado: API (`?interval=annual`, migração V3, `MP_PREMIUM_ANNUAL_PRICE_CENTS`), app (botão na Conta) e landing (preço de `@qr/core`). Pronto quando: o teste `annual premium lasts 12 months` passa; a prova no Mercado Pago real é o V9 e o F4.
 - [x] **C10 · Identificação de quem vende** (depois de D2). Nome, CNPJ ou CPF, endereço e e-mail no rodapé da landing e no lugar de `%%VENDEDOR%%` em `/privacidade` e `/termos` (Decreto 7.962/2013 e LGPD), vindos das variáveis `PUBLIC_SELLER_*` do build. Pronto quando: o build com `PUBLIC_SELLER_*` mostra a linha em todas as páginas, e o build de produção (`PUBLIC_SITE_URL=https://querorevisar.com.br`) sem elas falha.
 - [x] **C11 · Chaves VAPID.** Um script gera o par sem dependência externa. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`.
-- [x] **C12 · E-mails do Supabase em português.** Modelos de confirmação, código ou link de acesso, troca de e-mail e redefinição de senha em `infra/supabase/templates/`, para colar no painel (3A). Os textos são novos, então passam pela sua revisão (J4; a lista está em `PENDENCIAS.md`). _Não verificado: sem Docker aqui, o Supabase local não subiu, e as variáveis vêm da documentação conhecida (supabase.com estava fora da rede da sessão)._
+- [x] **C12 · E-mails do Supabase em português.** Modelos de confirmação, código ou link de acesso, troca de e-mail e redefinição de senha em `infra/supabase/templates/`, para colar no painel (3A). Os textos são novos, então passam pela sua revisão (J4; a lista está em `PENDENCIAS.md`). _Variáveis conferidas em 02/12/2026 no editor de modelos do Supabase de produção: `.Email`, `.NewEmail`, `.ConfirmationURL` e `.Token` existem nos modelos em que são usadas._
 - [x] **C13 · Preços conforme D6** _(não necessário agora: D6 manteve os valores)_ (só se algum valor mudar). `packages/core`, `CREDIT_UNIT_PRICE_CENTS`, `MP_PREMIUM_PRICE_CENTS` e a landing com os mesmos valores. Pronto quando: os testes de preço passam e a landing mostra o que o app cobra.
 - [x] **C14 · Documentos.** `PENDENCIAS.md` e `docs/checklist-lancamento.md` apontando para esta fila.
 
@@ -87,25 +87,25 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3A. Supabase produção
 
-- [ ] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas.
+- [x] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas. _Feito em 02/12/2026: ref `balpzflnppznnwtkdgiv`, região `sa-east-1`, RLS automático ligado._
 - [ ] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`.
-- [ ] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado.
+- [x] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado. _Feito em 02/12/2026: o JWKS traz uma chave `EC`/`ES256`._
 - [ ] No botão **Connect**:
   - A URL do _Transaction pooler_ (porta 6543) vai para `qr-prod-database-url`.
   - A URL do _Session pooler_ (porta 5432) vai para `PROD_DATABASE_DIRECT_URL` e `qr-prod-database-direct-url`.
   - A mesma URL do _Session pooler_, em formato JDBC (`jdbc:postgresql://<host>:5432/postgres`, usuário `postgres.<ref>`), vai para `PROD_DATABASE_JDBC_URL`, `PROD_DATABASE_USER` e `PROD_DATABASE_PASSWORD`.
   - Não use a conexão direta (`db.<ref>.supabase.co`): no plano grátis ela só tem IPv6, e o GitHub Actions não a alcança.
-- [ ] Em Authentication → Sign In / Providers:
+- [x] Em Authentication → Sign In / Providers: _Feito em 02/12/2026: anônimo ligado, e-mail com confirmação, telefone desligado, sem CAPTCHA; o Google fica no 3I._
   - Anonymous **ligado**.
   - Email **ligado**, com **Confirm email**.
   - Phone **desligado**.
   - Google conforme D5 (item 3I).
   - Não ligue CAPTCHA: o app não envia o token e o login quebraria.
-- [ ] Em Authentication → URL Configuration: Site URL `https://app.querorevisar.com.br` e Redirect URLs `https://app.querorevisar.com.br/**`.
-- [ ] Em Authentication → Emails → SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha igual à chave da Resend (3E), remetente de D7 e nome `QueroRevisar`. Sem SMTP próprio, o Supabase só manda e-mail para membros da organização.
-- [ ] Em Authentication → Emails → Templates: colar os modelos em português (C12).
-- [ ] Em Project Settings → Infrastructure: a versão do Postgres precisa ser igual ou menor que 17, a do `postgresql-client-17` de `backup.yml` e `restore-test.yml`. Se for maior, avise: 🤖 ajusto os workflows.
-- [ ] Recomendado: desligar o Data API em Project Settings → Data API. O app não usa (o login continua funcionando), e desligar tira uma porta de entrada.
+- [x] Em Authentication → URL Configuration: Site URL `https://app.querorevisar.com.br` e Redirect URLs `https://app.querorevisar.com.br/**`. _Feito em 02/12/2026._
+- [x] Em Authentication → Emails → SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha igual à chave da Resend (3E), remetente de D7 e nome `QueroRevisar`. Sem SMTP próprio, o Supabase só manda e-mail para membros da organização. _Feito em 02/12/2026: remetente `alertas@querorevisar.com.br`, nome `QueroRevisar`, senha = chave da Resend._
+- [x] Em Authentication → Emails → Templates: colar os modelos em português (C12). _Feito em 02/12/2026: confirmação, magic link/código, troca de e-mail e redefinição de senha, com os assuntos de `infra/supabase/config.toml`; o editor lista todas as variáveis usadas._
+- [x] Em Project Settings → Infrastructure: a versão do Postgres precisa ser igual ou menor que 17, a do `postgresql-client-17` de `backup.yml` e `restore-test.yml`. Se for maior, avise: 🤖 ajusto os workflows. _Feito em 02/12/2026: Postgres 17.12._
+- [x] Recomendado: desligar o Data API em Project Settings → Data API. O app não usa (o login continua funcionando), e desligar tira uma porta de entrada. _Feito em 02/12/2026: nenhum schema exposto, o painel mostra "Data API is disabled"._
 
 ### 3B. Supabase dev (já existe)
 
