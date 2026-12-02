@@ -118,9 +118,9 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 ### 3C. Google Cloud
 
 - [x] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto. _Feito em 01/12/2026: ID `querorevisar-app` (o `querorevisar` já era de outra conta), número `184060573167`; o faturamento está numa conta Google do dono, e o `contato.querorevisar@gmail.com` entra como Owner._
-- [ ] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. O bloco [D5](#d5-segredos-no-secret-manager) cria esse orçamento junto com os segredos. Pronto quando: o orçamento aparece na lista.
+- [x] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. O bloco [D5](#d5-segredos-no-secret-manager) cria esse orçamento junto com os segredos. Pronto quando: o orçamento aparece na lista. _Feito em 01/12/2026: orçamento `QueroRevisar` de R$ 5 (a conta de faturamento é em reais), alertas em 50%, 90% e 100%._
 - [x] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`. _Feito em 01/12/2026: a conferência mostrou as 7 APIs, o repositório `querorevisar`, as 3 contas e o provedor `ACTIVE`._
-- [ ] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3.
+- [x] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3. _Feito em 01/12/2026: os 16 nomes existem; `qr-resend` e `qr-fipe-token` já têm o valor real, `qr-dev-internal-token` é aleatório e os outros estão com `<SEM_TOKEN>`._
 
 ### 3D. Cloudflare Pages e R2
 
@@ -136,7 +136,7 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 ### 3E. Resend
 
 - [x] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**. _Feito em 01/12/2026: domínio **Verified** na região São Paulo (`sa-east-1`), com a infraestrutura Forge da Resend. A configuração automática criou na Cloudflare o DKIM `resend._domainkey` e os CNAME `send` e `rsend` (`*.forge.rmta.net`) no lugar de MX e TXT; o DMARC foi acrescentado à mão._
-- [ ] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B).
+- [ ] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B). _Parcial (01/12/2026): chave criada e gravada em `qr-resend`; falta usá-la como senha do SMTP no Supabase (3A e 3B)._
 
 ### 3F. Mercado Pago
 
