@@ -7,3 +7,4 @@ allowBuilds:
   core-js: false
   supabase: true
   sharp: true
+  workerd: true
