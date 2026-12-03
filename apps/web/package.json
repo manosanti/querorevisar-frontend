@@ -13,7 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.9.1",
+    "@hookform/resolvers": "^7.0.10",
     "@qr/api-client": "workspace:*",
     "@qr/core": "workspace:*",
     "@qr/tokens": "workspace:*",
