@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
+import org.springframework.boot.SpringApplication
+import org.springframework.core.env.StandardEnvironment
+import org.springframework.core.env.SystemEnvironmentPropertySource
 import org.springframework.mock.env.MockEnvironment
 import java.util.Base64
 
@@ -31,6 +34,21 @@ class UnitsTest {
         assertFalse(Secrets.isSet("mailto:<PREENCHER>"))
         assertFalse(Secrets.isSet(""))
         assertTrue(Secrets.isSet("TEST-123"))
+    }
+
+    @Test
+    fun `a placeholder SENTRY_DSN in the environment leaves Sentry off`() {
+        val env = StandardEnvironment()
+        env.setActiveProfiles("dev")
+        env.propertySources.replace(
+            StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+            SystemEnvironmentPropertySource(
+                StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                mapOf("SENTRY_DSN" to "<SEM_TOKEN>"),
+            ),
+        )
+        ApiEnvironmentPostProcessor().postProcessEnvironment(env, SpringApplication())
+        assertEquals("", env.getProperty("sentry.dsn"))
     }
 
     @Test

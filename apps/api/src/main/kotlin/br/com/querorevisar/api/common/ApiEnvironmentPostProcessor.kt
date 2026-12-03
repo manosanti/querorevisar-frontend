@@ -31,9 +31,11 @@ class ApiEnvironmentPostProcessor : EnvironmentPostProcessor {
             db.user?.let { props["spring.flyway.user"] = it }
             db.password?.let { props["spring.flyway.password"] = it }
         }
-        val dsn = environment.getProperty("SENTRY_DSN")
-        props["sentry.dsn"] = if (Secrets.isSet(dsn)) dsn!! else ""
         environment.propertySources.addLast(MapPropertySource("querorevisarEnvironment", props))
+        // SENTRY_DSN already maps to sentry.dsn, so only a source that comes first can turn a placeholder off.
+        if (!Secrets.isSet(environment.getProperty("sentry.dsn"))) {
+            environment.propertySources.addFirst(MapPropertySource("querorevisarSentryOff", mapOf("sentry.dsn" to "")))
+        }
         StartupGuard.check(environment)
     }
 

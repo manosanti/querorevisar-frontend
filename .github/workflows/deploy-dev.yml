@@ -52,7 +52,7 @@ jobs:
           # Supabase creates the auth schema before the migrations; a plain Postgres needs the stub.
           PGPASSWORD=postgres psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f apps/api/src/main/resources/db/auth-stub/V0_1__auth_stub.sql
           docker run -d --name api-smoke --network host --memory=1g \
-            -e SPRING_PROFILES_ACTIVE=dev -e PAYMENTS_MODE=mock \
+            -e SPRING_PROFILES_ACTIVE=dev -e PAYMENTS_MODE=mock -e SENTRY_DSN='<SEM_TOKEN>' \
             -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
             -e SUPABASE_URL=http://localhost:54321 -e WEB_ORIGINS=http://localhost:5173 \
             ${{ env.IMAGE }}:${{ github.sha }}
