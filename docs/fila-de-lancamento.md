@@ -70,16 +70,16 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 - [x] **C9 · Plano anual conforme D4.** Criado: API (`?interval=annual`, migração V3, `MP_PREMIUM_ANNUAL_PRICE_CENTS`), app (botão na Conta) e landing (preço de `@qr/core`). Pronto quando: o teste `annual premium lasts 12 months` passa; a prova no Mercado Pago real é o V9 e o F4.
 - [x] **C10 · Identificação de quem vende** (depois de D2). Nome, CNPJ ou CPF, endereço e e-mail no rodapé da landing e no lugar de `%%VENDEDOR%%` em `/privacidade` e `/termos` (Decreto 7.962/2013 e LGPD), vindos das variáveis `PUBLIC_SELLER_*` do build. Pronto quando: o build com `PUBLIC_SELLER_*` mostra a linha em todas as páginas, e o build de produção (`PUBLIC_SITE_URL=https://querorevisar.com.br`) sem elas falha.
 - [x] **C11 · Chaves VAPID.** Um script gera o par sem dependência externa. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`.
-- [x] **C12 · E-mails do Supabase em português.** Modelos de confirmação, código ou link de acesso, troca de e-mail e redefinição de senha em `infra/supabase/templates/`, para colar no painel (3A). Os textos são novos, então passam pela sua revisão (J4; a lista está em `PENDENCIAS.md`). _Não verificado: sem Docker aqui, o Supabase local não subiu, e as variáveis vêm da documentação conhecida (supabase.com estava fora da rede da sessão)._
+- [x] **C12 · E-mails do Supabase em português.** Modelos de confirmação, código ou link de acesso, troca de e-mail e redefinição de senha em `infra/supabase/templates/`, para colar no painel (3A). Os textos são novos, então passam pela sua revisão (J4; a lista está em `PENDENCIAS.md`). _Variáveis conferidas em 02/12/2026 no editor de modelos do Supabase de produção: `.Email`, `.NewEmail`, `.ConfirmationURL` e `.Token` existem nos modelos em que são usadas._
 - [x] **C13 · Preços conforme D6** _(não necessário agora: D6 manteve os valores)_ (só se algum valor mudar). `packages/core`, `CREDIT_UNIT_PRICE_CENTS`, `MP_PREMIUM_PRICE_CENTS` e a landing com os mesmos valores. Pronto quando: os testes de preço passam e a landing mostra o que o app cobra.
 - [x] **C14 · Documentos.** `PENDENCIAS.md` e `docs/checklist-lancamento.md` apontando para esta fila.
 
 ## 2. Domínio e DNS (👤)
 
 - [x] **R1 · Comprar `querorevisar.com.br`** no Registro.br, em nome de D2. Pronto quando: o domínio aparece ativo na sua conta do Registro.br. _Feito em 01/12/2026: comprado pela KingHost; o RDAP do Registro.br (`https://rdap.registro.br/domain/querorevisar.com.br`) mostra o registro às 18:12 UTC, com os DNS da KingHost._
-- [ ] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers.
-- [ ] **R3 · Apontar o DNS.** No painel da KingHost (onde o domínio foi comprado), trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`.
-- [ ] **R4 · Respostas aos e-mails** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `alertas@querorevisar.com.br` para `contato.querorevisar@gmail.com` (D7). A Resend só envia: sem esse encaminhamento, a resposta de um cliente a um alerta se perde. Pronto quando: um e-mail de teste para `alertas@querorevisar.com.br` chega no Gmail.
+- [x] **R2 · Cloudflare.** Criar a conta, usar "Add a domain" com `querorevisar.com.br` no plano Free e anotar os 2 nameservers. _Feito em 01/12/2026: conta no `contato.querorevisar@gmail.com`, nameservers `maciej.ns.cloudflare.com` e `nelly.ns.cloudflare.com`._
+- [x] **R3 · Apontar o DNS.** No painel da KingHost (onde o domínio foi comprado), trocar os servidores DNS pelos 2 da Cloudflare. Pronto quando: a Cloudflare mostra o domínio como **Active** e `nslookup -type=NS querorevisar.com.br` responde com `*.ns.cloudflare.com`. _Feito em 01/12/2026: trocado no painel da KingHost; o RDAP do Registro.br mostra a mudança às 20:08 UTC, `a.dns.br`, 8.8.8.8 e 1.1.1.1 respondem com os dois nameservers da Cloudflare, e o painel da Cloudflare mostra **Active**._
+- [x] **R4 · Respostas aos e-mails** (recomendado). Em Cloudflare → Email → Email Routing, encaminhar `alertas@querorevisar.com.br` para `contato.querorevisar@gmail.com` (D7). A Resend só envia: sem esse encaminhamento, a resposta de um cliente a um alerta se perde. Pronto quando: um e-mail de teste para `alertas@querorevisar.com.br` chega no Gmail. _Feito em 01/12/2026: regra ativa no Email Routing, com os MX e o SPF da KingHost trocados pelos da Cloudflare. O e-mail de teste chegou, mas no spam: marcar "Não é spam" e criar no Gmail um filtro para `to:alertas@querorevisar.com.br` com "Nunca enviar para o spam"._
 
 ## 3. Contas e serviços (👤)
 
@@ -87,56 +87,62 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3A. Supabase produção
 
-- [ ] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas.
-- [ ] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`.
-- [ ] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado.
-- [ ] No botão **Connect**:
+As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravadas de uma vez por `infra/scripts/supabase-secrets.sh prod`, no Cloud Shell. No 3B, o mesmo script com `dev`.
+
+- [x] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas. _Feito em 02/12/2026: ref `balpzflnppznnwtkdgiv`, região `sa-east-1`, RLS automático ligado._
+- [x] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`. _Feito em 03/12/2026 pelo script._
+- [x] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado. _Feito em 02/12/2026: o JWKS traz uma chave `EC`/`ES256`._
+- [x] No botão **Connect**: _Feito em 03/12/2026 pelo script, que testou a senha no banco antes de gravar._
   - A URL do _Transaction pooler_ (porta 6543) vai para `qr-prod-database-url`.
   - A URL do _Session pooler_ (porta 5432) vai para `PROD_DATABASE_DIRECT_URL` e `qr-prod-database-direct-url`.
   - A mesma URL do _Session pooler_, em formato JDBC (`jdbc:postgresql://<host>:5432/postgres`, usuário `postgres.<ref>`), vai para `PROD_DATABASE_JDBC_URL`, `PROD_DATABASE_USER` e `PROD_DATABASE_PASSWORD`.
   - Não use a conexão direta (`db.<ref>.supabase.co`): no plano grátis ela só tem IPv6, e o GitHub Actions não a alcança.
-- [ ] Em Authentication → Sign In / Providers:
+- [x] Em Authentication → Sign In / Providers: _Feito em 02/12/2026: anônimo ligado, e-mail com confirmação, telefone desligado, sem CAPTCHA; o Google fica no 3I._
   - Anonymous **ligado**.
   - Email **ligado**, com **Confirm email**.
   - Phone **desligado**.
   - Google conforme D5 (item 3I).
   - Não ligue CAPTCHA: o app não envia o token e o login quebraria.
-- [ ] Em Authentication → URL Configuration: Site URL `https://app.querorevisar.com.br` e Redirect URLs `https://app.querorevisar.com.br/**`.
-- [ ] Em Authentication → Emails → SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha igual à chave da Resend (3E), remetente de D7 e nome `QueroRevisar`. Sem SMTP próprio, o Supabase só manda e-mail para membros da organização.
-- [ ] Em Authentication → Emails → Templates: colar os modelos em português (C12).
-- [ ] Em Project Settings → Infrastructure: a versão do Postgres precisa ser igual ou menor que 17, a do `postgresql-client-17` de `backup.yml` e `restore-test.yml`. Se for maior, avise: 🤖 ajusto os workflows.
-- [ ] Recomendado: desligar o Data API em Project Settings → Data API. O app não usa (o login continua funcionando), e desligar tira uma porta de entrada.
+- [x] Em Authentication → URL Configuration: Site URL `https://app.querorevisar.com.br` e Redirect URLs `https://app.querorevisar.com.br/**`. _Feito em 02/12/2026._
+- [x] Em Authentication → Emails → SMTP: host `smtp.resend.com`, porta `465`, usuário `resend`, senha igual à chave da Resend (3E), remetente de D7 e nome `QueroRevisar`. Sem SMTP próprio, o Supabase só manda e-mail para membros da organização. _Feito em 02/12/2026: remetente `alertas@querorevisar.com.br`, nome `QueroRevisar`, senha = chave da Resend._
+- [x] Em Authentication → Emails → Templates: colar os modelos em português (C12). _Feito em 02/12/2026: confirmação, magic link/código, troca de e-mail e redefinição de senha, com os assuntos de `infra/supabase/config.toml`; o editor lista todas as variáveis usadas._
+- [x] Em Project Settings → Infrastructure: a versão do Postgres precisa ser igual ou menor que 17, a do `postgresql-client-17` de `backup.yml` e `restore-test.yml`. Se for maior, avise: 🤖 ajusto os workflows. _Feito em 02/12/2026: Postgres 17.12._
+- [x] Recomendado: desligar o Data API em Project Settings → Data API. O app não usa (o login continua funcionando), e desligar tira uma porta de entrada. _Feito em 02/12/2026: nenhum schema exposto, o painel mostra "Data API is disabled"._
 
 ### 3B. Supabase dev (já existe)
 
-- [ ] Em Redirect URLs, incluir `https://main.querorevisar-app.pages.dev/**`, além de `http://localhost:5173/**`.
-- [ ] Conferir o JWKS com o mesmo `curl` do 3A (o `PENDENCIAS.md` registra ES256).
-- [ ] No botão **Connect**: _Transaction pooler_ → `qr-dev-database-url`; _Session pooler_ → `qr-dev-database-direct-url`. Em JDBC, o _Session pooler_ vai para `DEV_DATABASE_JDBC_URL`, `DEV_DATABASE_USER` e `DEV_DATABASE_PASSWORD`.
-- [ ] Em API Keys: a publishable vai para `DEV_SUPABASE_ANON_KEY` e a secret para `qr-dev-supabase-service-role`.
-- [ ] Configurar SMTP e modelos iguais aos de produção, para que o V5 teste o mesmo e-mail que o cliente vai receber.
+_O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaurado em 03/12/2026._
+
+- [x] Em Redirect URLs, incluir `https://main.querorevisar-app.pages.dev/**`, além de `http://localhost:5173/**`. _Feito em 03/12/2026; Site URL = app de dev._
+- [x] Conferir o JWKS com o mesmo `curl` do 3A (o `PENDENCIAS.md` registra ES256). _Feito em 03/12/2026: `EC`/`ES256`._
+- [x] No botão **Connect**: _Transaction pooler_ → `qr-dev-database-url`; _Session pooler_ → `qr-dev-database-direct-url`. Em JDBC, o _Session pooler_ vai para `DEV_DATABASE_JDBC_URL`, `DEV_DATABASE_USER` e `DEV_DATABASE_PASSWORD`. _Feito em 03/12/2026 pelo script._
+- [x] Em API Keys: a publishable vai para `DEV_SUPABASE_ANON_KEY` e a secret para `qr-dev-supabase-service-role`. _Feito em 03/12/2026 pelo script._
+- [x] Configurar SMTP e modelos iguais aos de produção, para que o V5 teste o mesmo e-mail que o cliente vai receber. _Feito em 03/12/2026: os 4 modelos conferidos depois de recarregar._
 
 ### 3C. Google Cloud
 
-- [ ] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto.
-- [ ] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. Pronto quando: o orçamento aparece na lista.
-- [ ] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`.
-- [ ] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3.
+- [x] Criar o projeto (ID sugerido: `querorevisar`) e ligar o faturamento. Anote o **ID** e o **número** do projeto. _Feito em 01/12/2026: ID `querorevisar-app` (o `querorevisar` já era de outra conta), número `184060573167`; o faturamento está numa conta Google do dono, e o `contato.querorevisar@gmail.com` entra como Owner._
+- [x] Em Billing → Budgets & alerts: orçamento de US$ 1 com alertas em 50%, 90% e 100% para o seu e-mail. O bloco [D5](#d5-segredos-no-secret-manager) cria esse orçamento junto com os segredos. Pronto quando: o orçamento aparece na lista. _Feito em 01/12/2026: orçamento `QueroRevisar` de R$ 5 (a conta de faturamento é em reais), alertas em 50%, 90% e 100%._
+- [x] Rodar o bloco [D1](#d1-google-cloud) do Anexo D. Ele ativa as APIs, cria o Artifact Registry `querorevisar` e as contas de serviço `qr-deploy`, `qr-api-runtime` e `qr-scheduler`, dá os papéis e configura o Workload Identity Federation preso a `manosanti/querorevisar-frontend`. Pronto quando: a conferência no fim do bloco mostra as 7 APIs, o repositório, as 3 contas e o provedor `ACTIVE`. _Feito em 01/12/2026: a conferência mostrou as 7 APIs, o repositório `querorevisar`, as 3 contas e o provedor `ACTIVE`._
+- [x] Criar no Secret Manager todos os segredos do [Anexo B3](#b3-secret-manager-google-cloud) (bloco [D5](#d5-segredos-no-secret-manager)). **Todos precisam existir**, mesmo os que ainda não têm valor (nesse caso, use `<SEM_TOKEN>`): o deploy falha se um nome citado em `--set-secrets` não existir. Pronto quando: `gcloud secrets list` mostra os nomes do B3. _Feito em 01/12/2026: os 16 nomes existem; `qr-resend` e `qr-fipe-token` já têm o valor real, `qr-dev-internal-token` é aleatório e os outros estão com `<SEM_TOKEN>`._
 
 ### 3D. Cloudflare Pages e R2
 
-- [ ] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção.
+`infra/scripts/cloudflare-setup.sh`, no Cloud Shell, cria os projetos do Pages e grava no GitHub o token da API, as chaves do R2 e a chave do backup. Cada pergunta pode ser pulada com Enter e respondida em outra execução.
+
+- [x] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção. _Feito em 03/12/2026 pelo script._
 - [ ] Domínios: `querorevisar.com.br` e `www.querorevisar.com.br` no `querorevisar-site`; `app.querorevisar.com.br` no `querorevisar-app`. Criar a regra Rules → Redirect Rules → "Redirect from WWW to root".
-- [ ] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`.
+- [x] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`. _Feito em 03/12/2026: só Cloudflare Pages._
 - [ ] R2 (o painel pode pedir um cartão para ativar; o volume do backup cabe na faixa gratuita):
   - bucket `querorevisar-backups` → `R2_BUCKET`;
   - endpoint `https://<account-id>.r2.cloudflarestorage.com` → `R2_ENDPOINT`;
   - token do R2 com _Object Read & Write_ só nesse bucket → `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`.
-- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas).
+- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas). _Parcial (03/12/2026): as duas metades estão no GitHub; falta confirmar a cópia fora da nuvem._
 
 ### 3E. Resend
 
-- [ ] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**.
-- [ ] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B).
+- [x] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**. _Feito em 01/12/2026: domínio **Verified** na região São Paulo (`sa-east-1`), com a infraestrutura Forge da Resend. A configuração automática criou na Cloudflare o DKIM `resend._domainkey` e os CNAME `send` e `rsend` (`*.forge.rmta.net`) no lugar de MX e TXT; o DMARC foi acrescentado à mão._
+- [x] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B). _Feito em 03/12/2026: gravada em `qr-resend` e usada como senha do SMTP nos dois Supabase._
 
 ### 3F. Mercado Pago
 
@@ -172,13 +178,13 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3J. Push (VAPID)
 
-- [ ] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` já tem o padrão `mailto:contato.querorevisar@gmail.com` no deploy (D7).
+- [x] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` já tem o padrão `mailto:contato.querorevisar@gmail.com` no deploy (D7). _Feito em 03/12/2026: a privada foi direto para o Secret Manager e a pública está no GitHub._
 
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas.
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9).
+- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
@@ -251,14 +257,14 @@ Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passar
 
 ## Anexo A: endereços
 
-| O quê                   | Produção                                                        | Dev                                                                 |
-| ----------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Landing                 | `https://querorevisar.com.br` (o `www` redireciona)             | `https://main.querorevisar-site.pages.dev`                          |
-| App                     | `https://app.querorevisar.com.br`                               | `https://main.querorevisar-app.pages.dev`                           |
-| API                     | `https://qr-api-<número do projeto>.southamerica-east1.run.app` | `https://qr-api-dev-<número do projeto>.southamerica-east1.run.app` |
-| Webhook do Mercado Pago | API de produção + `/webhooks/mercadopago`                       | API de dev + `/webhooks/mercadopago`                                |
-| Supabase                | `https://<ref de produção>.supabase.co`                         | `https://ldfmadfpdhwpxvhrggin.supabase.co`                          |
-| E-mails                 | remetente e suporte de D7                                       | os mesmos                                                           |
+| O quê                   | Produção                                                 | Dev                                                          |
+| ----------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| Landing                 | `https://querorevisar.com.br` (o `www` redireciona)      | `https://main.querorevisar-site.pages.dev`                   |
+| App                     | `https://app.querorevisar.com.br`                        | `https://main.querorevisar-app.pages.dev`                    |
+| API                     | `https://qr-api-184060573167.southamerica-east1.run.app` | `https://qr-api-dev-184060573167.southamerica-east1.run.app` |
+| Webhook do Mercado Pago | API de produção + `/webhooks/mercadopago`                | API de dev + `/webhooks/mercadopago`                         |
+| Supabase                | `https://<ref de produção>.supabase.co`                  | `https://ldfmadfpdhwpxvhrggin.supabase.co`                   |
+| E-mails                 | remetente e suporte de D7                                | os mesmos                                                    |
 
 O endereço do Cloud Run usa o **número** do projeto, não o ID. Se o `curl` do V2 ou do P5 falhar com ele, use o endereço que o console do Cloud Run mostra e atualize `DEV_API_URL` ou `PROD_API_URL`.
 
@@ -385,60 +391,72 @@ Segredos montados pelo `--set-secrets` (valores no B3): `DATABASE_URL`, `DATABAS
 
 ### D1. Google Cloud
 
-Rode no Cloud Shell (console do Google Cloud, ícone `>_`). Ajuste `PROJECT_ID` e `BILLING_ACCOUNT` antes.
+Rode no Cloud Shell (console do Google Cloud, ícone `>_`), logado com a conta que tem o faturamento. Copie só o que está **dentro** do bloco, sem as linhas com três crases: coladas no terminal, elas fazem o bash engolir o script sem mostrar nada. O bloco grava `~/qr-setup.sh` e roda com o ID da conta de faturamento (Billing → Account management) e, se quiser, o ID do projeto. Pode rodar de novo: o que já existe é pulado, e ele para no primeiro erro. O ID da conta de faturamento não entra no repositório.
 
 ```bash
-PROJECT_ID=querorevisar                  # se o ID já existir, escolha outro
-BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX      # Billing → Account management
+cat > ~/qr-setup.sh <<'EOF'
+set -euo pipefail
+BILLING_ACCOUNT="$1"              # XXXXXX-XXXXXX-XXXXXX
+PROJECT_ID="${2:-querorevisar}"   # se esse ID já existir em outra conta, passe outro
 REGION=southamerica-east1
 REPO=manosanti/querorevisar-frontend
+exists() { "$@" >/dev/null 2>&1; }
 
-gcloud projects create "$PROJECT_ID" --name="QueroRevisar"
+exists gcloud projects describe "$PROJECT_ID" || gcloud projects create "$PROJECT_ID" --name="QueroRevisar"
 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
 gcloud config set project "$PROJECT_ID"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com \
   cloudscheduler.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-gcloud artifacts repositories create querorevisar --repository-format=docker --location="$REGION"
+sleep 60 # APIs recém-ativadas levam até um minuto para responder (antes disso: PERMISSION_DENIED)
+exists gcloud artifacts repositories describe querorevisar --location="$REGION" \
+  || gcloud artifacts repositories create querorevisar --repository-format=docker --location="$REGION"
 
-for sa in qr-deploy qr-api-runtime qr-scheduler; do gcloud iam service-accounts create "$sa"; done
 DEPLOY="qr-deploy@$PROJECT_ID.iam.gserviceaccount.com"
 RUNTIME="qr-api-runtime@$PROJECT_ID.iam.gserviceaccount.com"
 SCHEDULER="qr-scheduler@$PROJECT_ID.iam.gserviceaccount.com"
+for sa in qr-deploy qr-api-runtime qr-scheduler; do
+  exists gcloud iam service-accounts describe "$sa@$PROJECT_ID.iam.gserviceaccount.com" || gcloud iam service-accounts create "$sa"
+done
+sleep 15 # contas novas levam alguns segundos para aceitar papéis
 
 # O GitHub Actions publica a imagem, faz o deploy e cria os jobs do Scheduler.
 for role in roles/run.admin roles/artifactregistry.writer roles/cloudscheduler.admin; do
-  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY" --role="$role" --condition=None
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEPLOY" --role="$role" --condition=None >/dev/null
 done
 for sa in "$RUNTIME" "$SCHEDULER"; do
-  gcloud iam service-accounts add-iam-policy-binding "$sa" --member="serviceAccount:$DEPLOY" --role=roles/iam.serviceAccountUser
+  gcloud iam service-accounts add-iam-policy-binding "$sa" --member="serviceAccount:$DEPLOY" --role=roles/iam.serviceAccountUser >/dev/null
 done
 # A API lê os segredos.
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$RUNTIME" \
-  --role=roles/secretmanager.secretAccessor --condition=None
+  --role=roles/secretmanager.secretAccessor --condition=None >/dev/null
 
 # Workload Identity Federation: só este repositório assume a conta de deploy (sem chave JSON).
-gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
-gcloud iam workload-identity-pools providers create-oidc github --location=global --workload-identity-pool=github \
-  --issuer-uri="https://token.actions.githubusercontent.com" \
-  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-  --attribute-condition="assertion.repository=='$REPO'"
+exists gcloud iam workload-identity-pools describe github --location=global \
+  || gcloud iam workload-identity-pools create github --location=global --display-name="GitHub"
+exists gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github \
+  || gcloud iam workload-identity-pools providers create-oidc github --location=global --workload-identity-pool=github \
+    --issuer-uri="https://token.actions.githubusercontent.com" \
+    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+    --attribute-condition="assertion.repository=='$REPO'"
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOY" --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO" >/dev/null
 
-# Valores para o Anexo B
+echo
+echo "== Valores para o Anexo B"
 echo "GCP_PROJECT_ID=$PROJECT_ID"
 echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
 echo "PROD_API_URL=https://qr-api-$PROJECT_NUMBER.$REGION.run.app"
 echo "DEV_API_URL=https://qr-api-dev-$PROJECT_NUMBER.$REGION.run.app"
-
-# Conferência: 7 APIs, o repositório, as 3 contas e o provedor ACTIVE
+echo "== Conferência: 7 APIs, o repositório, as 3 contas e o provedor ACTIVE"
 gcloud services list --enabled --format='value(config.name)' \
   | grep -E '^(run|artifactregistry|secretmanager|cloudscheduler|iam|iamcredentials|sts)\.googleapis\.com$'
-gcloud artifacts repositories list --location="$REGION"
+gcloud artifacts repositories list --location="$REGION" --format='value(name)'
 gcloud iam service-accounts list --format='value(email)' | grep qr-
 gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github --format='value(state)'
+EOF
+bash ~/qr-setup.sh SEU-ID-DE-FATURAMENTO
 ```
 
 ### D2. Cloudflare
@@ -469,10 +487,55 @@ curl -fsS -X POST -H "X-Internal-Token: $TOKEN" "$API/internal/jobs/send-alerts"
 
 ### D5. Segredos no Secret Manager
 
-Prefira o console (Security → Secret Manager → Create secret), que não deixa o valor no histórico do terminal. Pelo Cloud Shell:
+Rode no Cloud Shell do projeto, como o bloco D1: copie só o que está **dentro** do bloco. Ele grava `~/qr-finish.sh` e roda com o ID da conta de faturamento e, se quiser, o ID do projeto (padrão `querorevisar-app`). Faz três coisas, e pode rodar de novo (o que já existe é pulado):
+
+1. Cria os segredos do [Anexo B3](#b3-secret-manager-google-cloud) com `<SEM_TOKEN>`. O `qr-dev-internal-token` já sai com 64 caracteres aleatórios.
+2. Pergunta o valor do `qr-resend` e do `qr-fipe-token`. O que você digita não aparece na tela nem fica no histórico; Enter vazio pula.
+3. Cria o orçamento `QueroRevisar` (US$ 1, ou R$ 5 se a conta de faturamento for em reais) com alertas em 50%, 90% e 100%.
 
 ```bash
-printf '%s' '<valor>' | gcloud secrets create qr-prod-database-url --data-file=-
-printf '%s' '<novo valor>' | gcloud secrets versions add qr-prod-database-url --data-file=-   # trocar depois
-gcloud secrets list --format='value(name)'
+cat > ~/qr-finish.sh <<'EOF'
+set -euo pipefail
+BILLING_ACCOUNT="$1"
+PROJECT_ID="${2:-querorevisar-app}"
+exists() { "$@" >/dev/null 2>&1; }
+gcloud config set project "$PROJECT_ID"
+
+for s in qr-dev-database-url qr-prod-database-url qr-dev-database-direct-url qr-prod-database-direct-url \
+  qr-dev-supabase-service-role qr-prod-supabase-service-role qr-dev-mp-access-token qr-prod-mp-access-token \
+  qr-dev-mp-webhook-secret qr-prod-mp-webhook-secret qr-vapid-private qr-resend qr-sentry-api \
+  qr-vehicle-data-api-key qr-fipe-token; do
+  exists gcloud secrets describe "$s" || printf '%s' '<SEM_TOKEN>' | gcloud secrets create "$s" --data-file=-
+done
+exists gcloud secrets describe qr-dev-internal-token \
+  || openssl rand -hex 32 | tr -d '\n' | gcloud secrets create qr-dev-internal-token --data-file=-
+
+for s in qr-resend qr-fipe-token; do
+  read -rsp "Valor de $s (Enter vazio pula): " v; echo
+  if [ -n "$v" ]; then printf '%s' "$v" | gcloud secrets versions add "$s" --data-file=- >/dev/null && echo "$s gravado"; fi
+  unset v
+done
+
+gcloud services enable billingbudgets.googleapis.com
+sleep 30 # API recém-ativada
+CUR=$(gcloud billing accounts describe "$BILLING_ACCOUNT" --format='value(currencyCode)')
+if [ "${CUR:-USD}" = BRL ]; then AMOUNT=5.00BRL; else AMOUNT="1.00${CUR:-USD}"; fi
+if [ -z "$(gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --filter='displayName=QueroRevisar' --format='value(name)')" ]; then
+  gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name=QueroRevisar --budget-amount="$AMOUNT" \
+    --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+fi
+
+echo
+echo "== Conferência: os 16 segredos e o orçamento"
+gcloud secrets list --format='value(name)' | sort
+gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" \
+  --format='value(displayName,amount.specifiedAmount.units,amount.specifiedAmount.currencyCode)'
+EOF
+bash ~/qr-finish.sh SEU-ID-DE-FATURAMENTO
+```
+
+Para trocar um valor depois (por exemplo, quando o Supabase de produção existir), use o painel: Security → Secret Manager → o segredo → **New version**. Pelo terminal, prefira `read -rs v` a colar o valor na linha de comando:
+
+```bash
+read -rs v; printf '%s' "$v" | gcloud secrets versions add qr-prod-database-url --data-file=-; unset v
 ```
