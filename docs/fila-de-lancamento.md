@@ -32,7 +32,7 @@ Pronto quando: a decisão está escrita no próprio item, no lugar do `?`.
 
 - [x] **D1 · Domínio.** Decisão: `querorevisar.com.br` (26/11/2026). A compra é o item R1.
 - [x] **D2 · Quem vende.** CNPJ ou CPF, nome ou razão social e endereço. Usados no Registro.br, no Mercado Pago, nos termos e no rodapé. Decisão (27/11/2026): **CPF (pessoa física) por enquanto**; migrar para CNPJ depois, com um contador (provavelmente ME, porque app por assinatura não costuma caber no MEI). O endereço pode ser comercial, como um escritório virtual, para não publicar o de casa. Os dados nunca entram no repositório: vão nas variáveis `SELLER_NAME` e `SELLER_EMAIL` e nos segredos `SELLER_DOCUMENT` e `SELLER_ADDRESS` (G2 e G3). Na troca para CNPJ: trocar o titular do domínio no Registro.br, ver com o Mercado Pago a conta de pessoa jurídica e atualizar esses quatro valores.
-- [x] **D3 · Consulta por placa no lançamento.** (a) Lançar sem consultas pagas. A FIPE continua grátis. A oferta do Premium perde "cadastro por placa" e "2 créditos de consulta por mês", que dependem do mesmo fornecedor. (b) Contratar um fornecedor de `docs/vehicle-data.md`. Decisão (26/11/2026): opção (b), fornecedor ainda a escolher pelo dono. A consulta é paga: sem plano, o usuário paga em créditos; no Premium, usa primeiro os 2 créditos mensais. Até o contrato, a produção recusa a consulta (C5).
+- [x] **D3 · Consulta por placa no lançamento.** (a) Lançar sem consultas pagas. A FIPE continua grátis. A oferta do Premium perde "cadastro por placa" e "2 créditos de consulta por mês", que dependem do mesmo fornecedor. (b) Contratar um fornecedor de `docs/vehicle-data.md`. Decisão (26/11/2026): opção (b), fornecedor ainda a escolher pelo dono. A consulta é paga: sem plano, o usuário paga em créditos; no Premium, usa primeiro os 2 créditos mensais. Até o contrato, a produção recusa a consulta (C5). **Mudança (03/12/2026): lançar com a opção (a).** A (b) entra depois, com o fornecedor que o dono escolher (pesquisa em `docs/vehicle-data.md`).
 - [x] **D4 · Plano anual (R$ 149/ano, anunciado na landing).** Criar no app e no Mercado Pago ou tirar da landing. Decisão (26/11/2026): criar o plano anual no app e no Mercado Pago (C9, feito no código).
 - [x] **D5 · Login com Google no lançamento.** Sim (item 3I) ou não (o botão sai, item C8). Decisão (26/11/2026): sim, Google no lançamento (item 3I). O C8 não é necessário.
 - [x] **D6 · Preços e créditos.** Premium R$ 14,90/mês. Crédito avulso R$ 4,90. Pacotes: 5 = R$ 21,90, 12 = R$ 47,90 e 30 = R$ 104,90. Créditos por consulta: laudo 6, leilão 3, restrições 2, débitos 2, dados da placa 1. Os créditos não expiram. Confirmar ou mudar. Decisão (26/11/2026): manter os valores por enquanto; o dono fará os cálculos e ajustará depois. O C13 não é necessário agora.
@@ -59,7 +59,7 @@ Pronto quando, para todos os itens: commit no GitHub e CI verde. Se o item tiver
 
   Além disso, a consulta por placa nunca usa os dados fictícios em produção. Pronto quando: os testes novos do `StartupGuard` passam.
 
-- [ ] **C6 · Consulta por placa conforme D3.** _D3 = (b): falta o dono escolher o fornecedor; só então vale o item (b). Enquanto isso, a produção recusa a consulta (C5)._
+- [x] **C6 · Consulta por placa conforme D3.** _Feito o item (a) em 03/12/2026: sem fornecedor em produção, a API recusa a consulta e a venda de créditos, e o app e o site não as oferecem. O dev continua com dados fictícios, para testar. Quando houver fornecedor, reverta os textos do site e faça o item (b)._
   - (a) Em produção, a API recusa a consulta e a venda de pacotes, e o app e a landing tiram a oferta de consultas, o "cadastro por placa" e os créditos mensais do Premium.
   - (b) Integração do fornecedor em `LiveVehicleDataProvider`, com testes WireMock sobre as respostas de exemplo dele.
 
@@ -131,7 +131,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 `infra/scripts/cloudflare-setup.sh`, no Cloud Shell, cria os projetos do Pages e grava no GitHub o token da API, as chaves do R2 e a chave do backup. Cada pergunta pode ser pulada com Enter e respondida em outra execução.
 
 - [x] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção. _Feito em 03/12/2026 pelo script._
-- [ ] Domínios: `querorevisar.com.br` e `www.querorevisar.com.br` no `querorevisar-site`; `app.querorevisar.com.br` no `querorevisar-app`. Criar a regra Rules → Redirect Rules → "Redirect from WWW to root".
+- [x] Domínios: `querorevisar.com.br` e `www.querorevisar.com.br` no `querorevisar-site`; `app.querorevisar.com.br` no `querorevisar-app`. Criar a regra Rules → Redirect Rules → "Redirect from WWW to root". _Feito em 03/12/2026: os três domínios estão nos projetos e o `www` redireciona (301). Os 11 registros DNS antigos da KingHost foram apagados. Respondem 404 até o primeiro deploy de produção._
 - [x] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`. _Feito em 03/12/2026: só Cloudflare Pages._
 - [ ] R2 (o painel pode pedir um cartão para ativar; o volume do backup cabe na faixa gratuita):
   - bucket `querorevisar-backups` → `R2_BUCKET`;
@@ -146,11 +146,11 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 ### 3F. Mercado Pago
 
-- [ ] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR.
-- [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`).
+- [x] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR. _Confirmado pelo dono em 03/12/2026._
+- [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`). _Parcial (03/12/2026): as contas de teste já existem; falta gravar a credencial._
 - [ ] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`.
-- [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`.
-- [ ] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`.
+- [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
+- [ ] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
 
 ### 3G. Sentry (recomendado)
 
@@ -183,19 +183,19 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._
+- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), e as do Sentry (3G). `SELLER_NAME` entrou em 03/12/2026._
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._ _`SELLER_DOCUMENT` e `SELLER_ADDRESS` entraram em 03/12/2026. Faltam os do R2 e do Sentry._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [x] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4. _Feito em 03/12/2026, antes do fim da etapa 3, com o aval do dono: o ambiente de dev não depende do que falta._
-- [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
+- [x] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`. _Feito em 03/12/2026._
 
 ## 5. Dev de verdade (👥, portão antes da produção)
 
 Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-endereços)).
 
-- [ ] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo. _03/12/2026: a nativa compilou, mas quebrava ao iniciar. Trocada pela JVM._
-- [ ] **V2 ·** `curl -s <DEV_API_URL>/actuator/health` responde `{"status":"UP"}`.
-- [ ] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app.
+- [x] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo. _03/12/2026: a nativa compilou, mas quebrava ao iniciar. Trocada pela JVM._ _Verde em 03/12/2026 ([run](https://github.com/manosanti/querorevisar-frontend/actions/runs/47193696650))._
+- [x] **V2 ·** `curl -s <DEV_API_URL>/actuator/health` responde `{"status":"UP"}`. _Feito em 03/12/2026._
+- [x] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app. _Feito em 03/12/2026: o app abre, e a página sai com `noindex`, que a Cloudflare só põe em Preview._
 - [ ] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo.
 - [ ] **V5 ·** Criar conta com e-mail a partir do anônimo. O e-mail de confirmação chega em português e, depois de confirmar, o veículo continua lá.
 - [ ] **V6 ·** Google (se D5 = sim): entrar com Google funciona.
@@ -217,9 +217,9 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 
 ## 6. Jurídico e conteúdo (👤, com apoio 🤖)
 
-- [ ] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`. _Parcial (03/12/2026): texto escrito a partir do que o código faz; falta o dono aprovar. Sem Sentry ou PostHog (3G e 3H), tirar o nome da lista de fornecedores._
-- [ ] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`. _Parcial (03/12/2026): texto escrito; falta o dono aprovar, principalmente as regras de reembolso._
-- [ ] **J3 · 🤖 Publicar as duas páginas.** Tirar `review: true` e as duas rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`. Pronto quando: as duas páginas estão no sitemap do build.
+- [x] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`. _Parcial (03/12/2026): texto escrito a partir do que o código faz; falta o dono aprovar. Sem Sentry ou PostHog (3G e 3H), tirar o nome da lista de fornecedores._ _Aprovado pelo dono em 03/12/2026._
+- [x] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`. _Parcial (03/12/2026): texto escrito; falta o dono aprovar, principalmente as regras de reembolso._ _Aprovado pelo dono em 03/12/2026._
+- [x] **J3 · 🤖 Publicar as duas páginas.** Tirar `review: true` e as duas rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`. Pronto quando: as duas páginas estão no sitemap do build. _Feito em 03/12/2026: as duas estão no sitemap do build._
 - [ ] **J4 · Revisar os textos novos.** E-mail de suporte em `/ajuda`, banner de cookies, página 404, "Grátis e Premium", "Fale com a gente" e os modelos de e-mail do C12.
 - [ ] **J5 · Nota fiscal.** Combinar com um contador como emitir nota das vendas. Fica fora do código, mas sem isso não dá para vender.
 
@@ -239,7 +239,7 @@ Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passar
 
 - [ ] **F1 ·** Na landing, "Criar conta" leva ao app com o e-mail preenchido. O e-mail de confirmação chega em português e o login funciona.
 - [ ] **F2 ·** Primeiro veículo, troca e km. Com o celular em modo avião, registrar algo e depois voltar à rede: os dados sincronizam.
-- [ ] **F3 ·** Comprar 1 crédito por Pix (R$ 4,90) e pagar pelo seu banco: o pagamento é aprovado em segundos e o crédito entra. Depois, devolver o pagamento pelo painel do Mercado Pago. No Supabase (Table Editor → `credit_purchases`), a compra fica `refunded` (regra de D10).
+- [x] **F3 ·** Comprar 1 crédito por Pix (R$ 4,90) e pagar pelo seu banco: o pagamento é aprovado em segundos e o crédito entra. Depois, devolver o pagamento pelo painel do Mercado Pago. No Supabase (Table Editor → `credit_purchases`), a compra fica `refunded` (regra de D10). _Adiado com a consulta por placa (D3 = a): não há créditos à venda no lançamento. Refazer quando ela entrar._
 - [ ] **F4 ·** Assinar o Premium com o seu cartão: a conta vira Premium. Cancelar na tela Conta: a conta continua Premium até a data paga.
 - [ ] **F5 ·** Alertas: rodar `gcloud scheduler jobs run qr-daily --location=southamerica-east1` e depois `gcloud scheduler jobs run qr-send-alerts --location=southamerica-east1`, com um veículo que tenha item vencido. O push e o e-mail chegam.
 - [ ] **F6 ·** Consultas conforme D3, como no V12.

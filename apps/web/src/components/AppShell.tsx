@@ -52,14 +52,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             variant={bp === 'desktop' ? 'full' : 'rail'}
             items={items}
             onRegister={() => openSheet({ type: 'register' })}
-            onLookup={() => void navigate({ to: '/consultas' })}
-            lookupHref="/consultas"
+            lookup={
+              model.lookupsOn ? { href: '/consultas', onSelect: () => void navigate({ to: '/consultas' }) } : undefined
+            }
             logoSrc="/brand/logo-horizontal.webp"
             iconSrc="/brand/icone.webp"
             user={{
               letter,
               name: name ?? 'Conta',
-              sub: `Plano ${model.plan === 'free' ? 'Grátis' : 'Premium'} · ${model.creditsLabel}`,
+              sub: `Plano ${model.plan === 'free' ? 'Grátis' : 'Premium'}${model.lookupsOn ? ` · ${model.creditsLabel}` : ''}`,
               onSelect: () => void navigate({ to: '/conta' }),
             }}
           />

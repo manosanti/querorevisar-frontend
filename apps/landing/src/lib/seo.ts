@@ -6,7 +6,7 @@ export const SITE_NAME = 'QueroRevisar';
  * Pages kept out of search engines. Privacy and terms stay here while their text is a placeholder
  * waiting for the owner (PENDENCIAS.md); remove them from this list when the final text is published.
  */
-export const NOINDEX_PATHS: readonly string[] = ['/privacidade', '/termos', '/404'];
+export const NOINDEX_PATHS: readonly string[] = ['/404'];
 
 export function normalizePath(pathname: string): string {
   const p = pathname.replace(/\.html$/, '').replace(/\/+$/, '');

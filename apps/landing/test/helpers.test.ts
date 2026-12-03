@@ -211,7 +211,7 @@ describe('seo', () => {
     expect(normalizePath('/')).toBe('/');
     expect(normalizePath('/precos.html')).toBe('/precos');
     expect(normalizePath('/termos/')).toBe('/termos');
-    expect(isNoindex('/privacidade')).toBe(true);
+    expect(isNoindex('/privacidade')).toBe(false);
     expect(isNoindex('/precos')).toBe(false);
   });
 });

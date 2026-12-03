@@ -4,13 +4,11 @@ title: Privacidade
 heading: Política de privacidade
 description: Como o QueroRevisar trata os seus dados pessoais.
 eyebrow: Privacidade
-review: true
 consentControls: true
 ---
 
 <!--
   Every statement about data matches the code (tables, cleanup job, providers). Change both together.
-  When the owner approves the text, remove `review: true` above and '/privacidade' from NOINDEX_PATHS in src/lib/seo.ts.
 -->
 
 Última atualização: 3 de dezembro de 2026
@@ -31,7 +29,6 @@ O QueroRevisar é um agente de tratamento de pequeno porte e, por isso, não tem
 - **Veículos:** tipo, marca, modelo, ano, km e, se você informar, a placa.
 - **Trocas:** item, km e, se você informar, data, valor, marca da peça e local.
 - **Pagamentos:** o que você comprou, o valor, a data e a situação do pagamento. Os dados do cartão ficam só com o Mercado Pago.
-- **Consultas por placa:** a placa consultada e o resultado.
 - **Notificações:** o endereço técnico que o seu navegador cria para receber os avisos.
 - **Registros técnicos:** endereço IP, data, hora e página ou função acessada.
 
@@ -40,7 +37,7 @@ Você pode usar o app sem criar conta. Nesse caso, guardamos os veículos e as t
 ## Para que usamos os dados e com qual base legal
 
 - **Mostrar o histórico, calcular as próximas trocas e enviar os alertas:** execução do contrato (art. 7º, V).
-- **Receber pagamentos, liberar o Premium e os créditos e fazer as consultas que você pede:** execução do contrato (art. 7º, V).
+- **Receber pagamentos e liberar o Premium:** execução do contrato (art. 7º, V).
 - **Manter o serviço no ar e corrigir erros:** execução do contrato (art. 7º, V).
 - **Evitar fraude e abuso:** legítimo interesse (art. 7º, IX).
 - **Guardar documentos fiscais das vendas:** obrigação legal (art. 7º, II).
@@ -58,7 +55,6 @@ Estas empresas tratam dados para o QueroRevisar funcionar. Cada uma recebe só o
 - **Mercado Pago:** pagamentos. Recebe o seu e-mail e os dados que você informar na hora de pagar.
 - **Resend:** envio dos e-mails.
 - **Google:** login, se você escolher entrar com o Google.
-- **Empresa de consulta veicular:** recebe a placa quando você pede uma consulta.
 - **Serviço de notificações do seu navegador:** entrega os avisos, se você ativar.
 - **Sentry:** aviso de erros do app, sem o seu nome, e-mail ou placa.
 - **PostHog:** análise de uso, só se você aceitar e sem o seu nome, e-mail ou placa.
@@ -77,7 +73,7 @@ O banco de dados e o servidor ficam em São Paulo. Alguns fornecedores, como Clo
 
 ## Por quanto tempo guardamos
 
-- **Conta, veículos, trocas, compras e consultas:** enquanto a conta existir. Ao excluir a conta, apagamos tudo na hora.
+- **Conta, veículos, trocas e compras:** enquanto a conta existir. Ao excluir a conta, apagamos tudo na hora.
 - **Avisos de pagamento recebidos do Mercado Pago:** 30 dias.
 - **Registros técnicos:** 30 dias.
 - **Cópias de segurança:** 30 dias. Depois desse prazo, os dados de uma conta excluída somem também das cópias.

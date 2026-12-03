@@ -18,9 +18,9 @@ export const Route = createFileRoute('/_app/conta')({
   component: ContaRoute,
 });
 
-const plan = () => {
+const me = () => {
   const uid = useAuth.getState().session?.user.id;
-  return uid ? queryClient.getQueryData<LocalState>(qk.sync(uid))?.me?.plan : undefined;
+  return uid ? queryClient.getQueryData<LocalState>(qk.sync(uid))?.me : undefined;
 };
 
 /** Return from Mercado Pago (MP_BACK_URL_*): refresh the state and confirm with the prototype texts. */
@@ -32,13 +32,13 @@ async function handlePaymentReturn(result: Payment) {
   if (result === 'pendente') return toast('Pagamento em análise. Avisamos quando for aprovado.');
   for (let i = 0; i < 5; i++) {
     await refreshState();
-    if (pending?.kind !== 'premium' || plan() === 'premium') break;
+    if (pending?.kind !== 'premium' || me()?.plan === 'premium') break;
     await new Promise(r => setTimeout(r, 2000));
   }
   if (pending?.kind === 'premium') {
-    if (plan() === 'premium') {
+    if (me()?.plan === 'premium') {
       track('premium_activated');
-      toast('Premium ativado · +2 créditos de consulta');
+      toast(me()?.flags.vehicleLookups === false ? 'Premium ativado' : 'Premium ativado · +2 créditos de consulta');
     } else toast('Pagamento em análise. Avisamos quando for aprovado.');
   } else if (pending?.kind === 'credits' && pending.credits) {
     track('credits_purchased', { credits: pending.credits, method: 'card' });

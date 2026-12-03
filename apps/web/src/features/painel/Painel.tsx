@@ -172,7 +172,7 @@ export function Painel() {
             </div>
           ) : null}
 
-          {(flags?.vehicleLookups ?? true) ? (
+          {m.lookupsOn ? (
             <div className="order-5 flex flex-col gap-3 rounded-20 bg-primary-tint p-[18px]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

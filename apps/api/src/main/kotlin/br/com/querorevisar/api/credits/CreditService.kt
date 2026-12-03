@@ -13,6 +13,7 @@ import br.com.querorevisar.api.common.ProblemCode
 import br.com.querorevisar.api.common.Redact
 import br.com.querorevisar.api.domain.CreditPricing
 import br.com.querorevisar.api.domain.PtBr
+import br.com.querorevisar.api.lookups.VehicleDataProvider
 import com.github.benmanes.caffeine.cache.Caffeine
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -34,6 +35,7 @@ class CreditService(
     private val props: AppProperties,
     private val clock: Clock,
     private val scheduler: ScheduledExecutorService,
+    private val vehicleData: VehicleDataProvider,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val lastCheck = Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(5)).build<UUID, Instant>()
@@ -47,6 +49,8 @@ class CreditService(
     fun ledger(userId: UUID): List<LedgerEntry> = ledger.entries(userId)
 
     fun create(user: CurrentUser, req: CreditPurchaseCreate): CreditPurchase {
+        // Credits only pay for lookups, so they are not sold while there is nothing to spend them on.
+        if (!vehicleData.available) throw ApiException(ProblemCode.PROVIDER_UNAVAILABLE)
         val pack = CreditPricing.find(req.packId!!) ?: throw ApiException.validation("Escolha um pacote", "packId")
         val method = req.method!!
         val email = user.email ?: authUsers.email(user.id)

@@ -27,6 +27,9 @@ class ProviderUnavailableException(message: String, cause: Throwable? = null) : 
 interface VehicleDataProvider {
     val name: String
 
+    /** False while production has no provider: the app hides lookups and credits, and credits are not sold. */
+    val available: Boolean get() = true
+
     fun basic(q: PlateQuery): BasicData
 
     fun restrictions(q: PlateQuery): Restrictions
@@ -122,6 +125,7 @@ class LiveVehicleDataProvider(private val props: AppProperties) : VehicleDataPro
  */
 class UnavailableVehicleDataProvider(private val reason: String) : VehicleDataProvider {
     override val name = "unavailable"
+    override val available = false
 
     private fun unavailable(): Nothing = throw ProviderUnavailableException(reason)
 
