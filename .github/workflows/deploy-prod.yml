@@ -77,6 +77,7 @@ jobs:
             --image=${{ steps.image.outputs.ref }} \
             --region=${{ env.REGION }} \
             --min-instances=0 --max-instances=2 --memory=1Gi --cpu-boost \
+            --startup-probe=httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=100 \
             --allow-unauthenticated \
             --service-account=${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }} \
             --env-vars-file="$RUNNER_TEMP/cloud-run-env.yaml" \
