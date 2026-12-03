@@ -128,6 +128,8 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 ### 3D. Cloudflare Pages e R2
 
+`infra/scripts/cloudflare-setup.sh`, no Cloud Shell, cria os projetos do Pages e grava no GitHub o token da API, as chaves do R2 e a chave do backup. Cada pergunta pode ser pulada com Enter e respondida em outra execução.
+
 - [ ] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção.
 - [ ] Domínios: `querorevisar.com.br` e `www.querorevisar.com.br` no `querorevisar-site`; `app.querorevisar.com.br` no `querorevisar-app`. Criar a regra Rules → Redirect Rules → "Redirect from WWW to root".
 - [ ] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`.
@@ -176,12 +178,12 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 ### 3J. Push (VAPID)
 
-- [ ] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` já tem o padrão `mailto:contato.querorevisar@gmail.com` no deploy (D7).
+- [x] Rodar o script do C11. A chave pública vai para `VAPID_PUBLIC_KEY` e a privada para `qr-vapid-private`. `VAPID_SUBJECT` já tem o padrão `mailto:contato.querorevisar@gmail.com` no deploy (D7). _Feito em 03/12/2026: a privada foi direto para o Secret Manager e a pública está no GitHub._
 
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. Faltam `VAPID_PUBLIC_KEY` (3J), `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
+- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
 - [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
