@@ -3,12 +3,10 @@ layout: ../layouts/ContentLayout.astro
 title: Termos de uso
 description: Condições de uso do QueroRevisar.
 eyebrow: Termos de uso
-review: true
 ---
 
 <!--
   Every statement about data matches the code (tables, cleanup job, providers). Change both together.
-  When the owner approves the text, remove `review: true` above and '/termos' from NOINDEX_PATHS in src/lib/seo.ts.
 -->
 
 Última atualização: 3 de dezembro de 2026
@@ -23,7 +21,7 @@ Ao usar o QueroRevisar, você concorda com estes termos e com a [Política de pr
 
 ## O que é o QueroRevisar
 
-O QueroRevisar é um site e um app para registrar a manutenção de carros e motos e receber alertas das próximas trocas, por km e por tempo. Ele também oferece consultas veiculares.
+O QueroRevisar é um site e um app para registrar a manutenção de carros e motos e receber alertas das próximas trocas, por km e por tempo.
 
 ## Conta e acesso
 
@@ -43,18 +41,6 @@ O plano grátis não tem prazo. O Premium é uma assinatura mensal ou anual, e o
 - **Mudança de preço:** avisamos por e-mail com pelo menos 30 dias de antecedência. Se não concordar, é só cancelar antes da próxima cobrança.
 
 Para pedir reembolso, escreva para [contato.querorevisar@gmail.com](mailto:contato.querorevisar@gmail.com). O dinheiro volta pelo mesmo meio de pagamento.
-
-## Créditos de consulta
-
-Os créditos pagam as consultas veiculares e não expiram. O preço e a quantidade de créditos de cada consulta aparecem antes de você confirmar.
-
-Você pode desistir da compra em até 7 dias e receber de volta o valor dos créditos que não usou. Se uma consulta falhar, os créditos voltam para o seu saldo. Créditos não podem ser transferidos para outra conta.
-
-## Consultas veiculares
-
-Os dados das consultas vêm de bases de terceiros, públicas e privadas. Eles podem estar incompletos ou desatualizados, e "nada consta" quer dizer que nada foi encontrado nas bases consultadas naquele momento. Antes de comprar um veículo, faça também uma vistoria e confira os documentos no Detran.
-
-A consulta não mostra dados pessoais do proprietário. Use o resultado só para avaliar o veículo.
 
 ## Alertas e estimativas
 
@@ -78,11 +64,11 @@ A marca, o visual, os textos e o código do QueroRevisar pertencem ao responsáv
 
 ## Encerramento da conta
 
-Você pode excluir a conta no app, em Conta. A exclusão apaga os dados na hora, cancela o Premium e elimina os créditos que sobrarem. Não dá para desfazer. Se tiver direito a reembolso, peça antes de excluir.
+Você pode excluir a conta no app, em Conta. A exclusão apaga os dados na hora e cancela o Premium. Não dá para desfazer. Se tiver direito a reembolso, peça antes de excluir.
 
 Podemos suspender uma conta usada para fraude ou para violar estes termos. Avisamos o motivo por e-mail e devolvemos o valor que não tiver sido usado.
 
-Se o QueroRevisar deixar de existir, avisamos com pelo menos 30 dias de antecedência para você baixar os seus dados, e devolvemos o valor dos créditos não usados e do Premium restante.
+Se o QueroRevisar deixar de existir, avisamos com pelo menos 30 dias de antecedência para você baixar os seus dados, e devolvemos o valor do Premium restante.
 
 ## Lei aplicável e foro
 

@@ -245,7 +245,9 @@ export function Onboarding({ mode, replaceId }: { mode: 'primeiro' | 'adicionar'
             <Button block loading={saving} style={{ opacity: invalid ? 0.4 : 1 }} onClick={() => void finish()}>
               Começar
             </Button>
-            <div className="text-center text-[13px] text-muted">Placa preenche tudo sozinha no Premium.</div>
+            {m.lookupsOn ? (
+              <div className="text-center text-[13px] text-muted">Placa preenche tudo sozinha no Premium.</div>
+            ) : null}
           </div>
         </div>
       </div>

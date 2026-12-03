@@ -49,14 +49,14 @@ interface SideNavProps {
   variant: 'full' | 'rail';
   items: NavItem[];
   onRegister: () => void;
-  onLookup: () => void;
-  lookupHref: string;
+  /** Plate lookups link; omit while lookups are off. */
+  lookup?: { href: string; onSelect: () => void } | undefined;
   logoSrc: string;
   iconSrc: string;
   user: { letter: string; name: string; sub: string; onSelect: () => void };
 }
 
-export function SideNav({ variant, items, onRegister, onLookup, lookupHref, logoSrc, iconSrc, user }: SideNavProps) {
+export function SideNav({ variant, items, onRegister, lookup, logoSrc, iconSrc, user }: SideNavProps) {
   const full = variant === 'full';
   const itemClass = (active: boolean) =>
     cn(
@@ -112,10 +112,12 @@ export function SideNav({ variant, items, onRegister, onLookup, lookupHref, logo
             {t.label}
           </a>
         ))}
-        <a href={lookupHref} onClick={navClick(onLookup)} className={itemClass(false)}>
-          <Icon paths={TAB_ICONS.consultas} size={20} strokeWidth={1.9} />
-          {full ? 'Consultar placa' : 'Consultas'}
-        </a>
+        {lookup ? (
+          <a href={lookup.href} onClick={navClick(lookup.onSelect)} className={itemClass(false)}>
+            <Icon paths={TAB_ICONS.consultas} size={20} strokeWidth={1.9} />
+            {full ? 'Consultar placa' : 'Consultas'}
+          </a>
+        ) : null}
       </nav>
       {full ? (
         <button

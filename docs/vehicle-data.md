@@ -22,6 +22,29 @@
 
 O fornecedor ainda não foi escolhido (pendência do dono). Exemplos de empresas brasileiras que vendem consulta veicular, inclusive por API pay-per-use: AnyCar (anycar.com.br/para-empresas/api), Checktudo, Consulta Auto, ZapCar, CheckCred. Avaliar: cobertura (leilão, sinistro, restrições, débitos por UF), custo por chamada, SLA, formato de retorno, contrato e conformidade com a LGPD.
 
+#### Pesquisa de fornecedores (03/12/2026)
+
+Preços e termos lidos nos sites. Confirme com o fornecedor antes de contratar. O produto é lançado sem a consulta (D3 da fila).
+
+- **Vendendo com CPF: [Direct Data](https://www.directd.com.br/termos).** Os termos aceitam pessoa física que atue profissionalmente. Pré-pago, com recarga a partir de R$ 50. Cobre bem a básica, as restrições e os débitos. O leilão sai caro e não há API de sinistro.
+- **Com CNPJ: [APIBrasil](https://doc.apibrasil.io/apis.md).** Cobre tudo e é mais barata, com ambiente de teste grátis. As APIs veiculares exigem CNPJ.
+
+| Produto    | Receita cheia / no pacote | Custo na Direct Data   | Custo na APIBrasil |
+| ---------- | ------------------------- | ---------------------- | ------------------ |
+| Básica     | R$ 4,90 / 3,50            | R$ 1,10                | R$ 0,08            |
+| Restrições | R$ 9,80 / 7,00            | R$ 4,80                | R$ 4,59            |
+| Débitos    | R$ 9,80 / 7,00            | R$ 3,00                | R$ 3,86            |
+| Leilão     | R$ 14,70 / 10,50          | R$ 13,10, sem sinistro | R$ 6,98            |
+| Laudo      | R$ 29,40 / 21,00          | R$ 16,80, sem sinistro | R$ 15,27           |
+
+Perguntas para a Direct Data:
+
+1. O CPF libera todas as APIs veiculares e o repasse ao consumidor final?
+2. Posso guardar o resultado no histórico do usuário sem contrato de revendedor (cláusulas 7.2.3 e 7.6)?
+3. O aceite eletrônico no app basta? Os termos pedem registro de cada repasse por 5 anos.
+4. Quais estados devolvem IPVA, multas e licenciamento só pela placa? Funciona para motos?
+5. Há ambiente de teste e uma resposta sem os dados do proprietário?
+
 ### Interface
 
 ```kotlin

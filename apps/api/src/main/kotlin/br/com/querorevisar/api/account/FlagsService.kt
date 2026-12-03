@@ -3,6 +3,7 @@ package br.com.querorevisar.api.account
 import br.com.querorevisar.api.common.AppProperties
 import br.com.querorevisar.api.common.HttpClients
 import br.com.querorevisar.api.common.Secrets
+import br.com.querorevisar.api.lookups.VehicleDataProvider
 import com.github.benmanes.caffeine.cache.Caffeine
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
@@ -16,7 +17,7 @@ import java.util.UUID
  * only), vehicle_lookups on, fipe_card on. Only the pseudonymous user id is sent to PostHog.
  */
 @Service
-class FlagsService(private val props: AppProperties) {
+class FlagsService(private val props: AppProperties, private val vehicleData: VehicleDataProvider) {
     private val log = LoggerFactory.getLogger(javaClass)
     private val enabled = Secrets.isSet(props.posthog.key)
     private val cache = Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(10)).maximumSize(50_000).build<UUID, Map<String, Boolean>>()
@@ -33,7 +34,7 @@ class FlagsService(private val props: AppProperties) {
             appleLogin = remote["apple_login"] ?: false,
             partsMarketplace = remote["parts_marketplace"] ?: false,
             ads = ads,
-            vehicleLookups = remote["vehicle_lookups"] ?: true,
+            vehicleLookups = vehicleData.available && (remote["vehicle_lookups"] ?: true),
             fipeCard = remote["fipe_card"] ?: true,
         )
     }
