@@ -99,6 +99,11 @@ springBoot {
     mainClass = "br.com.querorevisar.api.ApiApplicationKt"
 }
 
+// Spring Boot 4 only compiles to a native image with GraalVM 25. The bytecode stays on Java 21.
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("bootBuildImage") {
+    environment.put("BP_JVM_VERSION", "25")
+}
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
