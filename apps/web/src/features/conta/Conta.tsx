@@ -246,7 +246,7 @@ export function Conta() {
         </section>
       ) : null}
 
-      {(m.me?.flags.vehicleLookups ?? true) ? (
+      {m.lookupsOn ? (
         <section aria-labelledby="consultas-title">
           <SectionTitle id="consultas-title" className="mb-2.5">
             Consultas veiculares
@@ -297,8 +297,8 @@ export function Conta() {
               </div>
             </div>
             <div className="text-[14px] text-muted">
-              Vários veículos · histórico completo e PDF · sem anúncio · cadastro por placa · 2 créditos de consulta por
-              mês
+              Vários veículos · histórico completo e PDF · sem anúncio
+              {m.lookupsOn ? ' · cadastro por placa · 2 créditos de consulta por mês' : null}
             </div>
             {isFree ? (
               <>

@@ -71,6 +71,8 @@ export interface AppModel {
   vehicle: Vehicle | null;
   records: MaintenanceRecord[];
   lookups: LookupSummary[];
+  /** Plate lookups and credits are offered (off while production has no provider). */
+  lookupsOn: boolean;
   vehicleRecords: MaintenanceRecord[];
   items: CatalogItem[];
   rows: ItemRow[];
@@ -133,6 +135,7 @@ export function useAppModel(): AppModel {
     vehicle,
     records,
     lookups: state?.lookups ?? [],
+    lookupsOn: me?.flags.vehicleLookups ?? true,
     vehicleRecords,
     items,
     rows,

@@ -137,6 +137,15 @@ class UnitsTest {
         val provider = br.com.querorevisar.api.lookups.LookupConfig().vehicleDataProvider(props, prod)
         val q = br.com.querorevisar.api.lookups.PlateQuery("ABC1D23", false, null, java.time.Instant.now())
         assertThrows(br.com.querorevisar.api.lookups.ProviderUnavailableException::class.java) { provider.basic(q) }
+        val flags = br.com.querorevisar.api.account.FlagsService(props, provider).flags(java.util.UUID.randomUUID(), br.com.querorevisar.api.account.Plan.free)
+        assertFalse(flags.vehicleLookups, "the app hides lookups and credits")
+        val credits = br.com.querorevisar.api.credits.CreditService(
+            mock(), mock(), mock(), mock(), mock(), props, java.time.Clock.systemUTC(), mock(), provider,
+        )
+        val buyer = br.com.querorevisar.api.auth.CurrentUser(java.util.UUID.randomUUID(), false, "a@b.c", null)
+        val sale = br.com.querorevisar.api.credits.CreditPurchaseCreate("p1", br.com.querorevisar.api.credits.PaymentMethod.pix)
+        val refused = assertThrows(ApiException::class.java) { credits.create(buyer, sale) }
+        assertEquals(ProblemCode.PROVIDER_UNAVAILABLE, refused.code)
         val local = MockEnvironment().also { it.setActiveProfiles("local") }
         assertEquals("mock", br.com.querorevisar.api.lookups.LookupConfig().vehicleDataProvider(props, local).name)
     }
@@ -175,4 +184,6 @@ class UnitsTest {
         val png = Base64.getDecoder().decode(QrPng.base64(payload))
         assertEquals(listOf(0x89, 0x50, 0x4E, 0x47), png.take(4).map { it.toInt() and 0xFF })
     }
+
+    private inline fun <reified T : Any> mock(): T = org.mockito.Mockito.mock(T::class.java)
 }

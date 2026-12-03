@@ -17,7 +17,6 @@ export const PREMIUM_FEATURES = [
   'Tudo do plano grátis',
   'Vários veículos, carro e moto',
   'Sem anúncios',
-  'Cadastro do veículo pela placa',
   'Histórico completo e gastos por veículo',
 ] as const;
 
@@ -40,7 +39,7 @@ export const FAQ: ReadonlyArray<readonly [question: string, answer: string]> = [
   ],
   [
     'O plano grátis limita os alertas?',
-    'Não. Todos os alertas por km e por tempo aparecem no plano grátis. O Premium libera mais de um veículo, remove anúncios e adiciona o cadastro por placa.',
+    'Não. Todos os alertas por km e por tempo aparecem no plano grátis. O Premium libera mais de um veículo e remove anúncios.',
   ],
   [
     'Funciona para moto?',
