@@ -196,7 +196,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 - [ ] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo. _03/12/2026: a nativa compilou, mas quebrava ao iniciar. Trocada pela JVM._
 - [ ] **V2 ·** `curl -s <DEV_API_URL>/actuator/health` responde `{"status":"UP"}`.
 - [ ] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app.
-- [ ] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo.
+- [x] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo. _Feito em 03/12/2026: Onix pela FIPE, óleo e km, tudo salvo depois de recarregar._
 - [ ] **V5 ·** Criar conta com e-mail a partir do anônimo. O e-mail de confirmação chega em português e, depois de confirmar, o veículo continua lá.
 - [ ] **V6 ·** Google (se D5 = sim): entrar com Google funciona.
 - [ ] **V7 ·** Mercado Pago, modo teste → Webhooks → **Simular notificação**: o log do `qr-api-dev` não tem "Rejected Mercado Pago webhook".
