@@ -116,7 +116,10 @@ tasks.withType<Test> {
     useJUnitPlatform()
     maxHeapSize = "1g"
     systemProperty("fixtures.dir", rootProject.file("fixtures").absolutePath)
-    systemProperty("openapi.out", layout.buildDirectory.file("openapi.json").get().asFile.absolutePath)
+    // OpenApiDumpIT writes it and the CI reads it, so a test result from the build cache must bring it back.
+    val openapi = layout.buildDirectory.file("openapi.json")
+    outputs.file(openapi).withPropertyName("openapi")
+    systemProperty("openapi.out", openapi.get().asFile.absolutePath)
     systemProperty("user.timezone", "UTC")
     testLogging {
         events("failed")
