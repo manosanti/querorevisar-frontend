@@ -90,9 +90,9 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravadas de uma vez por `infra/scripts/supabase-secrets.sh prod`, no Cloud Shell. No 3B, o mesmo script com `dev`.
 
 - [x] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas. _Feito em 02/12/2026: ref `balpzflnppznnwtkdgiv`, região `sa-east-1`, RLS automático ligado._
-- [ ] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`.
+- [x] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`. _Feito em 03/12/2026 pelo script._
 - [x] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado. _Feito em 02/12/2026: o JWKS traz uma chave `EC`/`ES256`._
-- [ ] No botão **Connect**:
+- [x] No botão **Connect**: _Feito em 03/12/2026 pelo script, que testou a senha no banco antes de gravar._
   - A URL do _Transaction pooler_ (porta 6543) vai para `qr-prod-database-url`.
   - A URL do _Session pooler_ (porta 5432) vai para `PROD_DATABASE_DIRECT_URL` e `qr-prod-database-direct-url`.
   - A mesma URL do _Session pooler_, em formato JDBC (`jdbc:postgresql://<host>:5432/postgres`, usuário `postgres.<ref>`), vai para `PROD_DATABASE_JDBC_URL`, `PROD_DATABASE_USER` e `PROD_DATABASE_PASSWORD`.
@@ -110,6 +110,8 @@ As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravad
 - [x] Recomendado: desligar o Data API em Project Settings → Data API. O app não usa (o login continua funcionando), e desligar tira uma porta de entrada. _Feito em 02/12/2026: nenhum schema exposto, o painel mostra "Data API is disabled"._
 
 ### 3B. Supabase dev (já existe)
+
+_Em 03/12/2026 o endereço do projeto (`ldfmadfpdhwpxvhrggin.supabase.co`) não existia no DNS, sinal de projeto pausado ou apagado. Restaurar no painel antes dos itens abaixo._
 
 - [ ] Em Redirect URLs, incluir `https://main.querorevisar-app.pages.dev/**`, além de `http://localhost:5173/**`.
 - [ ] Conferir o JWKS com o mesmo `curl` do 3A (o `PENDENCIAS.md` registra ES256).
@@ -179,8 +181,8 @@ As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravad
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). Faltam `PROD_SUPABASE_URL` (3A), `VAPID_PUBLIC_KEY` (3J), `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado._
+- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. Faltam `VAPID_PUBLIC_KEY` (3J), `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` e os quatro `PROD_DATABASE_*`._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
