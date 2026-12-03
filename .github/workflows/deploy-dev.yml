@@ -65,9 +65,11 @@ jobs:
       - run: docker push ${{ env.IMAGE }}:${{ github.sha }}
       - name: Flyway migrate (dev)
         run: |
+          # Supabase creates a function in public (rls_auto_enable), so Flyway sees a non-empty schema on the first run.
+          # Baseline 0 still applies V1, which fails if the tables already exist.
           docker run --rm -v "$PWD/apps/api/src/main/resources/db/migration:/flyway/sql" flyway/flyway:latest \
             -url="${{ secrets.DEV_DATABASE_JDBC_URL }}" -user="${{ secrets.DEV_DATABASE_USER }}" -password="${{ secrets.DEV_DATABASE_PASSWORD }}" \
-            -connectRetries=3 migrate
+            -connectRetries=3 -baselineOnMigrate=true -baselineVersion=0 migrate
       - name: Cloud Run environment file (EMAIL_FROM has spaces and <>, so it is written as JSON, which is valid YAML)
         env:
           APP_URL: ${{ vars.DEV_APP_URL }}
