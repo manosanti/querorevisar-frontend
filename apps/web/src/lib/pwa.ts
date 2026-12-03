@@ -46,9 +46,17 @@ export async function startPwa(): Promise<void> {
   const { registerSW } = await import('virtual:pwa-register');
   const updateSW = registerSW({
     onNeedRefresh() {
-      usePwa.setState({ updateReady: true, applyUpdate: () => void updateSW(true) });
+      usePwa.setState({ updateReady: true, applyUpdate: () => void applyUpdate(() => updateSW(true)) });
     },
   });
+}
+
+/** registerSW only reloads pages that started under a service worker, so the first visit reloads here. */
+async function applyUpdate(activate: () => Promise<void>): Promise<void> {
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration?.waiting) return window.location.reload(); // another tab already activated the new version
+  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+  await activate();
 }
 
 export async function promptInstall(): Promise<boolean> {
