@@ -263,8 +263,7 @@ describe('navigation and vehicle', () => {
     const props = {
       items,
       onRegister: vi.fn(),
-      onLookup: vi.fn(),
-      lookupHref: '/consultas',
+      lookup: { href: '/consultas', onSelect: vi.fn() },
       logoSrc: '/brand/logo-horizontal.png',
       iconSrc: '/brand/icone.png',
       user: { letter: 'R', name: 'Rafael', sub: 'Plano Grátis · 0 créditos', onSelect: vi.fn() },
@@ -275,6 +274,8 @@ describe('navigation and vehicle', () => {
     expect(screen.getByText('Plano Grátis · 0 créditos')).toBeInTheDocument();
     rerender(<SideNav variant="rail" {...props} />);
     expect(screen.getByRole('link', { name: 'Consultas' })).toBeInTheDocument();
+    rerender(<SideNav variant="rail" {...props} lookup={undefined} />);
+    expect(screen.queryByRole('link', { name: 'Consultas' })).not.toBeInTheDocument();
   });
 
   it('GarageSwitcher and VehicleCard', async () => {
