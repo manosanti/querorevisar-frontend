@@ -185,7 +185,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
 - [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), e as do Sentry (3G). `SELLER_NAME` entrou em 03/12/2026._
 - [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._ _`SELLER_DOCUMENT` e `SELLER_ADDRESS` entraram em 03/12/2026. Faltam os do R2 e do Sentry._
-- [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
+- [x] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando. _Feito em 03/12/2026._
 - [x] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4. _Feito em 03/12/2026, antes do fim da etapa 3, com o aval do dono: o ambiente de dev não depende do que falta._
 - [x] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`. _Feito em 03/12/2026._
 
@@ -196,7 +196,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 - [x] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo. _03/12/2026: a nativa compilou, mas quebrava ao iniciar. Trocada pela JVM._ _Verde em 03/12/2026 ([run](https://github.com/manosanti/querorevisar-frontend/actions/runs/47193696650))._
 - [x] **V2 ·** `curl -s <DEV_API_URL>/actuator/health` responde `{"status":"UP"}`. _Feito em 03/12/2026._
 - [x] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app. _Feito em 03/12/2026: o app abre, e a página sai com `noindex`, que a Cloudflare só põe em Preview._
-- [ ] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo.
+- [x] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo. _Feito em 03/12/2026: Onix pela FIPE, óleo e km, tudo salvo depois de recarregar._
 - [ ] **V5 ·** Criar conta com e-mail a partir do anônimo. O e-mail de confirmação chega em português e, depois de confirmar, o veículo continua lá.
 - [ ] **V6 ·** Google (se D5 = sim): entrar com Google funciona.
 - [ ] **V7 ·** Mercado Pago, modo teste → Webhooks → **Simular notificação**: o log do `qr-api-dev` não tem "Rejected Mercado Pago webhook".
