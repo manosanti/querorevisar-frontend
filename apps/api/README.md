@@ -104,4 +104,4 @@ por um `ApplicationRunner` idempotente.
   last-write-wins pelo `updated_at` do servidor (tolerância de 2 min de relógio; mudanças do mesmo lote nunca conflitam).
 - Chamadas externas: conexão 3 s, leitura 10 s (15 s no provedor de consulta veicular), HTTP/1.1.
 - Logs JSON (ECS) com `requestId` e `userId` (UUID, pseudônimo); e-mails, placas (ABC1***) e tokens nunca vão para o log.
-- O plugin GraalVM está aplicado (`nativeCompile` no CI); `bootRun` e `createPremiumPlan` rodam na JVM sem `processAot`.
+- A imagem de produção roda na JVM, com CPU boost no Cloud Run (plano B da decisão D05). A imagem nativa compilou, mas quebrava ao iniciar: o Caffeine carrega classes por reflexão.

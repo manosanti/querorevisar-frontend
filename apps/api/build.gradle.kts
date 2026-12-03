@@ -8,7 +8,6 @@ plugins {
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.1.2"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.graalvm.buildtools.native") version "1.1.19"
 }
 
 group = "br.com.querorevisar"
@@ -130,8 +129,6 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
     if (System.getenv("SPRING_PROFILES_ACTIVE").isNullOrBlank()) {
         args("--spring.profiles.active=local")
     }
-    // Plain JVM run: AOT output is only for native images, skipping processAot saves ~20 s per start.
-    classpath = files(sourceSets["main"].output, configurations["runtimeClasspath"], configurations["developmentOnly"])
     jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
 

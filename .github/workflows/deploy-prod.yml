@@ -37,9 +37,11 @@ jobs:
           echo "ref=${{ env.IMAGE }}@${DIGEST}" >> "$GITHUB_OUTPUT"
       - name: Flyway migrate (prod)
         run: |
+          # Supabase creates a function in public (rls_auto_enable), so Flyway sees a non-empty schema on the first run.
+          # Baseline 0 still applies V1, which fails if the tables already exist.
           docker run --rm -v "$PWD/apps/api/src/main/resources/db/migration:/flyway/sql" flyway/flyway:latest \
             -url="${{ secrets.PROD_DATABASE_JDBC_URL }}" -user="${{ secrets.PROD_DATABASE_USER }}" -password="${{ secrets.PROD_DATABASE_PASSWORD }}" \
-            -connectRetries=3 migrate
+            -connectRetries=3 -baselineOnMigrate=true -baselineVersion=0 migrate
       - name: Cloud Run environment file (EMAIL_FROM has spaces and <>, so it is written as JSON, which is valid YAML)
         env:
           APP_URL: ${{ vars.PROD_APP_URL }}
@@ -74,7 +76,8 @@ jobs:
           gcloud run deploy qr-api \
             --image=${{ steps.image.outputs.ref }} \
             --region=${{ env.REGION }} \
-            --min-instances=0 --max-instances=2 --cpu-boost \
+            --min-instances=0 --max-instances=2 --memory=1Gi --cpu-boost \
+            --startup-probe=httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=100 \
             --allow-unauthenticated \
             --service-account=${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }} \
             --env-vars-file="$RUNNER_TEMP/cloud-run-env.yaml" \
