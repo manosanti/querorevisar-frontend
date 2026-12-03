@@ -137,7 +137,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
   - bucket `querorevisar-backups` → `R2_BUCKET`;
   - endpoint `https://<account-id>.r2.cloudflarestorage.com` → `R2_ENDPOINT`;
   - token do R2 com _Object Read & Write_ só nesse bucket → `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`.
-- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas). _Parcial (03/12/2026): as duas metades estão no GitHub; falta confirmar a cópia fora da nuvem._
+- [x] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas). _Feito em 03/12/2026: as duas metades estão no GitHub, e o dono confirmou a cópia fora do Cloud Shell._
 
 ### 3E. Resend
 
@@ -186,7 +186,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 - [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
 - [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
-- [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
+- [x] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4. _Feito em 03/12/2026, antes do fim da etapa 3, com o aval do dono: o ambiente de dev não depende do que falta._
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
 
 ## 5. Dev de verdade (👥, portão antes da produção)
@@ -217,8 +217,8 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 
 ## 6. Jurídico e conteúdo (👤, com apoio 🤖)
 
-- [ ] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`.
-- [ ] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`.
+- [ ] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`. _Parcial (03/12/2026): texto escrito a partir do que o código faz; falta o dono aprovar. Sem Sentry ou PostHog (3G e 3H), tirar o nome da lista de fornecedores._
+- [ ] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`. _Parcial (03/12/2026): texto escrito; falta o dono aprovar, principalmente as regras de reembolso._
 - [ ] **J3 · 🤖 Publicar as duas páginas.** Tirar `review: true` e as duas rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`. Pronto quando: as duas páginas estão no sitemap do build.
 - [ ] **J4 · Revisar os textos novos.** E-mail de suporte em `/ajuda`, banner de cookies, página 404, "Grátis e Premium", "Fale com a gente" e os modelos de e-mail do C12.
 - [ ] **J5 · Nota fiscal.** Combinar com um contador como emitir nota das vendas. Fica fora do código, mas sem isso não dá para vender.
