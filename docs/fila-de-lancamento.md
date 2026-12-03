@@ -130,14 +130,14 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 `infra/scripts/cloudflare-setup.sh`, no Cloud Shell, cria os projetos do Pages e grava no GitHub o token da API, as chaves do R2 e a chave do backup. Cada pergunta pode ser pulada com Enter e respondida em outra execução.
 
-- [ ] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção.
+- [x] Criar os projetos `querorevisar-app` e `querorevisar-site` com a branch de produção **`production`** (bloco [D2](#d2-cloudflare)). Se forem criados pelo painel com a branch `main`, o deploy de dev vai para o endereço de produção. _Feito em 03/12/2026 pelo script._
 - [ ] Domínios: `querorevisar.com.br` e `www.querorevisar.com.br` no `querorevisar-site`; `app.querorevisar.com.br` no `querorevisar-app`. Criar a regra Rules → Redirect Rules → "Redirect from WWW to root".
-- [ ] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`.
+- [x] Token da API: em My Profile → API Tokens, criar um Custom Token com _Account · Cloudflare Pages · Edit_. O token vai para `CLOUDFLARE_API_TOKEN` e o Account ID para `CLOUDFLARE_ACCOUNT_ID`. _Feito em 03/12/2026: só Cloudflare Pages._
 - [ ] R2 (o painel pode pedir um cartão para ativar; o volume do backup cabe na faixa gratuita):
   - bucket `querorevisar-backups` → `R2_BUCKET`;
   - endpoint `https://<account-id>.r2.cloudflarestorage.com` → `R2_ENDPOINT`;
   - token do R2 com _Object Read & Write_ só nesse bucket → `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`.
-- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas).
+- [ ] Chave do backup (bloco [D3](#d3-chave-do-backup)). A linha `Public key: age1…` vai para `BACKUP_AGE_PUBLIC_KEY`, e o conteúdo do arquivo (a chave privada) vai para `BACKUP_AGE_PRIVATE_KEY` no environment `restore-drill` (D9). Guarde também uma cópia do arquivo fora da nuvem (gerenciador de senhas). _Parcial (03/12/2026): as duas metades estão no GitHub; falta confirmar a cópia fora da nuvem._
 
 ### 3E. Resend
 
