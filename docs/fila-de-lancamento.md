@@ -111,13 +111,13 @@ As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravad
 
 ### 3B. Supabase dev (já existe)
 
-_Em 03/12/2026 o endereço do projeto (`ldfmadfpdhwpxvhrggin.supabase.co`) não existia no DNS, sinal de projeto pausado ou apagado. Restaurar no painel antes dos itens abaixo._
+_O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaurado em 03/12/2026._
 
-- [ ] Em Redirect URLs, incluir `https://main.querorevisar-app.pages.dev/**`, além de `http://localhost:5173/**`.
-- [ ] Conferir o JWKS com o mesmo `curl` do 3A (o `PENDENCIAS.md` registra ES256).
-- [ ] No botão **Connect**: _Transaction pooler_ → `qr-dev-database-url`; _Session pooler_ → `qr-dev-database-direct-url`. Em JDBC, o _Session pooler_ vai para `DEV_DATABASE_JDBC_URL`, `DEV_DATABASE_USER` e `DEV_DATABASE_PASSWORD`.
-- [ ] Em API Keys: a publishable vai para `DEV_SUPABASE_ANON_KEY` e a secret para `qr-dev-supabase-service-role`.
-- [ ] Configurar SMTP e modelos iguais aos de produção, para que o V5 teste o mesmo e-mail que o cliente vai receber.
+- [x] Em Redirect URLs, incluir `https://main.querorevisar-app.pages.dev/**`, além de `http://localhost:5173/**`. _Feito em 03/12/2026; Site URL = app de dev._
+- [x] Conferir o JWKS com o mesmo `curl` do 3A (o `PENDENCIAS.md` registra ES256). _Feito em 03/12/2026: `EC`/`ES256`._
+- [x] No botão **Connect**: _Transaction pooler_ → `qr-dev-database-url`; _Session pooler_ → `qr-dev-database-direct-url`. Em JDBC, o _Session pooler_ vai para `DEV_DATABASE_JDBC_URL`, `DEV_DATABASE_USER` e `DEV_DATABASE_PASSWORD`. _Feito em 03/12/2026 pelo script._
+- [x] Em API Keys: a publishable vai para `DEV_SUPABASE_ANON_KEY` e a secret para `qr-dev-supabase-service-role`. _Feito em 03/12/2026 pelo script._
+- [x] Configurar SMTP e modelos iguais aos de produção, para que o V5 teste o mesmo e-mail que o cliente vai receber. _Feito em 03/12/2026: os 4 modelos conferidos depois de recarregar._
 
 ### 3C. Google Cloud
 
@@ -140,7 +140,7 @@ _Em 03/12/2026 o endereço do projeto (`ldfmadfpdhwpxvhrggin.supabase.co`) não 
 ### 3E. Resend
 
 - [x] Em Domains → Add, cadastrar `querorevisar.com.br`. Criar na Cloudflare os registros que a Resend mostrar (MX e TXT do subdomínio de envio e o DKIM), todos como **DNS only**. Acrescentar o DMARC: TXT `_dmarc` com `v=DMARC1; p=none;`. Pronto quando: a Resend mostra o domínio como **Verified**. _Feito em 01/12/2026: domínio **Verified** na região São Paulo (`sa-east-1`), com a infraestrutura Forge da Resend. A configuração automática criou na Cloudflare o DKIM `resend._domainkey` e os CNAME `send` e `rsend` (`*.forge.rmta.net`) no lugar de MX e TXT; o DMARC foi acrescentado à mão._
-- [ ] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B). _Parcial (01/12/2026): chave criada e gravada em `qr-resend`; falta usá-la como senha do SMTP no Supabase (3A e 3B)._
+- [x] Em API Keys, criar uma chave com _Sending access_ restrita ao domínio. Ela vai para `qr-resend` e é a senha do SMTP do Supabase (3A e 3B). _Feito em 03/12/2026: gravada em `qr-resend` e usada como senha do SMTP nos dois Supabase._
 
 ### 3F. Mercado Pago
 
@@ -182,7 +182,7 @@ _Em 03/12/2026 o endereço do projeto (`ldfmadfpdhwpxvhrggin.supabase.co`) não 
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
 - [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. Faltam `VAPID_PUBLIC_KEY` (3J), `R2_ENDPOINT` (3D), `SELLER_NAME` (você) e as do fornecedor de placa (C6)._
-- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` e os quatro `PROD_DATABASE_*`._
+- [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._
 - [ ] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando.
 - [ ] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4.
 - [ ] **G6 · Proteger a `main`.** Branch padrão = `main`, com regra exigindo PR e os checks `typescript` e `api`.
