@@ -87,6 +87,8 @@ Os comandos citados estão no [Anexo D](#anexo-d-comandos). Cada valor vai para 
 
 ### 3A. Supabase produção
 
+As chaves e as conexões do banco (itens **API Keys** e **Connect**) são gravadas de uma vez por `infra/scripts/supabase-secrets.sh prod`, no Cloud Shell. No 3B, o mesmo script com `dev`.
+
 - [x] Criar o projeto `qr-prod` na região South America (São Paulo). Guardar a senha do banco no seu gerenciador de senhas. _Feito em 02/12/2026: ref `balpzflnppznnwtkdgiv`, região `sa-east-1`, RLS automático ligado._
 - [ ] Em Project Settings → API Keys: a chave publishable vai para `PROD_SUPABASE_ANON_KEY` e a secret para `qr-prod-supabase-service-role`.
 - [x] Chave de assinatura dos tokens: `curl -s https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` precisa trazer uma chave com `"kty":"EC"` ou `"kty":"RSA"`. Se a lista vier vazia, o projeto ainda usa o segredo legado (HS256). Nesse caso, migre para as chaves novas em Project Settings → JWT Keys, porque a API de produção não recebe o segredo legado. _Feito em 02/12/2026: o JWKS traz uma chave `EC`/`ES256`._
