@@ -74,7 +74,7 @@ jobs:
           gcloud run deploy qr-api \
             --image=${{ steps.image.outputs.ref }} \
             --region=${{ env.REGION }} \
-            --min-instances=0 --max-instances=2 --cpu-boost \
+            --min-instances=0 --max-instances=2 --memory=1Gi --cpu-boost \
             --allow-unauthenticated \
             --service-account=${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }} \
             --env-vars-file="$RUNNER_TEMP/cloud-run-env.yaml" \

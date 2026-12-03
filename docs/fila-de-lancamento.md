@@ -193,7 +193,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-endereços)).
 
-- [ ] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo.
+- [ ] **V1 ·** `deploy-dev` verde: imagem nativa compilada, smoke, Flyway no dev, Cloud Run e Pages. Se a imagem nativa não compilar, 🤖 troco para a JVM com CPU boost (decisão D05 do plano) e rodamos de novo. _03/12/2026: a nativa compilou, mas quebrava ao iniciar. Trocada pela JVM._
 - [ ] **V2 ·** `curl -s <DEV_API_URL>/actuator/health` responde `{"status":"UP"}`.
 - [ ] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app.
 - [ ] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo.
@@ -381,7 +381,7 @@ Segredos montados pelo `--set-secrets` (valores no B3): `DATABASE_URL`, `DATABAS
 
 ## Anexo C: o que esta fila não garante sozinha
 
-- **Imagem nativa.** Ela nunca foi compilada. O V1 é o primeiro teste, e o plano B (JVM) já está previsto.
+- **Imagem nativa.** Descartada no V1 (03/12/2026): compilou, mas quebrava ao iniciar. A API roda na JVM com CPU boost.
 - **O que não deu para ler daqui.** As variáveis e os segredos já cadastrados no GitHub (sem permissão), a configuração do Supabase dev (conector sem permissão) e a aplicação do Mercado Pago (conector não autorizado). Por isso tudo isso aparece como "a fazer", e os portões V e F conferem de verdade.
 - **Telas de terceiros mudam** (Supabase, Google, Cloudflare, Mercado Pago, Resend). Se um passo não bater com a tela, siga a documentação oficial e corrija esta fila no mesmo commit.
 - **Sandbox do Mercado Pago.** Se ele não aprovar Pix ou assinatura de teste, a prova vem do F3 e do F4, com dinheiro real e estorno.

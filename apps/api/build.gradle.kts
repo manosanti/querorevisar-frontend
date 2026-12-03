@@ -8,7 +8,6 @@ plugins {
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.1.2"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.graalvm.buildtools.native") version "1.1.19"
 }
 
 group = "br.com.querorevisar"
@@ -99,11 +98,6 @@ springBoot {
     mainClass = "br.com.querorevisar.api.ApiApplicationKt"
 }
 
-// Spring Boot 4 only compiles to a native image with GraalVM 25. The bytecode stays on Java 21.
-tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("bootBuildImage") {
-    environment.put("BP_JVM_VERSION", "25")
-}
-
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
@@ -135,8 +129,6 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
     if (System.getenv("SPRING_PROFILES_ACTIVE").isNullOrBlank()) {
         args("--spring.profiles.active=local")
     }
-    // Plain JVM run: AOT output is only for native images, skipping processAot saves ~20 s per start.
-    classpath = files(sourceSets["main"].output, configurations["runtimeClasspath"], configurations["developmentOnly"])
     jvmArgs("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
 

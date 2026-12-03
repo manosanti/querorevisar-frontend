@@ -1,4 +1,4 @@
-# F13.2 — every push to main: native API image → Artifact Registry → Flyway on the dev database →
+# F13.2 — every push to main: API image → Artifact Registry → Flyway on the dev database →
 # Cloud Run qr-api-dev; web and landing to Cloudflare Pages (dev).
 name: deploy-dev
 
@@ -45,21 +45,18 @@ jobs:
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v2
       - run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
-      - name: Build the native image (GraalVM via Paketo buildpacks)
+      - name: Build the API image (JVM, Paketo buildpacks)
         run: ./gradlew :apps:api:bootBuildImage --console=plain --imageName=${{ env.IMAGE }}:${{ github.sha }}
-        env:
-          BP_NATIVE_IMAGE: 'true'
-      - name: Smoke test — the native image starts and reports healthy
+      - name: Smoke test — the image starts with the memory of Cloud Run and reports healthy
         run: |
-          # Supabase creates the auth schema before the migrations; a plain Postgres needs the stub. The native image
-          # only carries db/migration, so DB_AUTH_STUB cannot apply it here.
+          # Supabase creates the auth schema before the migrations; a plain Postgres needs the stub.
           PGPASSWORD=postgres psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f apps/api/src/main/resources/db/auth-stub/V0_1__auth_stub.sql
-          docker run -d --name api-smoke --network host \
+          docker run -d --name api-smoke --network host --memory=1g \
             -e SPRING_PROFILES_ACTIVE=dev -e PAYMENTS_MODE=mock \
             -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
             -e SUPABASE_URL=http://localhost:54321 -e WEB_ORIGINS=http://localhost:5173 \
             ${{ env.IMAGE }}:${{ github.sha }}
-          for i in $(seq 1 30); do
+          for i in $(seq 1 60); do
             if curl -fsS http://localhost:8080/actuator/health >/dev/null; then echo "healthy after ${i}s"; docker rm -f api-smoke; exit 0; fi
             sleep 1
           done
@@ -105,7 +102,7 @@ jobs:
           gcloud run deploy qr-api-dev \
             --image=${{ env.IMAGE }}:${{ github.sha }} \
             --region=${{ env.REGION }} \
-            --min-instances=0 --max-instances=1 --cpu-boost \
+            --min-instances=0 --max-instances=1 --memory=1Gi --cpu-boost \
             --allow-unauthenticated \
             --service-account=${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }} \
             --env-vars-file="$RUNNER_TEMP/cloud-run-env.yaml" \
