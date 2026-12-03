@@ -51,7 +51,14 @@ jobs:
           BP_NATIVE_IMAGE: 'true'
       - name: Smoke test — the native image starts and reports healthy
         run: |
-          docker run -d --name api-smoke --network host             -e SPRING_PROFILES_ACTIVE=dev -e DB_AUTH_STUB=true -e PAYMENTS_MODE=mock             -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres             -e SUPABASE_URL=http://localhost:54321 -e WEB_ORIGINS=http://localhost:5173             ${{ env.IMAGE }}:${{ github.sha }}
+          # Supabase creates the auth schema before the migrations; a plain Postgres needs the stub. The native image
+          # only carries db/migration, so DB_AUTH_STUB cannot apply it here.
+          PGPASSWORD=postgres psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f apps/api/src/main/resources/db/auth-stub/V0_1__auth_stub.sql
+          docker run -d --name api-smoke --network host \
+            -e SPRING_PROFILES_ACTIVE=dev -e PAYMENTS_MODE=mock \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+            -e SUPABASE_URL=http://localhost:54321 -e WEB_ORIGINS=http://localhost:5173 \
+            ${{ env.IMAGE }}:${{ github.sha }}
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:8080/actuator/health >/dev/null; then echo "healthy after ${i}s"; docker rm -f api-smoke; exit 0; fi
             sleep 1
