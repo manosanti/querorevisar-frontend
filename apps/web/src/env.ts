@@ -23,6 +23,8 @@ export const env = {
     historico: value(raw.VITE_ADSENSE_SLOT_HISTORICO),
     conta: value(raw.VITE_ADSENSE_SLOT_CONTA),
   },
+  /** Off until the Google provider exists in Supabase (GOOGLE_LOGIN in the deploys). */
+  googleLogin: raw.VITE_GOOGLE_LOGIN !== 'off',
   landingUrl: value(raw.VITE_LANDING_URL) ?? 'http://localhost:4321',
   release: value(raw.VITE_RELEASE) ?? 'dev',
   catalogVersion: __CATALOG_VERSION__,

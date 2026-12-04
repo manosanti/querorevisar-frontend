@@ -51,6 +51,7 @@ export default defineConfig({
       PUBLIC_SELLER_DOCUMENT: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_SELLER_ADDRESS: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_SELLER_EMAIL: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_GOOGLE_LOGIN: envField.string({ context: 'client', access: 'public', default: 'on' }),
       PUBLIC_POSTHOG_HOST: envField.string({
         context: 'client',
         access: 'public',

@@ -102,7 +102,7 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
   const autoStarted = useRef(false);
   useEffect(() => {
     if (!autoProvider || autoStarted.current) return;
-    if (autoProvider === 'apple' && !appleLogin) return;
+    if (autoProvider === 'apple' ? !appleLogin : !env.googleLogin) return;
     autoStarted.current = true;
     void social(autoProvider);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,22 +203,26 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
             ) : null}
           </form>
 
-          <div aria-hidden="true" className="flex items-center gap-[14px] text-[13px] font-semibold text-muted">
-            <span className="h-px flex-1 bg-border" />
-            OU
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {env.googleLogin || appleLogin ? (
+            <div aria-hidden="true" className="flex items-center gap-[14px] text-[13px] font-semibold text-muted">
+              <span className="h-px flex-1 bg-border" />
+              OU
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-2.5">
-            <Button
-              variant="outline-neutral"
-              block
-              className="text-[15px]!"
-              icon={<GoogleIcon />}
-              onClick={() => void social('google')}
-            >
-              Continuar com Google
-            </Button>
+            {env.googleLogin ? (
+              <Button
+                variant="outline-neutral"
+                block
+                className="text-[15px]!"
+                icon={<GoogleIcon />}
+                onClick={() => void social('google')}
+              >
+                Continuar com Google
+              </Button>
+            ) : null}
             {appleLogin ? (
               <Button
                 variant="dark"
