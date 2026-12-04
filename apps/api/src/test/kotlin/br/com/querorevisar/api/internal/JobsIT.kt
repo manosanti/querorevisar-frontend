@@ -61,6 +61,29 @@ class JobsIT : IntegrationTest() {
     }
 
     @Test
+    fun `the alert e-mail carries a link that stops the next ones`() {
+        val user = newUser()
+        val vehicle = createVehicle(user).expect(200).text("/id")
+        createRecord(user, vehicle, itemId = "m1", km = 37000).expect(200)
+        fun alertChannel(): String? {
+            jdbc.sql("delete from job_runs").update()
+            jdbc.sql("delete from alerts where user_id = :u").param("u", user.id).update()
+            run("daily")
+            run("send-alerts")
+            return jdbc.sql("select coalesce(channel, 'none') from alerts where user_id = :u").param("u", user.id).query(String::class.java).single()
+        }
+        assertEquals("email", alertChannel())
+        val html = File("build/test-mail-outbox").listFiles()!!.map { it.readText() }.last { it.contains(user.email!!) && it.contains("alertas-por-email") }
+        val token = Regex("alertas-por-email/([0-9a-f-]{36})").find(html)!!.groupValues[1]
+
+        post("/email-alerts/$token?on=false", key = null).expect(204)
+        assertEquals("none", alertChannel())
+        post("/email-alerts/$token?on=true", key = null).expect(204)
+        assertEquals("email", alertChannel())
+        post("/email-alerts/${UUID.randomUUID()}?on=false", key = null).expect(404)
+    }
+
+    @Test
     fun `daily downgrades expired Premium`() {
         val user = newUser()
         makePremium(user, until = java.time.Instant.now().minusSeconds(3600))

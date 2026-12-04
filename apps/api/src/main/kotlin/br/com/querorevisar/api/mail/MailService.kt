@@ -59,10 +59,17 @@ class MailService(private val props: AppProperties, private val clock: Clock) {
         }
     }
 
+    /** Mail clients show their own unsubscribe button when the List-Unsubscribe headers are present. */
+    fun payload(mail: Mail): Map<String, Any> {
+        val base = mapOf("from" to props.email.from, "to" to listOf(mail.to), "subject" to mail.subject, "html" to mail.html)
+        val url = mail.unsubscribeUrl ?: return base
+        return base + ("headers" to mapOf("List-Unsubscribe" to "<$url>", "List-Unsubscribe-Post" to "List-Unsubscribe=One-Click"))
+    }
+
     private fun deliver(mail: Mail) {
         try {
             resend.post().uri("/emails").contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("from" to props.email.from, "to" to listOf(mail.to), "subject" to mail.subject, "html" to mail.html))
+                .body(payload(mail))
                 .retrieve().toBodilessEntity()
             log.info("E-mail '{}' sent through Resend", mail.template)
         } catch (e: Exception) {

@@ -27,7 +27,7 @@ data class AlertItem(val itemId: String, val name: String, val status: String, v
 /**
  * F08.2 alerts. `daily` computes the due status of every active vehicle (estimated km, catalog merged with the
  * manufacturer plan) and writes one alerts row per vehicle and day with the over/warn items. `send-alerts` delivers
- * them by push, or by e-mail to who has no push. Free users get every alert too (docs/domain.md).
+ * them by push, or by e-mail to who has no push and did not unsubscribe. Free users get every alert too (docs/domain.md).
  */
 @Service
 class AlertService(
@@ -70,6 +70,11 @@ class AlertService(
         return mapOf("vehicles" to active.size, "alerts" to alerts)
     }
 
+    /** Null when the user turned the alert e-mails off. */
+    private fun unsubscribeToken(userId: UUID): UUID? =
+        jdbc.sql("select unsubscribe_token from profiles where user_id = :u and email_alerts").param("u", userId)
+            .query(UUID::class.java).optional().orElse(null)
+
     fun sendPending(runDate: LocalDate): Map<String, Any> {
         data class Pending(val id: UUID, val userId: UUID, val vehicleId: UUID, val items: List<AlertItem>)
         val pending = jdbc.sql(
@@ -95,11 +100,13 @@ class AlertService(
                     pushed++
                     "push"
                 }
-                else -> authUsers.email(a.userId)?.let { email ->
-                    val lines = a.items.map { AlertLine(it.name, DueStatusKey.valueOf(it.status).label, it.line, it.status == "over") }
-                    mail.send(MailTemplates.dueAlert(email, name, lines, props.appUrl))
-                    emailed++
-                    "email"
+                else -> unsubscribeToken(a.userId)?.let { token ->
+                    authUsers.email(a.userId)?.let { email ->
+                        val lines = a.items.map { AlertLine(it.name, DueStatusKey.valueOf(it.status).label, it.line, it.status == "over") }
+                        mail.send(MailTemplates.dueAlert(email, name, lines, props.appUrl, props.apiUrl, token))
+                        emailed++
+                        "email"
+                    }
                 }
             }
             if (channel == null) skipped++

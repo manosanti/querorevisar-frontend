@@ -93,6 +93,7 @@ class SecurityConfig(private val props: AppProperties, private val problems: Pro
                 authorize("/actuator/health/**", permitAll)
                 authorize(HttpMethod.GET, "/v1/catalog/version", permitAll)
                 authorize(HttpMethod.POST, "/webhooks/mercadopago", permitAll)
+                authorize(HttpMethod.POST, "/email-alerts/*", permitAll)
                 authorize("/dev/auth/**", permitAll)
                 authorize("/v3/api-docs", permitAll)
                 authorize("/v3/api-docs/**", permitAll)
