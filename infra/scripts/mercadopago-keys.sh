@@ -2,9 +2,10 @@
 # Stores the two Mercado Pago production keys in Secret Manager. Run it in Cloud Shell.
 set -euo pipefail
 
+PROJECT_ID="${PROJECT_ID:-querorevisar-app}"
 PANEL=https://www.mercadopago.com.br/developers/panel/app/672594239844399
 store() { # store SECRET VALUE
-  printf '%s' "$2" | gcloud secrets versions add "$1" --project="${PROJECT_ID:-querorevisar-app}" --data-file=- >/dev/null
+  printf '%s' "$2" | gcloud secrets versions add "$1" --project="$PROJECT_ID" --data-file=- >/dev/null
   echo "   OK, salva."
 }
 ask() { # the pasted value stays hidden and goes to $KEY
@@ -12,6 +13,13 @@ ask() { # the pasted value stays hidden and goes to $KEY
   echo
   KEY="${KEY//[[:space:]]/}"
 }
+
+if ! gcloud secrets describe qr-prod-mp-access-token --project="$PROJECT_ID" >/dev/null 2>&1; then
+  echo "O Cloud Shell está na conta $(gcloud config get-value account 2>/dev/null), que não tem acesso ao projeto."
+  echo "Abra por este link e rode o comando de novo:"
+  echo "   https://shell.cloud.google.com/?authuser=contato.querorevisar@gmail.com&project=$PROJECT_ID&show=terminal"
+  exit 1
+fi
 
 echo
 echo "CHAVE 1 de 2: Access Token de produção"
