@@ -133,12 +133,14 @@ jobs:
           VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN_WEB }}
           VITE_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           VITE_ADS_MODE: ${{ vars.ADS_MODE || 'off' }}
+          VITE_GOOGLE_LOGIN: ${{ vars.GOOGLE_LOGIN || 'off' }}
           VITE_LANDING_URL: ${{ vars.DEV_LANDING_URL }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT_WEB: ${{ vars.SENTRY_PROJECT_WEB }}
           PUBLIC_APP_URL: ${{ vars.DEV_APP_URL }}
           PUBLIC_SITE_URL: ${{ vars.DEV_LANDING_URL }}
+          PUBLIC_GOOGLE_LOGIN: ${{ vars.GOOGLE_LOGIN || 'off' }}
           PUBLIC_SELLER_NAME: ${{ vars.SELLER_NAME }}
           PUBLIC_SELLER_DOCUMENT: ${{ secrets.SELLER_DOCUMENT }}
           PUBLIC_SELLER_ADDRESS: ${{ secrets.SELLER_ADDRESS }}

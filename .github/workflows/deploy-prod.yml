@@ -122,6 +122,7 @@ jobs:
           VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN_WEB }}
           VITE_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
           VITE_ADS_MODE: ${{ vars.ADS_MODE || 'off' }}
+          VITE_GOOGLE_LOGIN: ${{ vars.GOOGLE_LOGIN || 'off' }}
           VITE_ADSENSE_CLIENT: ${{ vars.ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_ITENS: ${{ vars.ADSENSE_SLOT_ITENS }}
           VITE_ADSENSE_SLOT_HISTORICO: ${{ vars.ADSENSE_SLOT_HISTORICO }}
@@ -132,6 +133,7 @@ jobs:
           SENTRY_PROJECT_WEB: ${{ vars.SENTRY_PROJECT_WEB }}
           PUBLIC_APP_URL: ${{ vars.PROD_APP_URL }}
           PUBLIC_SITE_URL: ${{ vars.PROD_LANDING_URL }}
+          PUBLIC_GOOGLE_LOGIN: ${{ vars.GOOGLE_LOGIN || 'off' }}
           PUBLIC_SELLER_NAME: ${{ vars.SELLER_NAME }}
           PUBLIC_SELLER_DOCUMENT: ${{ secrets.SELLER_DOCUMENT }}
           PUBLIC_SELLER_ADDRESS: ${{ secrets.SELLER_ADDRESS }}

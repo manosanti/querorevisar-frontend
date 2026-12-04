@@ -2,6 +2,7 @@
 // or from the CI environment; the schema and defaults are in astro.config.ts.
 import {
   PUBLIC_APP_URL,
+  PUBLIC_GOOGLE_LOGIN,
   PUBLIC_POSTHOG_HOST,
   PUBLIC_POSTHOG_KEY,
   PUBLIC_SELLER_ADDRESS,
@@ -26,9 +27,11 @@ export const SELLER = readSeller({
 /**
  * Feature switches for prototype elements that depend on owner decisions (PENDENCIAS.md).
  * - appleLogin: mirrors the app flag `apple_login` (off, decision D07). The prototype shows an Apple button.
+ * - googleLogin: off until the Google provider exists in Supabase (GOOGLE_LOGIN in the deploys).
  * - annualBilling: the Mensal/Anual toggle; the annual plan exists in the API (docs/domain.md, decided 26/11/2026).
  */
 export const FEATURES = {
   appleLogin: false,
+  googleLogin: PUBLIC_GOOGLE_LOGIN !== 'off',
   annualBilling: true,
 } as const;

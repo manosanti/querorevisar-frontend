@@ -299,6 +299,7 @@ Tirados de `.github/workflows/*.yml` e de `apps/api/src/main/resources/applicati
 | `SENTRY_ORG`                         | 3G (não criar sem Sentry)                           |
 | `SENTRY_PROJECT_WEB`                 | 3G (não criar sem Sentry)                           |
 | `ADS_MODE`                           | `off` até o AdSense                                 |
+| `GOOGLE_LOGIN`                       | `off` até o 3I; depois `on` mostra o botão          |
 | `ADSENSE_CLIENT`                     | não criar até o AdSense                             |
 | `ADSENSE_SLOT_ITENS`                 | não criar até o AdSense                             |
 | `ADSENSE_SLOT_HISTORICO`             | não criar até o AdSense                             |

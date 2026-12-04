@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_KEY?: string;
   readonly VITE_POSTHOG_HOST?: string;
   readonly VITE_ADS_MODE?: string;
+  readonly VITE_GOOGLE_LOGIN?: string;
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT_ITENS?: string;
   readonly VITE_ADSENSE_SLOT_HISTORICO?: string;
