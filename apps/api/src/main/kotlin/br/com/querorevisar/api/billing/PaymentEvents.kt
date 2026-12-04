@@ -10,6 +10,7 @@ import br.com.querorevisar.api.credits.LedgerReason
 import br.com.querorevisar.api.credits.PurchaseRepository
 import br.com.querorevisar.api.credits.PurchaseRow
 import br.com.querorevisar.api.credits.PurchaseStatus
+import br.com.querorevisar.api.lookups.VehicleDataProvider
 import br.com.querorevisar.api.mail.MailService
 import br.com.querorevisar.api.mail.MailTemplates
 import org.slf4j.LoggerFactory
@@ -39,8 +40,10 @@ class PaymentEvents(
     private val props: AppProperties,
     private val clock: Clock,
     private val tx: TransactionTemplate,
+    vehicleData: VehicleDataProvider,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
+    private val advertisedCredits = if (vehicleData.available) props.credits.premiumMonthly else 0
 
     fun handle(type: String?, dataId: String) {
         when (type) {
@@ -138,7 +141,7 @@ class PaymentEvents(
         if (!wasPremium) {
             log.info("Premium activated")
             authUsers.email(userId)?.let {
-                mail.send(MailTemplates.premiumActivated(it, until, props.credits.premiumMonthly, props.appUrl))
+                mail.send(MailTemplates.premiumActivated(it, until, advertisedCredits, props.appUrl))
             }
         }
     }
@@ -172,7 +175,7 @@ class PaymentEvents(
         if (sub.status != "authorized") subscriptions.update(sub.id, "authorized", sub.nextBillingAt, now)
         if (activatedNow) {
             authUsers.email(sub.userId)?.let {
-                mail.send(MailTemplates.premiumActivated(it, profiles.find(sub.userId)?.premiumUntil, props.credits.premiumMonthly, props.appUrl))
+                mail.send(MailTemplates.premiumActivated(it, profiles.find(sub.userId)?.premiumUntil, advertisedCredits, props.appUrl))
             }
         }
     }

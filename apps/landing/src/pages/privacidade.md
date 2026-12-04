@@ -88,6 +88,7 @@ Você pode, a qualquer momento:
 - **ver e baixar os seus dados:** no app, em Conta, toque em **Exportar**;
 - **apagar tudo:** no app, em Conta, toque em **Excluir conta**;
 - **corrigir** veículos e trocas direto no app;
+- **parar os alertas por e-mail:** use o link no fim de cada alerta;
 - **retirar o consentimento** da análise de uso;
 - **perguntar** com quem os seus dados foram compartilhados ou se opor a um uso.
 

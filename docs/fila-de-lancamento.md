@@ -220,7 +220,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 - [x] **J1 · Política de privacidade.** Preencher os 12 `<PREENCHER>` de `apps/landing/src/pages/privacidade.md` (quem é o controlador já vem das variáveis do C10), de preferência com revisão de advogado. Pronto quando: `grep -c PREENCHER apps/landing/src/pages/privacidade.md` dá `0`. _Parcial (03/12/2026): texto escrito a partir do que o código faz; falta o dono aprovar. Sem Sentry ou PostHog (3G e 3H), tirar o nome da lista de fornecedores._ _Aprovado pelo dono em 03/12/2026._
 - [x] **J2 · Termos de uso.** Preencher os 15 de `apps/landing/src/pages/termos.md`, incluindo renovação e cancelamento do Premium, arrependimento em 7 dias (CDC art. 49) e reembolso. Pronto quando: o mesmo `grep` no `termos.md` dá `0`. _Parcial (03/12/2026): texto escrito; falta o dono aprovar, principalmente as regras de reembolso._ _Aprovado pelo dono em 03/12/2026._
 - [x] **J3 · 🤖 Publicar as duas páginas.** Tirar `review: true` e as duas rotas de `NOINDEX_PATHS` em `apps/landing/src/lib/seo.ts`. Pronto quando: as duas páginas estão no sitemap do build. _Feito em 03/12/2026: as duas estão no sitemap do build._
-- [ ] **J4 · Revisar os textos novos.** E-mail de suporte em `/ajuda`, banner de cookies, página 404, "Grátis e Premium", "Fale com a gente" e os modelos de e-mail do C12.
+- [ ] **J4 · Revisar os textos novos.** E-mail de suporte em `/ajuda`, banner de cookies, página 404, "Grátis e Premium", "Fale com a gente" os modelos de e-mail do C12 e a página de descadastro dos alertas (`/alertas-por-email`).
 - [ ] **J5 · Nota fiscal.** Combinar com um contador como emitir nota das vendas. Fica fora do código, mas sem isso não dá para vender.
 
 ## 7. Produção (👥)

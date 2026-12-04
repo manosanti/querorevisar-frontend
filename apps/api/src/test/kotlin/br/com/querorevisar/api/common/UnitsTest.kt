@@ -52,6 +52,20 @@ class UnitsTest {
     }
 
     @Test
+    fun `alert e-mails carry the unsubscribe headers and other e-mails do not`() {
+        val service = br.com.querorevisar.api.mail.MailService(AppProperties(), java.time.Clock.systemUTC())
+        val token = java.util.UUID.randomUUID()
+        val alert = br.com.querorevisar.api.mail.MailTemplates.dueAlert("a@b.c", "Onix", listOf(br.com.querorevisar.api.mail.AlertLine("Óleo", "Vencido", "Passou 1.000 km", true)), "https://app", "https://api", token)
+        assertEquals(
+            mapOf("List-Unsubscribe" to "<https://api/email-alerts/$token?on=false>", "List-Unsubscribe-Post" to "List-Unsubscribe=One-Click"),
+            service.payload(alert)["headers"],
+        )
+        val premium = br.com.querorevisar.api.mail.MailTemplates.premiumActivated("a@b.c", null, 0, "https://app")
+        assertNull(service.payload(premium)["headers"])
+        assertFalse(premium.html.contains("crédito"), "no credits while lookups are off")
+    }
+
+    @Test
     fun `AUTH_MODE=dev only with the local profile`() {
         val env = MockEnvironment().withProperty("app.auth.mode", "dev")
         env.setActiveProfiles("dev")

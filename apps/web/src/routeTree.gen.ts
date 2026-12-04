@@ -18,6 +18,7 @@ import { Route as AppConsultasRouteImport } from './routes/_app/consultas'
 import { Route as AppContaRouteImport } from './routes/_app/conta'
 import { Route as AppHistoricoRouteImport } from './routes/_app/historico'
 import { Route as AppItensRouteImport } from './routes/_app/itens'
+import { Route as AlertasPorEmailTokenRouteImport } from './routes/alertas-por-email.$token'
 import { Route as LaudoIdRouteImport } from './routes/laudo.$id'
 import { Route as MockCheckoutRouteImport } from './routes/mock.checkout'
 import { Route as AppConsultasIndexRouteImport } from './routes/_app/consultas.index'
@@ -68,6 +69,11 @@ const AppItensRoute = AppItensRouteImport.update({
   path: '/itens',
   getParentRoute: () => AppRoute,
 } as any)
+const AlertasPorEmailTokenRoute = AlertasPorEmailTokenRouteImport.update({
+  id: '/alertas-por-email/$token',
+  path: '/alertas-por-email/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LaudoIdRoute = LaudoIdRouteImport.update({
   id: '/laudo/$id',
   path: '/laudo/$id',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/conta': typeof AppContaRoute
   '/historico': typeof AppHistoricoRoute
   '/itens': typeof AppItensRouteWithChildren
+  '/alertas-por-email/$token': typeof AlertasPorEmailTokenRoute
   '/laudo/$id': typeof LaudoIdRoute
   '/mock/checkout': typeof MockCheckoutRoute
   '/consultas/$id': typeof AppConsultasIdRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/conta': typeof AppContaRoute
   '/historico': typeof AppHistoricoRoute
   '/itens': typeof AppItensRouteWithChildren
+  '/alertas-por-email/$token': typeof AlertasPorEmailTokenRoute
   '/laudo/$id': typeof LaudoIdRoute
   '/mock/checkout': typeof MockCheckoutRoute
   '/': typeof AppIndexRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/_app/conta': typeof AppContaRoute
   '/_app/historico': typeof AppHistoricoRoute
   '/_app/itens': typeof AppItensRouteWithChildren
+  '/alertas-por-email/$token': typeof AlertasPorEmailTokenRoute
   '/laudo/$id': typeof LaudoIdRoute
   '/mock/checkout': typeof MockCheckoutRoute
   '/_app/': typeof AppIndexRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/historico'
     | '/itens'
+    | '/alertas-por-email/$token'
     | '/laudo/$id'
     | '/mock/checkout'
     | '/consultas/$id'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/historico'
     | '/itens'
+    | '/alertas-por-email/$token'
     | '/laudo/$id'
     | '/mock/checkout'
     | '/'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/_app/conta'
     | '/_app/historico'
     | '/_app/itens'
+    | '/alertas-por-email/$token'
     | '/laudo/$id'
     | '/mock/checkout'
     | '/_app/'
@@ -193,6 +205,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   EntrarRoute: typeof EntrarRoute
   OnboardingRoute: typeof OnboardingRoute
+  AlertasPorEmailTokenRoute: typeof AlertasPorEmailTokenRoute
   LaudoIdRoute: typeof LaudoIdRoute
   MockCheckoutRoute: typeof MockCheckoutRoute
 }
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/itens'
       preLoaderRoute: typeof AppItensRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/alertas-por-email/$token': {
+      id: '/alertas-por-email/$token'
+      path: '/alertas-por-email/$token'
+      fullPath: '/alertas-por-email/$token'
+      preLoaderRoute: typeof AlertasPorEmailTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/laudo/$id': {
       id: '/laudo/$id'
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   EntrarRoute: EntrarRoute,
   OnboardingRoute: OnboardingRoute,
+  AlertasPorEmailTokenRoute: AlertasPorEmailTokenRoute,
   LaudoIdRoute: LaudoIdRoute,
   MockCheckoutRoute: MockCheckoutRoute,
 }

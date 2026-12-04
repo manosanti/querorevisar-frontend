@@ -4,11 +4,12 @@ Base: `${API_URL}`. JSON em camelCase. Autenticação `Authorization: Bearer <JW
 
 ## Públicas
 
-| Método | Rota                  | Descrição                                   |
-| ------ | --------------------- | ------------------------------------------- |
-| GET    | /actuator/health      | saúde                                       |
-| GET    | /v1/catalog/version   | `{ version: 12, url: "/catalog.v12.json" }` |
-| POST   | /webhooks/mercadopago | webhook do MP (sem JWT; valida x-signature) |
+| Método | Rota                           | Descrição                                                                       |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------- |
+| GET    | /actuator/health               | saúde                                                                           |
+| GET    | /v1/catalog/version            | `{ version: 12, url: "/catalog.v12.json" }`                                     |
+| POST   | /webhooks/mercadopago          | webhook do MP (sem JWT; valida x-signature)                                     |
+| POST   | /email-alerts/{token}?on=false | liga ou desliga os alertas por e-mail (link do próprio e-mail; fora do OpenAPI) |
 
 ## Conta
 
