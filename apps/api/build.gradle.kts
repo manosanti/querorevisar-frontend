@@ -4,9 +4,9 @@
 //   ./gradlew :apps:api:bootRun            API on :8080 with the `local` profile (all integrations in mock mode)
 //   ./gradlew :apps:api:createPremiumPlan  creates the Mercado Pago preapproval_plan (prints instructions in mock mode)
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    id("org.springframework.boot") version "4.1.2"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -33,13 +33,13 @@ dependencyManagement {
     }
 }
 
-val springdocVersion = "3.2.0"
-val bucket4jVersion = "8.22.0"
+val springdocVersion = "3.2.1"
+val bucket4jVersion = "8.23.0"
 val webPushVersion = "5.1.2"
 val bouncyCastleVersion = "1.87"
 val zxingVersion = "3.5.4"
-val sentryVersion = "8.65.0"
-val zonkyVersion = "2.2.2"
+val sentryVersion = "8.67.0"
+val zonkyVersion = "2.2.3"
 val wiremockVersion = "3.13.2"
 
 dependencies {
