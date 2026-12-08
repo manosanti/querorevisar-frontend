@@ -30,6 +30,15 @@ data class VehicleFipe(
     /** Percentage; 1.2 means +1,2%. 0 without a previous reference month. */
     val deltaPct30d: Double,
     val updatedAt: Instant,
+    /** Up to the last 6 monthly snapshots (oldest first, the current month last) for the overview chart. */
+    val history: List<FipeHistoryPoint>,
+)
+
+@ApiDto
+data class FipeHistoryPoint(
+    /** e.g. "outubro de 2026". */
+    val referenceMonth: String,
+    val valueCents: Long,
 )
 
 /** A cached FIPE price for a vehicle. */
@@ -124,7 +133,7 @@ class FipeService(
         val v = vehicles.find(userId, vehicleId) ?: throw ApiException.notFound("Veículo não encontrado.")
         if (!hasFipeData(v)) throw ApiException.notFound("Este veículo não tem os códigos da tabela FIPE.")
         val quote = quote(v, allowFetch = true) ?: throw unavailable()
-        return VehicleFipe(quote.valueCents, quote.referenceMonth, deltaPct(quote), quote.fetchedAt)
+        return VehicleFipe(quote.valueCents, quote.referenceMonth, deltaPct(quote), quote.fetchedAt, history(quote))
     }
 
     /**
@@ -173,6 +182,19 @@ class FipeService(
                on conflict (fipe_code, year_code, reference_month) do update set value_cents = excluded.value_cents""",
         ).param("c", price.fipeCode).param("y", year).param("m", price.referenceMonth).param("v", price.valueCents).update()
         return FipeQuoteRow(price.fipeCode, year, price.valueCents, price.referenceMonth, now)
+    }
+
+    /** The last 6 snapshots of fipe_price_history up to the quote's reference month, oldest first. */
+    fun history(q: FipeQuoteRow): List<FipeHistoryPoint> {
+        val current = PtBr.parseMonthYear(q.referenceMonth) ?: return emptyList()
+        return jdbc.sql("select reference_month, value_cents from fipe_price_history where fipe_code = :c and year_code = :y")
+            .param("c", q.fipeCode).param("y", q.yearCode)
+            .query { rs, _ -> Triple(PtBr.parseMonthYear(rs.getString(1)), rs.getString(1), rs.getLong(2)) }.list()
+            .filter { it.first != null && it.first!! <= current }
+            .sortedByDescending { it.first!! }
+            .take(6)
+            .reversed()
+            .map { FipeHistoryPoint(it.second, it.third) }
     }
 
     /** (current − previous reference month) / previous × 100, rounded to 2 decimals; 0 without history. */

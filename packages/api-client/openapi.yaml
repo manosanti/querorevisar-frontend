@@ -879,12 +879,23 @@ components:
 
     VehicleFipe:
       type: object
-      required: [valueCents, referenceMonth, deltaPct30d, updatedAt]
+      required: [valueCents, referenceMonth, deltaPct30d, updatedAt, history]
       properties:
         valueCents: { type: integer }
         referenceMonth: { type: string, description: 'e.g. "outubro de 2026"' }
         deltaPct30d: { type: number, description: 'percentage; 1.2 means +1,2%' }
         updatedAt: { type: string, format: date-time }
+        history:
+          type: array
+          description: up to the last 6 monthly snapshots, oldest first (overview chart)
+          items: { $ref: '#/components/schemas/FipeHistoryPoint' }
+
+    FipeHistoryPoint:
+      type: object
+      required: [referenceMonth, valueCents]
+      properties:
+        referenceMonth: { type: string, description: 'e.g. "outubro de 2026"' }
+        valueCents: { type: integer }
 
     MaintenanceRecord:
       type: object

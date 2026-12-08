@@ -280,6 +280,10 @@ export const GetVehicleFipeResponse = zod.object({
   "valueCents": zod.int(),
   "referenceMonth": zod.string().describe('e.g. "outubro de 2026"'),
   "deltaPct30d": zod.number().describe('percentage; 1.2 means +1,2%'),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "history": zod.array(zod.object({
+  "referenceMonth": zod.string().describe('e.g. "outubro de 2026"'),
+  "valueCents": zod.int()
+})).describe('up to the last 6 monthly snapshots, oldest first (overview chart)')
 })
 

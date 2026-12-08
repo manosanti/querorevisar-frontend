@@ -127,6 +127,34 @@ export function SpendCard({ m, year }: { m: AppModel; year: number }) {
   );
 }
 
+/** v14 sparkline (viewBox 400×90): R$ 300 of margin above and below, 2.5px primary line; needs 2+ months. */
+function FipeChart({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const lo = Math.min(...values) - 30000;
+  const hi = Math.max(...values) + 30000;
+  const points = values
+    .map((v, i) => `${((i * 400) / (values.length - 1)).toFixed(1)},${(86 - ((v - lo) / (hi - lo)) * 80).toFixed(1)}`)
+    .join(' ');
+  return (
+    <svg
+      viewBox="0 0 400 90"
+      preserveAspectRatio="none"
+      className="block h-14 w-full"
+      role="img"
+      aria-label={`Tabela FIPE nos últimos ${values.length} meses`}
+    >
+      <polyline
+        points={points}
+        fill="none"
+        style={{ stroke: 'var(--primary)' }}
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 export function FipeCard({ m }: { m: AppModel }) {
   const v = m.vehicle!;
   const on = (m.me?.flags.fipeCard ?? true) && !!(v.fipeBrandCode && v.fipeModelCode && v.fipeYearCode);
@@ -144,12 +172,17 @@ export function FipeCard({ m }: { m: AppModel }) {
         Tabela FIPE do seu {v.model}
       </h2>
       {q.data ? (
-        <div className="flex flex-wrap items-baseline gap-2.5">
-          <span className="font-display text-[30px] font-extrabold tabular-nums">{moneyShort(q.data.valueCents)}</span>
-          <span className="rounded-20 bg-line-soft px-[9px] py-[3px] text-[12.5px] font-bold text-ink-3">
-            {fipeDeltaText(q.data.deltaPct30d)}
-          </span>
-        </div>
+        <>
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <span className="font-display text-[30px] font-extrabold tabular-nums">
+              {moneyShort(q.data.valueCents)}
+            </span>
+            <span className="rounded-20 bg-line-soft px-[9px] py-[3px] text-[12.5px] font-bold text-ink-3">
+              {fipeDeltaText(q.data.deltaPct30d)}
+            </span>
+          </div>
+          <FipeChart values={(q.data.history ?? []).map(p => p.valueCents)} />
+        </>
       ) : (
         <div className="text-[14px] text-ink-3">{q.isError ? 'Tabela FIPE indisponível agora.' : 'Carregando…'}</div>
       )}

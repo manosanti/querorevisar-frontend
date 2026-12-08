@@ -2,7 +2,7 @@
 // with fetch stubbed. Tests change `demo.sync` (plan, flags, vehicles) and call `resetDemo()` before rendering.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { MaintenanceRecord, SyncResponse } from '@qr/api-client';
+import type { MaintenanceRecord, SyncResponse, VehicleFipe } from '@qr/api-client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render } from '@testing-library/react';
@@ -117,6 +117,7 @@ export async function setupDemoApp(): Promise<void> {
       if (url.includes('/catalog.v1.json'))
         return new Response(catalogFile, { headers: { 'Content-Type': 'application/json' } });
       if (url.includes('/v1/sync')) return json(demo.sync);
+      if (url.includes('/fipe') && demo.fipe) return json(demo.fipe);
       return json({ type: '/problems/not-found', title: 'Não encontrado', status: 404, code: 'not-found' }, 404);
     }),
   );
@@ -137,13 +138,14 @@ export async function renderAt(path: string) {
   return router;
 }
 
-export const demo: { sync: SyncResponse } = { sync: structuredClone(baseSync) };
+export const demo: { sync: SyncResponse; fipe: VehicleFipe | null } = { sync: structuredClone(baseSync), fipe: null };
 export { V1 };
 
 /** Back to the seeded data (optionally patched), with empty caches and a fresh UI store. */
 export function resetDemo(patch: (s: SyncResponse) => void = () => {}): void {
   cleanup();
   demo.sync = structuredClone(baseSync);
+  demo.fipe = null;
   patch(demo.sync);
   queryClient.clear();
   useUi.setState({ sheet: null, activeVehicleId: null });

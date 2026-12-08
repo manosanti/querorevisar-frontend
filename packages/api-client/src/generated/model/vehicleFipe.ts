@@ -10,6 +10,7 @@
  *
  * OpenAPI spec version: v1
  */
+import type { FipeHistoryPoint } from './fipeHistoryPoint.ts';
 
 export interface VehicleFipe {
   valueCents: number;
@@ -18,4 +19,6 @@ export interface VehicleFipe {
   /** percentage; 1.2 means +1,2% */
   deltaPct30d: number;
   updatedAt: string;
+  /** up to the last 6 monthly snapshots, oldest first (overview chart) */
+  history: FipeHistoryPoint[];
 }
