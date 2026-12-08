@@ -55,7 +55,7 @@ function Content({ sheet }: { sheet: SheetState }) {
     case 'parts':
       return <PartsSheet itemId={sheet.itemId} />;
     case 'credits':
-      return <CreditsSheet need={sheet.need} />;
+      return <CreditsSheet need={sheet.need} pack={sheet.pack} />;
     case 'delete-account':
       return <DeleteAccountSheet />;
     case 'install':

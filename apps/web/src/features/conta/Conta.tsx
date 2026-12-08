@@ -1,11 +1,11 @@
-// Conta (docs/screens.md#conta) + LGPD export/delete (F12.4), alerts (F08) and install (F07.3).
+// Conta / "Plano e créditos" (v14, docs/screens.md#conta): balance and packs while lookups are on, "Seu plano",
+// then the account: profile, vehicles, alerts, install, LGPD export/delete (F12.4).
 import { api } from '@qr/api-client';
-import { PREMIUM_ANNUAL_PRICE_CENTS, dateBR, money, moneyShort, recordsTxt } from '@qr/core';
+import { recordsTxt } from '@qr/core';
 import {
   AdSlot,
   Avatar,
   Button,
-  Card,
   IconButton,
   DotsIcon,
   PlusIcon,
@@ -17,18 +17,18 @@ import {
 } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { CARD, Page } from '../../components/Page.tsx';
 import { env } from '../../env.ts';
 import { restoreVehicle } from '../../lib/actions.ts';
 import { useAds } from '../../lib/ads.ts';
 import { track } from '../../lib/analytics.ts';
 import { useAuth } from '../../lib/auth/store.ts';
-import { refreshState } from '../../lib/data/sync.ts';
-import { goToPremiumCheckout } from '../../lib/billing.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { addVehicleOrPaywall } from '../../lib/navigation.ts';
 import { enablePush, pushAvailability, type PushAvailability } from '../../lib/push.ts';
 import { needsIosInstallGuide, promptInstall, usePwa } from '../../lib/pwa.ts';
 import { openSheet, useUi } from '../../lib/ui-store.ts';
+import { BalanceHero, Packs, PlanSection } from './PlanBlocks.tsx';
 
 const soldAt = (iso: string | null) =>
   new Date(iso ?? Date.now())
@@ -44,7 +44,7 @@ function AlertsRow() {
   }, []);
   if (!state || state === 'unsupported' || !env.vapidPublicKey) return null;
   return (
-    <div className="flex items-center gap-3 border-b border-border py-3">
+    <div className="flex items-center gap-3 border-b border-line-soft py-3">
       <div className="min-w-0 flex-1">
         <div className="text-[15.5px] font-semibold">Alertas no celular</div>
         <div className="text-[13px] text-muted">
@@ -84,7 +84,7 @@ function InstallRow() {
   const installEvent = usePwa(s => s.installEvent);
   if (!installEvent && !needsIosInstallGuide()) return null;
   return (
-    <div className="flex items-center gap-3 border-b border-border py-3">
+    <div className="flex items-center gap-3 border-b border-line-soft py-3">
       <div className="min-w-0 flex-1">
         <div className="text-[15.5px] font-semibold">Instalar o app</div>
         <div className="text-[13px] text-muted">Abra o QueroRevisar direto da tela de início, mesmo sem internet.</div>
@@ -130,9 +130,13 @@ export function Conta() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-[18px] px-[22px] pt-[22px] pb-6">
+    <Page>
+      {m.lookupsOn ? <BalanceHero credits={m.credits} premium={!isFree} /> : null}
+      {m.lookupsOn ? <Packs credits={m.credits} /> : null}
+      <PlanSection isFree={isFree} lookupsOn={m.lookupsOn} premiumUntil={m.me?.premiumUntil ?? null} />
+
       {m.isAnonymous ? (
-        <Card className="flex flex-col gap-2.5">
+        <div className={cn(CARD, 'flex flex-col gap-2.5')}>
           <div className="text-[17px] font-semibold">Você está usando sem conta</div>
           <div className="text-[14px] text-muted">
             Os registros ficam só neste aparelho. Crie uma conta para salvar e receber alertas.
@@ -140,9 +144,9 @@ export function Conta() {
           <Button block onClick={() => void navigate({ to: '/entrar', search: { mode: 'signup' } })}>
             Criar conta
           </Button>
-        </Card>
+        </div>
       ) : (
-        <div className="flex items-center gap-[14px]">
+        <div className={cn(CARD, 'flex items-center gap-[14px]')}>
           <Avatar letter={name.charAt(0).toUpperCase()} size={52} />
           <div className="min-w-0">
             <div className="text-[17px] font-semibold">{name}</div>
@@ -160,14 +164,14 @@ export function Conta() {
         </div>
       )}
 
-      <section aria-labelledby="veiculos-title">
+      <section aria-labelledby="veiculos-title" className={CARD}>
         <SectionTitle id="veiculos-title" className="mb-1.5">
           Veículos
         </SectionTitle>
         {m.vehicles.map(v => {
           const active = v.id === m.vehicle?.id;
           return (
-            <div key={v.id} className="flex items-center gap-3 border-b border-border py-3">
+            <div key={v.id} className="flex items-center gap-3 border-b border-line-soft py-3">
               <VehicleImage type={v.type} size={52} />
               <div className="min-w-0 flex-1">
                 <div className="text-[15.5px] font-semibold">{v.model}</div>
@@ -207,7 +211,7 @@ export function Conta() {
       </section>
 
       {m.archived.length ? (
-        <section aria-labelledby="anteriores-title">
+        <section aria-labelledby="anteriores-title" className={CARD}>
           <SectionTitle id="anteriores-title">Veículos anteriores</SectionTitle>
           <div className="mt-0.5 mb-1.5 text-[13.5px] text-muted">
             Vendidos ou trocados. O histórico de manutenção continua guardado.
@@ -215,7 +219,7 @@ export function Conta() {
           {m.archived.map(v => {
             const count = m.records.filter(r => r.vehicleId === v.id).length;
             return (
-              <div key={v.id} className="flex items-center gap-3 border-b border-border py-3">
+              <div key={v.id} className="flex items-center gap-3 border-b border-line-soft py-3">
                 <VehicleImage type={v.type} size={52} muted />
                 <div className="min-w-0 flex-1">
                   <div className="text-[15.5px] font-semibold">{v.model}</div>
@@ -244,105 +248,10 @@ export function Conta() {
         </section>
       ) : null}
 
-      {m.lookupsOn ? (
-        <section aria-labelledby="consultas-title">
-          <SectionTitle id="consultas-title" className="mb-2.5">
-            Consultas veiculares
-          </SectionTitle>
-          <div className="flex items-center gap-3 rounded-18 border border-border p-4">
-            <div className="min-w-0 flex-1">
-              <div className="text-[24px] font-bold tracking-[-0.02em] tabular-nums">{m.creditsLabel}</div>
-              <div className="text-[13.5px] text-muted">
-                {isFree
-                  ? 'Avulso ou em pacote. No Premium, 2 créditos por mês.'
-                  : 'Inclui 2 créditos por mês do Premium.'}
-              </div>
-            </div>
-            <Button variant="outline" size="sm" onClick={() => openSheet({ type: 'credits' })}>
-              Comprar
-            </Button>
-            <Button size="sm" onClick={() => void navigate({ to: '/consultas', search: { modo: 'outro' } })}>
-              Consultar
-            </Button>
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="planos-title">
-        <SectionTitle id="planos-title" className="mb-2.5">
-          Planos
-        </SectionTitle>
-        <div className="flex flex-col gap-2.5">
-          <div className={cn('rounded-18 p-4', isFree ? 'border-2 border-primary' : 'border border-border')}>
-            <div className="flex items-baseline justify-between">
-              <div className="text-[17px] font-bold">Grátis</div>
-              <div className="text-[17px] font-bold">R$ 0</div>
-            </div>
-            <div className="mt-1 text-[14px] text-muted">
-              1 veículo · todos os alertas · histórico de 12 meses · com anúncio
-            </div>
-          </div>
-          <div
-            className={cn(
-              'flex flex-col gap-2.5 rounded-18 p-4',
-              !isFree ? 'border-2 border-primary' : 'border border-border',
-            )}
-          >
-            <div className="flex items-baseline justify-between">
-              <div className="text-[17px] font-bold">Premium</div>
-              <div className="text-[17px] font-bold tabular-nums">
-                R$ 14,90<span className="text-[13px] font-medium text-muted">/mês</span>
-              </div>
-            </div>
-            <div className="text-[14px] text-muted">
-              Vários veículos · histórico completo e PDF · sem anúncio
-              {m.lookupsOn ? ' · cadastro por placa · 2 créditos de consulta por mês' : null}
-            </div>
-            {isFree ? (
-              <>
-                <Button block onClick={() => void goToPremiumCheckout()}>
-                  Assinar Premium
-                </Button>
-                <Button
-                  block
-                  variant="outline-neutral"
-                  size="md"
-                  className="font-medium! text-[14px]!"
-                  onClick={() => void goToPremiumCheckout('annual')}
-                >
-                  {`Assinar por ${moneyShort(PREMIUM_ANNUAL_PRICE_CENTS)}/ano · ${money(Math.round(PREMIUM_ANNUAL_PRICE_CENTS / 12))} por mês`}
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="outline-neutral"
-                size="md"
-                className="font-medium! text-[14px]!"
-                onClick={async () => {
-                  try {
-                    const res = await api.cancelPremium();
-                    await refreshState();
-                    toast(
-                      res.premiumUntil
-                        ? `Assinatura cancelada. O Premium continua até ${dateBR(res.premiumUntil.slice(0, 10))}.`
-                        : 'Assinatura cancelada.',
-                    );
-                  } catch {
-                    toast('Não foi possível cancelar agora. Tente de novo.', 'err');
-                  }
-                }}
-              >
-                Seu plano atual · voltar ao grátis
-              </Button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section aria-label="Aplicativo e dados">
+      <section aria-label="Aplicativo e dados" className={CARD}>
         <AlertsRow />
         <InstallRow />
-        <div className="flex items-center gap-3 border-b border-border py-3">
+        <div className="flex items-center gap-3 border-b border-line-soft py-3">
           <div className="min-w-0 flex-1">
             <div className="text-[15.5px] font-semibold">Seus dados</div>
             <div className="text-[13px] text-muted">Baixe uma cópia de tudo ou exclua a conta.</div>
@@ -370,6 +279,6 @@ export function Conta() {
           onRemoveAds={ads.onRemove}
         />
       ) : null}
-    </div>
+    </Page>
   );
 }

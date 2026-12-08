@@ -16,7 +16,7 @@ export type SheetState =
   | { type: 'paywall'; reason: 'veiculo' | 'ads' }
   | { type: 'logout' }
   | { type: 'parts'; itemId: string }
-  | { type: 'credits'; need?: number }
+  | { type: 'credits'; need?: number; pack?: number }
   | { type: 'delete-account' }
   | { type: 'install' };
 
