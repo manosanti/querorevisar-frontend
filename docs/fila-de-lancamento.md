@@ -148,9 +148,9 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 - [x] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR. _Confirmado pelo dono em 03/12/2026._
 - [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`). _Parcial (03/12/2026): as contas de teste já existem; falta gravar a credencial._
-- [ ] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`.
+- [x] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`. _Feito em 04/12/2026: setor Serviços de TI, site `https://querorevisar.com.br`; o token foi conferido na API do Mercado Pago pelo `mercadopago-keys.sh` e gravado._
 - [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
-- [ ] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
+- [x] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._ _Feito em 04/12/2026: URL, eventos e assinatura gravados._
 
 ### 3G. Sentry (recomendado)
 
@@ -210,7 +210,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 
   Pronto quando: o push chega nos dois aparelhos e o e-mail chega.
 
-- [ ] **V12 ·** Consultas conforme D3. (a) A oferta paga não aparece e a FIPE funciona. (b) A consulta de uma placa real devolve dados reais.
+- [x] **V12 ·** Consultas conforme D3. (a) A oferta paga não aparece e a FIPE funciona. (b) A consulta de uma placa real devolve dados reais. _Conferido em produção (F6). O dev mostra a consulta com dados fictícios de propósito, para testar (C6)._
 - [ ] **V13 ·** Excluir a conta (Conta → Excluir): o usuário some de Authentication → Users no Supabase dev.
 - [ ] **V14 ·** LGPD nos logs: no Logs Explorer do Cloud Run, a busca pelo seu e-mail e pela placa usada nos testes não acha nada.
 - [ ] **V15 ·** Sentry (se 3G): um erro de teste aparece no projeto certo.
@@ -226,11 +226,11 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 ## 7. Produção (👥)
 
 - [ ] **P1 ·** Etapas 0 a 6 fechadas, e `node scripts/check-launch-queue.ts` sem faltas.
-- [ ] **P2 · 🤖 Tag `v1.0.0`** num commit da `main` cujo `deploy-dev` passou. O `deploy-prod` promove a imagem construída para aquele commit; em outro commit, ele não encontra a imagem.
-- [ ] **P3 · 👤 Aprovar** o deploy no environment `production`.
-- [ ] **P4 ·** `deploy-prod` verde: Flyway em produção, `qr-api`, jobs do Cloud Scheduler e Pages do app e da landing.
-- [ ] **P5 ·** `curl -s <PROD_API_URL>/actuator/health` responde `{"status":"UP"}`, e `gcloud scheduler jobs list --location=southamerica-east1` mostra `qr-daily`, `qr-send-alerts`, `qr-premium-credits`, `qr-fipe-refresh` e `qr-cleanup`.
-- [ ] **P6 ·** `https://querorevisar.com.br` abre a landing, `https://www.querorevisar.com.br` redireciona para ela e `https://app.querorevisar.com.br` abre o login, os três com cadeado válido.
+- [x] **P2 · 🤖 Tag `v1.0.0`** num commit da `main` cujo `deploy-dev` passou. O `deploy-prod` promove a imagem construída para aquele commit; em outro commit, ele não encontra a imagem. _Feito em 04/12/2026 no commit `a8c649d`._
+- [x] **P3 · 👤 Aprovar** o deploy no environment `production`. _Aprovado pelo dono (API em 04/12/2026, site e app em 08/12/2026)._
+- [x] **P4 ·** `deploy-prod` verde: Flyway em produção, `qr-api`, jobs do Cloud Scheduler e Pages do app e da landing. _Verde em 08/12/2026 ([run](https://github.com/manosanti/querorevisar-frontend/actions/runs/47441910933)): Flyway em V4, `qr-api` no ar, 5 jobs e as duas Pages._
+- [x] **P5 ·** `curl -s <PROD_API_URL>/actuator/health` responde `{"status":"UP"}`, e `gcloud scheduler jobs list --location=southamerica-east1` mostra `qr-daily`, `qr-send-alerts`, `qr-premium-credits`, `qr-fipe-refresh` e `qr-cleanup`. _Feito em 08/12/2026: health `UP`, e o log do deploy mostra os 5 jobs criados._
+- [x] **P6 ·** `https://querorevisar.com.br` abre a landing, `https://www.querorevisar.com.br` redireciona para ela e `https://app.querorevisar.com.br` abre o login, os três com cadeado válido. _Feito em 08/12/2026: as três respondem com cadeado válido, e o `www` redireciona (301)._
 - [ ] **P7 ·** Mercado Pago, modo produção → **Simular notificação**: o log do `qr-api` não tem "Rejected Mercado Pago webhook".
 
 ## 8. Prova final em produção (👥)
@@ -238,14 +238,14 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passarem, o produto está no ar.
 
 - [ ] **F1 ·** Na landing, "Criar conta" leva ao app com o e-mail preenchido. O e-mail de confirmação chega em português e o login funciona.
-- [ ] **F2 ·** Primeiro veículo, troca e km. Com o celular em modo avião, registrar algo e depois voltar à rede: os dados sincronizam.
+- [ ] **F2 ·** Primeiro veículo, troca e km. Com o celular em modo avião, registrar algo e depois voltar à rede: os dados sincronizam. _Parcial (08/12/2026): veículo, troca e km em produção, sem conta, mantidos depois de recarregar. Falta o teste no modo avião. Na primeira abertura, a lista de marcas da FIPE respondeu 503 duas vezes e o app usou a lista local; depois respondeu normal. Investigar nos logs do `qr-api`._
 - [x] **F3 ·** Comprar 1 crédito por Pix (R$ 4,90) e pagar pelo seu banco: o pagamento é aprovado em segundos e o crédito entra. Depois, devolver o pagamento pelo painel do Mercado Pago. No Supabase (Table Editor → `credit_purchases`), a compra fica `refunded` (regra de D10). _Adiado com a consulta por placa (D3 = a): não há créditos à venda no lançamento. Refazer quando ela entrar._
 - [ ] **F4 ·** Assinar o Premium com o seu cartão: a conta vira Premium. Cancelar na tela Conta: a conta continua Premium até a data paga.
 - [ ] **F5 ·** Alertas: rodar `gcloud scheduler jobs run qr-daily --location=southamerica-east1` e depois `gcloud scheduler jobs run qr-send-alerts --location=southamerica-east1`, com um veículo que tenha item vencido. O push e o e-mail chegam.
-- [ ] **F6 ·** Consultas conforme D3, como no V12.
+- [x] **F6 ·** Consultas conforme D3, como no V12. _Feito em 08/12/2026: sem oferta de consulta nem créditos no app e no site; a FIPE preencheu um Civic 2018 (R$ 132.936)._
 - [ ] **F7 ·** Excluir a conta de teste: ela some do Supabase de produção.
 - [ ] **F8 ·** Backup: rodar o `backup` manualmente (Actions → backup → Run workflow) e conferir que o arquivo aparece no R2. Restaurar uma vez (D9): Actions → restore-test → Run workflow termina verde, sem o aviso "Nothing was restored".
-- [ ] **F9 ·** O alerta de orçamento de US$ 1 está ativo (3C).
+- [x] **F9 ·** O alerta de orçamento de US$ 1 está ativo (3C). _Criado em 02/12/2026 (3C): orçamento "QueroRevisar" de R$ 5, com alertas em 50%, 90% e 100%._
 - [ ] **F10 ·** `node scripts/check-launch-queue.ts --final` não acusa nenhum item aberto.
 
 ### Primeira semana (não bloqueia o lançamento)
