@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {pending ? <RouteBar /> : null}
         <TopBar title={title} compact={bp === 'mobile'} overview={pathname === '/'} />
-        <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col">{children}</main>
+        <main className="flex w-full flex-1 flex-col">{children}</main>
         {bp === 'mobile' ? <BottomTabs items={[...carItems, { ...account, label: 'Conta' }]} /> : null}
       </div>
     </div>

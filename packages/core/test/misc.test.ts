@@ -79,8 +79,8 @@ describe('lookups (fixtures/lookup-mock.json)', () => {
 
 describe('fipe', () => {
   it('describes the 30-day variation', () => {
-    expect(fipeDeltaText(1.2)).toBe('▲ 1,2% em 30 dias');
-    expect(fipeDeltaText(-0.8)).toBe('▼ 0,8% em 30 dias');
+    expect(fipeDeltaText(1.2)).toBe('+1,2% em 30 dias');
+    expect(fipeDeltaText(-0.8)).toBe('−0,8% em 30 dias');
     expect(fipeDeltaText(0)).toBe('Estável em 30 dias');
     expect(fipeDeltaText(0.04)).toBe('Estável em 30 dias');
   });

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { MaintenanceRecord, SyncResponse } from '@qr/api-client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { vi } from 'vitest';
 import { initAuth, useAuth } from '../lib/auth/store.ts';
 import { queryClient } from '../lib/data/query.ts';
@@ -142,6 +142,7 @@ export { V1 };
 
 /** Back to the seeded data (optionally patched), with empty caches and a fresh UI store. */
 export function resetDemo(patch: (s: SyncResponse) => void = () => {}): void {
+  cleanup();
   demo.sync = structuredClone(baseSync);
   patch(demo.sync);
   queryClient.clear();

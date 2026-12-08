@@ -32,13 +32,21 @@ const fallbackProducts: ApiProduct[] = LOOKUP_PRODUCTS.map(p => ({
   parts: p.parts,
 }));
 
-export function ConsultaForm({ initialMode, onClose }: { initialMode: Mode; onClose: () => void }) {
+export function ConsultaForm({
+  initialMode,
+  initialPlate,
+  onClose,
+}: {
+  initialMode: Mode;
+  initialPlate?: string | undefined;
+  onClose: () => void;
+}) {
   const m = useAppModel();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const vehicle = m.vehicle!;
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [plate, setPlate] = useState(initialMode === 'mine' ? (vehicle.plate ?? '') : '');
+  const [plate, setPlate] = useState(initialMode === 'mine' ? (vehicle.plate ?? '') : (initialPlate ?? ''));
   const [product, setProduct] = useState<LookupProductId>(initialMode === 'mine' ? 'debitos' : 'laudo');
   const [busy, setBusy] = useState(false);
 

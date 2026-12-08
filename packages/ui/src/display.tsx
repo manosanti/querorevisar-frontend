@@ -8,9 +8,11 @@ export type Tone = 'ok' | 'warn' | 'over';
 const STATUS_BADGE: Record<DueStatus, string> = {
   over: 'text-over-fg bg-over-bg',
   warn: 'text-warn-fg bg-warn-bg',
-  ok: 'text-ink-2 bg-surface-2',
-  none: 'text-none-fg bg-white',
+  ok: 'text-primary bg-primary-tint',
+  none: 'text-muted bg-surface-2',
 };
+const BAR_H = { 4: 'h-1 rounded-4', 6: 'h-1.5 rounded-[6px]', 8: 'h-2 rounded-4' } as const;
+const BAR_R = { 4: 'rounded-4', 6: 'rounded-[6px]', 8: 'rounded-4' } as const;
 const STATUS_BAR: Record<DueStatus, string> = {
   over: 'bg-over-bar',
   warn: 'bg-warn-bar',
@@ -77,7 +79,7 @@ export function ProgressBar({
 }: {
   status: DueStatus;
   percent: number;
-  height?: 4 | 6;
+  height?: 4 | 6 | 8;
   label?: string;
   className?: string;
 }) {
@@ -89,12 +91,9 @@ export function ProgressBar({
       aria-valuemax={100}
       aria-valuenow={p}
       aria-label={label}
-      className={cn('w-full bg-track', height === 4 ? 'h-1 rounded-4' : 'h-1.5 rounded-[6px]', className)}
+      className={cn('w-full bg-track', BAR_H[height], className)}
     >
-      <div
-        className={cn('h-full', height === 4 ? 'rounded-4' : 'rounded-[6px]', STATUS_BAR[status])}
-        style={{ width: `${p}%` }}
-      />
+      <div className={cn('h-full', BAR_R[height], STATUS_BAR[status])} style={{ width: `${p}%` }} />
     </div>
   );
 }

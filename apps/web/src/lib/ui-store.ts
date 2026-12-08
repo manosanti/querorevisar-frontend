@@ -9,6 +9,7 @@ export type HistFilter = 'todos' | 'casa' | 'mec' | 'custo';
 export type SheetState =
   | { type: 'register'; itemId?: string | null }
   | { type: 'km' }
+  | { type: 'setup' }
   | { type: 'vehicle' }
   | { type: 'sold' }
   | { type: 'delete' }

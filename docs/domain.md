@@ -109,7 +109,7 @@ Ao ativar o Premium: +2 créditos e toast "Premium ativado · +2 créditos de co
 
 ## FIPE no card do veículo
 
-- Valor FIPE do veículo, "atualizada há N dias" e variação em 30 dias ("▲ 1,2% em 30 dias", "▼ 0,8% em 30 dias" ou "Estável em 30 dias"). Subida em teal (#0e5a66 sobre #e7f0f1), queda em cinza (#555 sobre #f4f4f4).
+- Valor FIPE do veículo e variação em 30 dias no formato da v14 ("+1,2% em 30 dias", "−0,8% em 30 dias" ou "Estável em 30 dias"), num selo cinza (--ink-3 sobre --line-soft) nos dois sentidos. Gráfico dos últimos snapshots mensais quando houver 2 ou mais.
 - Cache de 7 dias por veículo antes de chamar a API de novo.
 - Variação: comparar com o snapshot do mês de referência anterior em `fipe_price_history`. Sem histórico ainda: "Estável em 30 dias".
 

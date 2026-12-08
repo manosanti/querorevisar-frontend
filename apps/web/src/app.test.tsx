@@ -8,17 +8,16 @@ beforeAll(setupDemoApp);
 beforeEach(() => resetDemo());
 
 describe('app screens with the prototype demo data', () => {
-  it('Painel shows the vehicle, counters, attention list and unregistered chips', async () => {
+  it('Visão geral shows the hero, the road, the attention card and the lookup banner', async () => {
     await renderAt('/');
-    expect(await screen.findByText('Precisa de atenção', {}, { timeout: 20000 })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Chevrolet Onix' })).toHaveTextContent('Chevrolet · 2019');
-    expect(screen.getByText('Km estimada')).toBeInTheDocument();
+    const hero = await screen.findByRole('region', { name: 'Seu carro' }, { timeout: 20000 });
+    expect(hero).toHaveTextContent('Chevrolet Onix 2019');
+    expect(within(hero).getByText(/^Km estimada hoje/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Próximas paradas na estrada' })).toBeInTheDocument();
     const attention = screen.getByRole('region', { name: 'Precisa de atenção' });
     expect(within(attention).getByText('Correia dentada')).toBeInTheDocument();
     expect(within(attention).getAllByText('Vencido').length).toBeGreaterThan(0);
-    expect(screen.getByText('Consultar uma placa')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Conferir o meu Onix' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /vencido/ })).toBeInTheDocument();
+    expect(screen.getByText('Vai comprar um usado? Confira a placa antes.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar troca' })).toBeInTheDocument();
   });
 
@@ -54,10 +53,12 @@ describe('app screens with the prototype demo data', () => {
     await renderAt('/');
     await screen.findByText('Precisa de atenção', {}, { timeout: 20000 });
     await act(async () => {
-      await userEvent.click(screen.getByRole('button', { name: 'Atualizar km' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Corrigir km' }));
     });
-    const dialog = await screen.findByRole('dialog', { name: 'Atualizar km' });
-    expect(within(dialog).getByText('Rodou quanto?')).toBeInTheDocument();
-    expect(within(dialog).getByText(/pela sua média de 1\.100 km por mês/)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Corrigir km' });
+    expect(
+      within(dialog).getByText(/pela sua média de 1\.100 km por mês\. Digite o que aparece no painel\./),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Salvar km' })).toBeInTheDocument();
   });
 });

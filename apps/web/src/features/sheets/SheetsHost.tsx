@@ -4,6 +4,7 @@ import { useAppModel } from '../../lib/model.ts';
 import { closeSheet, useUi, type SheetState } from '../../lib/ui-store.ts';
 import { CreditsSheet } from './CreditsSheet.tsx';
 import { RegisterSheet } from './RegisterSheet.tsx';
+import { SetupSheet } from './SetupSheet.tsx';
 import {
   DeleteAccountSheet,
   DeleteSheet,
@@ -18,7 +19,8 @@ import {
 
 const LABELS: Record<SheetState['type'], string> = {
   register: 'Registrar troca',
-  km: 'Atualizar km',
+  km: 'Corrigir km',
+  setup: 'Completar o carro',
   vehicle: 'Gerenciar veículo',
   sold: 'Trocou de veículo?',
   delete: 'Excluir veículo',
@@ -30,7 +32,7 @@ const LABELS: Record<SheetState['type'], string> = {
   install: 'Instale o app',
 };
 
-const NEEDS_VEHICLE = new Set<SheetState['type']>(['register', 'km', 'vehicle', 'sold', 'delete', 'parts']);
+const NEEDS_VEHICLE = new Set<SheetState['type']>(['register', 'km', 'setup', 'vehicle', 'sold', 'delete', 'parts']);
 
 function Content({ sheet }: { sheet: SheetState }) {
   switch (sheet.type) {
@@ -38,6 +40,8 @@ function Content({ sheet }: { sheet: SheetState }) {
       return <RegisterSheet itemId={sheet.itemId} />;
     case 'km':
       return <KmSheet />;
+    case 'setup':
+      return <SetupSheet />;
     case 'vehicle':
       return <VehicleSheet />;
     case 'sold':

@@ -64,7 +64,11 @@ export interface RecordDraft {
 }
 
 /** "Salvar" in "Registrar troca". Validations and messages from docs/domain.md#registro. */
-export async function saveRecord(vehicleId: string, draft: RecordDraft): Promise<boolean> {
+export async function saveRecord(
+  vehicleId: string,
+  draft: RecordDraft,
+  opts: { quiet?: boolean } = {},
+): Promise<boolean> {
   if (!draft.itemId) {
     toast('Escolha o item que você trocou', 'err');
     return false;
@@ -89,7 +93,7 @@ export async function saveRecord(vehicleId: string, draft: RecordDraft): Promise
   };
   await enqueue(mutation('record.upsert', payload));
   track('record_created', { where: draft.where, hasCost: draft.costCents !== null, hasDate: !!draft.date });
-  toast('Troca registrada');
+  if (!opts.quiet) toast('Troca registrada');
   return true;
 }
 
