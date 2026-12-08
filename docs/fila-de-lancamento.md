@@ -11,7 +11,7 @@ Roteiro único do código até o produto no ar em `querorevisar.com.br`. Montado
 
 O que a fila não consegue garantir sozinha está no [Anexo C](#anexo-c-o-que-esta-fila-não-garante-sozinha).
 
-Legenda: 👤 você · 🤖 Claude · 👥 juntos.
+Legenda: 👤 você · 🤖 Claude · 👥 juntos. Itens marcados com **(opcional)** foram dispensados pelo dono em 08/12/2026: continuam na lista para depois, mas ficam fora da contagem.
 
 ```
 0 Decisões ─┬─ 1 Código (🤖) ─────────────────────────────┐
@@ -147,14 +147,14 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 ### 3F. Mercado Pago
 
 - [x] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR. _Confirmado pelo dono em 03/12/2026._
-- [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`). _Parcial (03/12/2026): as contas de teste já existem; falta gravar a credencial._
+- [ ] (opcional) Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`). _Parcial (03/12/2026): as contas de teste já existem; falta gravar a credencial._
 - [x] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`. _Feito em 04/12/2026: setor Serviços de TI, site `https://querorevisar.com.br`; o token foi conferido na API do Mercado Pago pelo `mercadopago-keys.sh` e gravado._
-- [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
+- [ ] (opcional) Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
 - [x] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._ _Feito em 04/12/2026: URL, eventos e assinatura gravados._
 
 ### 3G. Sentry (recomendado)
 
-- [ ] Criar a organização e os projetos `querorevisar-web` (React) e `querorevisar-api` (Spring Boot).
+- [ ] (opcional) Criar a organização e os projetos `querorevisar-web` (React) e `querorevisar-api` (Spring Boot).
   - DSN da web → `SENTRY_DSN_WEB`.
   - DSN da API → `qr-sentry-api`.
   - Token da organização → `SENTRY_AUTH_TOKEN`.
@@ -164,12 +164,12 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 ### 3H. PostHog (opcional)
 
-- [ ] Projeto na nuvem **US** (o build usa o host US), com "Discard client IP data" ligado. A chave vai para `POSTHOG_KEY`. Sem PostHog, não crie a chave: o banner de cookies some.
+- [ ] (opcional) Projeto na nuvem **US** (o build usa o host US), com "Discard client IP data" ligado. A chave vai para `POSTHOG_KEY`. Sem PostHog, não crie a chave: o banner de cookies some.
 
 ### 3I. Login com Google (se D5 = sim)
 
-- [ ] Em Google Cloud → APIs & Services → OAuth consent screen: tipo externo, nome QueroRevisar, e-mail de suporte, domínios autorizados `querorevisar.com.br` e `supabase.co`, status publicado (_In production_).
-- [ ] Em Credentials, criar um OAuth client ID do tipo Web:
+- [ ] (opcional) Em Google Cloud → APIs & Services → OAuth consent screen: tipo externo, nome QueroRevisar, e-mail de suporte, domínios autorizados `querorevisar.com.br` e `supabase.co`, status publicado (_In production_).
+- [ ] (opcional) Em Credentials, criar um OAuth client ID do tipo Web:
   - origem `https://app.querorevisar.com.br`;
   - redirect `https://<ref-prod>.supabase.co/auth/v1/callback`, e o equivalente do dev;
   - Client ID e Secret vão para Supabase → Providers → Google (3A e 3B).
@@ -183,7 +183,7 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 ## 4. GitHub (👤, com 🤖 no fim)
 
 - [x] **G1 · Environments** (Settings → Environments): `dev`; `production` com **Required reviewers** = você; `backup` (C7); `restore-drill`. _Feito em 01/12/2026 pela API do GitHub: os quatro existem e `production` exige a aprovação de `manosanti`._
-- [ ] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), e as do Sentry (3G). `SELLER_NAME` entrou em 03/12/2026._
+- [x] **G2 · Variables:** as do [Anexo B1](#b1-github-variables), no nível do repositório (Settings → Secrets and variables → Actions → Variables). As que ficam vazias não são criadas. _Parcial (01/12/2026): 14 cadastradas (`GCP_*`, `DEV_*` e `PROD_*` de URL, `DEV_SUPABASE_URL`, `CLOUDFLARE_ACCOUNT_ID`, `SELLER_EMAIL`, `R2_BUCKET`). `PROD_SUPABASE_URL` entrou em 03/12/2026. `VAPID_PUBLIC_KEY` também. Faltam `R2_ENDPOINT` (3D), e as do Sentry (3G). `SELLER_NAME` entrou em 03/12/2026._ _Feito em 08/12/2026: `R2_ENDPOINT` cadastrado; as do Sentry, do PostHog e do Google ficam para quando esses itens opcionais forem feitos._
 - [ ] **G3 · Secrets:** as do [Anexo B2](#b2-github-secrets), no nível do repositório. A exceção é `BACKUP_AGE_PRIVATE_KEY`: fica só no environment `restore-drill` (D9). _Parcial (01/12/2026): `GCP_WORKLOAD_IDENTITY_PROVIDER` cadastrado. Em 03/12/2026 entraram `PROD_SUPABASE_ANON_KEY` os quatro `PROD_DATABASE_*`, os três `DEV_DATABASE_*` e `DEV_SUPABASE_ANON_KEY`._ _`SELLER_DOCUMENT` e `SELLER_ADDRESS` entraram em 03/12/2026. Faltam os do R2 e do Sentry._
 - [x] **G4 · Cobertura.** `node scripts/check-launch-queue.ts` termina sem nomes faltando. _Feito em 03/12/2026._
 - [x] **G5 · 🤖 Criar a `main`** a partir da branch atual. O push dispara o primeiro `deploy-dev`, por isso só depois da etapa 3 e de G1 a G4. _Feito em 03/12/2026, antes do fim da etapa 3, com o aval do dono: o ambiente de dev não depende do que falta._
@@ -198,11 +198,11 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 - [x] **V3 ·** No Pages, o deploy da `main` aparece como **Preview** (não como Production), e `https://main.querorevisar-app.pages.dev` abre o app. _Feito em 03/12/2026: o app abre, e a página sai com `noindex`, que a Cloudflare só põe em Preview._
 - [x] **V4 ·** Sem login: cadastrar um veículo, registrar uma troca e atualizar a km. Recarregar a página mantém tudo. _Feito em 03/12/2026: Onix pela FIPE, óleo e km, tudo salvo depois de recarregar._
 - [ ] **V5 ·** Criar conta com e-mail a partir do anônimo. O e-mail de confirmação chega em português e, depois de confirmar, o veículo continua lá.
-- [ ] **V6 ·** Google (se D5 = sim): entrar com Google funciona.
-- [ ] **V7 ·** Mercado Pago, modo teste → Webhooks → **Simular notificação**: o log do `qr-api-dev` não tem "Rejected Mercado Pago webhook".
-- [ ] **V8 ·** Compra de créditos por cartão com o comprador de teste: o pagamento é aprovado e os créditos entram no saldo.
-- [ ] **V9 ·** Premium com o comprador de teste: a conta vira Premium. Se o sandbox não completar a assinatura, anote o erro: o F4 prova isso em produção.
-- [ ] **V10 ·** Pix: o QR aparece. A aprovação de verdade é provada no F3.
+- [ ] (opcional) **V6 ·** Google (se D5 = sim): entrar com Google funciona.
+- [ ] (opcional) **V7 ·** Mercado Pago, modo teste → Webhooks → **Simular notificação**: o log do `qr-api-dev` não tem "Rejected Mercado Pago webhook".
+- [ ] (opcional) **V8 ·** Compra de créditos por cartão com o comprador de teste: o pagamento é aprovado e os créditos entram no saldo.
+- [ ] (opcional) **V9 ·** Premium com o comprador de teste: a conta vira Premium. Se o sandbox não completar a assinatura, anote o erro: o F4 prova isso em produção.
+- [ ] (opcional) **V10 ·** Pix: o QR aparece. A aprovação de verdade é provada no F3.
 - [ ] **V11 ·** Alertas:
   1. Registre uma troca de "Óleo do motor" com data de 2 anos atrás. O item fica Vencido.
   2. Ative as notificações no app, no Android (Chrome) e no iPhone. No iPhone, o app precisa estar instalado na tela de início (iOS 16.4 ou mais novo).
@@ -213,7 +213,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 - [x] **V12 ·** Consultas conforme D3. (a) A oferta paga não aparece e a FIPE funciona. (b) A consulta de uma placa real devolve dados reais. _Conferido em produção (F6). O dev mostra a consulta com dados fictícios de propósito, para testar (C6)._
 - [ ] **V13 ·** Excluir a conta (Conta → Excluir): o usuário some de Authentication → Users no Supabase dev.
 - [ ] **V14 ·** LGPD nos logs: no Logs Explorer do Cloud Run, a busca pelo seu e-mail e pela placa usada nos testes não acha nada.
-- [ ] **V15 ·** Sentry (se 3G): um erro de teste aparece no projeto certo.
+- [ ] (opcional) **V15 ·** Sentry (se 3G): um erro de teste aparece no projeto certo.
 
 ## 6. Jurídico e conteúdo (👤, com apoio 🤖)
 
