@@ -258,9 +258,11 @@ export function LookupBanner({ m }: { m: AppModel }) {
         variant="accent"
         size="xl"
         className="w-full gap-1.5 tablet:w-auto"
-        onClick={() =>
-          void navigate({ to: '/consultas', search: { modo: 'outro', ...(plate ? { placa: plate } : {}) } })
-        }
+        onClick={() => {
+          // The plate goes through the UI store, never the URL (it would reach analytics).
+          useUi.setState({ pendingPlate: plate || null });
+          void navigate({ to: '/consultas', search: { modo: 'outro' } });
+        }}
       >
         Consultar
         <Icon paths={TAB_ICONS.chevronRight} size={17} strokeWidth={2.6} />

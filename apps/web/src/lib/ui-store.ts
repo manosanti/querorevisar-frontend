@@ -32,6 +32,8 @@ interface UiState {
   sheet: SheetState | null;
   consent: 'granted' | 'denied' | null;
   installGuideShown: boolean;
+  /** Plate typed in the overview banner, handed to Consultas once. Never in the URL: it would reach analytics. */
+  pendingPlate: string | null;
   setActiveVehicle: (id: string | null) => void;
   openSheet: (sheet: SheetState) => void;
   closeSheet: () => void;
@@ -52,6 +54,7 @@ export const useUi = create<UiState>()(
       sheet: null,
       consent: null,
       installGuideShown: false,
+      pendingPlate: null,
       setActiveVehicle: id => setState({ activeVehicleId: id, itensFilter: 'todos', itensQuery: '', openCats: {} }),
       openSheet: sheet => setState({ sheet }),
       closeSheet: () => setState({ sheet: null }),

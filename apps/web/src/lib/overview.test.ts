@@ -86,16 +86,46 @@ describe('roadStops', () => {
     const r = roadStops(rows, 48320);
     expect(r.stops.map(s => s.label)).toEqual(['Óleo do motor e filtro de óleo', 'Rodízio dos pneus']);
     expect(r.stops[0]).toMatchObject({ km: 49500, itemIds: ['oleo', 'foleo'], warn: true, top: true });
-    expect(r.stops[1]).toMatchObject({ km: 53200, warn: false, top: false });
+    expect(r.stops[1]).toMatchObject({ km: 53200, warn: false, top: false, labelAlign: 'center' });
     // R0 = 48320 − 1500, R1 = 53200 + 1000
     expect(r.carPct).toBeCloseTo((1500 / (54200 - 46820)) * 100, 5);
-    expect(r.stops[1]!.alignEnd).toBe(true);
   });
 
   it('keeps only the car when nothing is due ahead by km', () => {
     const r = roadStops([row('fluido', 'Fluido de freio', 'over', { byTime: true }), row('v', 'Velas', 'none')], 48320);
     expect(r.stops).toEqual([]);
     expect(r.carPct).toBeCloseTo((1500 / 12500) * 100, 5); // R1 = km + 10000 + 1000
+  });
+
+  it('keeps labels inside the card: start-aligned near the left edge, end-aligned near the right', () => {
+    const rows = [
+      row('a', 'Óleo do motor', 'warn', { dueKm: 48100 }),
+      row('b', 'Correia dentada', 'ok', { dueKm: 70000 }),
+    ];
+    const r = roadStops(rows, 48000, 5, 15);
+    expect(r.stops[0]).toMatchObject({ labelAlign: 'start', labelLeftPct: 0 });
+    expect(r.stops[1]).toMatchObject({ labelAlign: 'end', labelLeftPct: 85 });
+  });
+
+  it('never lets two labels of the same row overlap (the demo car of the owner screenshots)', () => {
+    const rows = [
+      row('oleo', 'Óleo do motor', 'warn', { dueKm: 49500 }),
+      row('foleo', 'Filtro de óleo', 'warn', { dueKm: 49500 }),
+      row('rod', 'Rodízio de pneus', 'ok', { dueKm: 53200 }),
+      row('far', 'Filtro de ar', 'ok', { dueKm: 54500 }),
+      row('cab', 'Filtro de cabine', 'ok', { dueKm: 54500 }),
+      row('velas', 'Velas de ignição', 'ok', { dueKm: 58000 }),
+      row('bat', 'Bateria', 'ok', { dueKm: 78000 }),
+    ];
+    const { stops } = roadStops(rows, 48320, 5, 15);
+    for (const top of [true, false]) {
+      const lane = stops.filter(s => s.top === top).sort((a, b) => a.labelLeftPct - b.labelLeftPct);
+      for (let i = 1; i < lane.length; i++) {
+        expect(lane[i]!.labelLeftPct).toBeGreaterThanOrEqual(lane[i - 1]!.labelLeftPct + 15);
+      }
+      for (const s of lane) expect(s.labelLeftPct).toBeGreaterThanOrEqual(0);
+      for (const s of lane) expect(s.labelLeftPct).toBeLessThanOrEqual(85);
+    }
   });
 
   it('shows at most five stops', () => {
@@ -115,7 +145,12 @@ describe('overTimeLabel', () => {
 });
 
 const V = 'v1';
-function rec(itemId: string, date: string | null, costCents: number | null): MaintenanceRecord {
+function rec(
+  itemId: string,
+  date: string | null,
+  costCents: number | null,
+  createdAt = '2026-01-01T12:00:00Z',
+): MaintenanceRecord {
   return {
     id: `${itemId}-${date}`,
     vehicleId: V,
@@ -125,8 +160,8 @@ function rec(itemId: string, date: string | null, costCents: number | null): Mai
     costCents,
     brand: null,
     where: 'shop',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
+    createdAt,
+    updatedAt: createdAt,
   };
 }
 
@@ -140,7 +175,8 @@ describe('yearSpend and monthTotals', () => {
     { id: 'alinh', categoryName: 'Pneus' },
     { id: 'pastilha', categoryName: 'Freios' },
   ] as CatalogItem[];
-  // v14 SEED in 2026: four on 1 jun, two on 16 out, two on 6 jan; one 2025 record and one undated stay out.
+  // v14 SEED in 2026: four on 1 jun, two on 16 out, two on 6 jan; a 2025 record and an undated one registered
+  // in 2025 stay out.
   const records = [
     rec('oleo', '2026-06-01', 28900),
     rec('foleo', '2026-06-01', 6000),
@@ -151,7 +187,7 @@ describe('yearSpend and monthTotals', () => {
     rec('oleo', '2026-01-06', 23000),
     rec('foleo', '2026-01-06', 5000),
     rec('pastilha', '2025-08-01', 34000),
-    rec('pastilha', null, 9900),
+    rec('pastilha', null, 9900, '2025-12-20T12:00:00Z'),
   ];
 
   it('sums the year by category, biggest first', () => {
@@ -164,6 +200,17 @@ describe('yearSpend and monthTotals', () => {
         { name: 'Conforto', cents: 9000, pct: 12 },
       ],
     });
+  });
+
+  it('counts an undated change with a cost in the month it was registered', () => {
+    // "Não lembro" leaves the date empty: the spend still belongs to when the user registered it.
+    const undated = [
+      ...records,
+      rec('pastilha', null, 10000, '2026-03-10T12:00:00Z'),
+      rec('far', null, null, '2026-03-10T12:00:00Z'),
+    ];
+    expect(yearSpend(undated, items, 2026)).toMatchObject({ totalCents: 109900, count: 9 });
+    expect(monthTotals(undated, 2026)[2]).toBe(10000);
   });
 
   it('totals each month of the year', () => {

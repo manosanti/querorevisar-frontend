@@ -1,7 +1,7 @@
 // Histórico (v14, docs/screens.md#histórico): month strip of the year, then one card with the filters, the
 // totals and the table (≥768: Data | Item | Onde | Km | Custo) or a list on phones. The vehicle selector with
 // "Todos os veículos" shows only with more than one vehicle.
-import { dateShortBR, DAY_MS, fmtInt, FREE_HISTORY_DAYS, money, moneyShort, normalizeText } from '@qr/core';
+import { dateShortBR, fmtInt, money, moneyShort, normalizeText } from '@qr/core';
 import type { MaintenanceRecord, Vehicle } from '@qr/api-client';
 import { AdSlot, Icon, ICON_PATHS, Input, Notice, PlusIcon, VehicleImage, cn } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
@@ -12,7 +12,8 @@ import { env } from '../../env.ts';
 import { useAds } from '../../lib/ads.ts';
 import { useCatalog } from '../../lib/data/catalog.ts';
 import { useAppModel } from '../../lib/model.ts';
-import { monthTotals } from '../../lib/overview.ts';
+import { FREE_HISTORY_NOTICE, withinPlan } from '../../lib/history.ts';
+import { monthTotals, spendDate } from '../../lib/overview.ts';
 import { addVehicleOrPaywall } from '../../lib/navigation.ts';
 import { useUi, type HistFilter } from '../../lib/ui-store.ts';
 
@@ -195,10 +196,13 @@ export function Historico() {
         return { record: r, vehicle: byId.get(r.vehicleId)!, name: n?.name ?? 'Item', category: n?.category ?? '' };
       });
     const total = pool.length;
-    if (m.plan === 'free') {
-      const cutoff = Date.now() - FREE_HISTORY_DAYS * DAY_MS;
-      pool = pool.filter(p => !p.record.date || new Date(`${p.record.date}T12:00`).getTime() >= cutoff);
-    }
+    const kept = new Set(
+      withinPlan(
+        pool.map(p => p.record),
+        m.plan,
+      ),
+    );
+    pool = pool.filter(p => kept.has(p.record));
     return { pool, total, hiddenByPlan: pool.length < total };
   }, [all, m.vehicles, m.records, m.plan, vehicle, names]);
 
@@ -218,7 +222,7 @@ export function Historico() {
     return pool
       .filter(
         p =>
-          (!ym || (p.record.date ?? '').startsWith(ym)) &&
+          (!ym || (spendDate(p.record) ?? '').startsWith(ym)) &&
           (!q || normalizeText(`${p.name} ${p.record.brand ?? ''} ${p.category}`).includes(q)) &&
           (filter === 'todos' ||
             (filter === 'casa' && p.record.where !== 'shop') ||
@@ -342,7 +346,7 @@ export function Historico() {
                 type="button"
                 onClick={() => open(e)}
                 className={cn(
-                  'grid w-full items-center gap-4 border-0 border-b border-line-soft bg-transparent px-6 py-[13px] text-left hover:bg-surface-cool',
+                  'grid w-full items-center gap-4 border-0 border-b border-line-soft bg-transparent px-6 py-[13px] text-left hover:bg-surface-cool focus-visible:-outline-offset-2',
                   COLS,
                 )}
               >
@@ -361,7 +365,7 @@ export function Historico() {
               <button
                 type="button"
                 onClick={() => open(e)}
-                className="flex w-full items-center gap-3 border-0 border-b border-line-soft bg-transparent px-4 py-3.5 text-left active:bg-surface-cool"
+                className="flex w-full items-center gap-3 border-0 border-b border-line-soft bg-transparent px-4 py-3.5 text-left active:bg-surface-cool focus-visible:-outline-offset-2"
               >
                 {all ? <VehicleImage type={e.vehicle.type} size={40} alt={e.vehicle.model} /> : null}
                 <div className="min-w-0 flex-1">
@@ -415,9 +419,7 @@ export function Historico() {
         />
       ) : null}
       {m.plan === 'free' && hiddenByPlan ? (
-        <Notice className="rounded-16 px-4 py-[14px]">
-          O plano grátis mostra os últimos 12 meses. O histórico completo está no Premium.
-        </Notice>
+        <Notice className="rounded-16 px-4 py-[14px]">{FREE_HISTORY_NOTICE}</Notice>
       ) : null}
     </Page>
   );

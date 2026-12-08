@@ -3,7 +3,7 @@ import { applyKmUpdate, fmtInt } from '@qr/core';
 import type { RecordCreate, Vehicle, VehicleCreate } from '@qr/api-client';
 import { toast } from '@qr/ui';
 import { track } from './analytics.ts';
-import { enqueue } from './data/sync.ts';
+import { enqueue, enqueueAll } from './data/sync.ts';
 import { newId } from './ids.ts';
 import type { OutboxMutation, MutationPayloads } from './data/state.ts';
 import type { SyncMutationType } from '@qr/api-client';
@@ -63,35 +63,40 @@ export interface RecordDraft {
   where: 'home' | 'shop';
 }
 
+/** Message of the first rule docs/domain.md#registro breaks, or null. */
+function recordError(draft: RecordDraft): string | null {
+  if (!draft.itemId) return 'Escolha o item que você trocou';
+  if (draft.km === null || draft.km <= 0) return 'Informe o km de quando trocou';
+  if (draft.date && new Date(`${draft.date}T12:00`).getTime() > Date.now()) return 'A data não pode ser no futuro';
+  return null;
+}
+
+function recordMutation(vehicleId: string, draft: RecordDraft): OutboxMutation {
+  const payload: RecordCreate = {
+    id: newId(),
+    vehicleId,
+    itemId: draft.itemId!,
+    km: Math.round(draft.km!),
+    date: draft.date || null,
+    costCents: draft.costCents,
+    brand: draft.brand.trim() || null,
+    where: draft.where,
+  };
+  return mutation('record.upsert', payload);
+}
+
 /** "Salvar" in "Registrar troca". Validations and messages from docs/domain.md#registro. */
 export async function saveRecord(
   vehicleId: string,
   draft: RecordDraft,
   opts: { quiet?: boolean } = {},
 ): Promise<boolean> {
-  if (!draft.itemId) {
-    toast('Escolha o item que você trocou', 'err');
+  const error = recordError(draft);
+  if (error) {
+    toast(error, 'err');
     return false;
   }
-  if (draft.km === null || draft.km <= 0) {
-    toast('Informe o km de quando trocou', 'err');
-    return false;
-  }
-  if (draft.date && new Date(`${draft.date}T12:00`).getTime() > Date.now()) {
-    toast('A data não pode ser no futuro', 'err');
-    return false;
-  }
-  const payload: RecordCreate = {
-    id: newId(),
-    vehicleId,
-    itemId: draft.itemId,
-    km: Math.round(draft.km),
-    date: draft.date || null,
-    costCents: draft.costCents,
-    brand: draft.brand.trim() || null,
-    where: draft.where,
-  };
-  await enqueue(mutation('record.upsert', payload));
+  await enqueue(recordMutation(vehicleId, draft));
   track('record_created', { where: draft.where, hasCost: draft.costCents !== null, hasDate: !!draft.date });
   if (!opts.quiet) toast('Troca registrada');
   return true;
@@ -104,20 +109,25 @@ export function splitCost(totalCents: number | null, n: number): Array<number | 
   return Array.from({ length: n }, (_, i) => (i === 0 ? totalCents - each * (n - 1) : each));
 }
 
-/** v14 "Salvar {n} trocas": one record per item with the same km, date, brand and place. */
+/**
+ * v14 "Salvar {n} trocas": one record per item with the same km, date, brand and place, validated once and queued
+ * in a single outbox write (all or nothing).
+ */
 export async function saveRecords(
   vehicleId: string,
   draft: Omit<RecordDraft, 'itemId'> & { itemIds: string[] },
 ): Promise<boolean> {
-  if (!draft.itemIds.length) {
-    toast('Escolha o item que você trocou', 'err');
+  const error = recordError({ ...draft, itemId: draft.itemIds[0] ?? null });
+  if (error) {
+    toast(error, 'err');
     return false;
   }
   const costs = splitCost(draft.costCents, draft.itemIds.length);
-  for (const [i, itemId] of draft.itemIds.entries()) {
-    const ok = await saveRecord(vehicleId, { ...draft, itemId, costCents: costs[i] ?? null }, { quiet: true });
-    if (!ok) return false;
-  }
+  await enqueueAll(
+    draft.itemIds.map((itemId, i) => recordMutation(vehicleId, { ...draft, itemId, costCents: costs[i] ?? null })),
+  );
+  for (const cost of costs)
+    track('record_created', { where: draft.where, hasCost: cost !== null, hasDate: !!draft.date });
   toast(draft.itemIds.length > 1 ? `${draft.itemIds.length} trocas registradas` : 'Troca registrada');
   return true;
 }

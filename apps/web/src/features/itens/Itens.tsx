@@ -35,6 +35,8 @@ const FILTERS: Array<{ key: ItensFilter; label: string; fg: string; on: string; 
 ];
 
 const COLS = 'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_140px_minmax(0,0.9fr)_130px_110px]';
+// The table clips overflow, so the keyboard focus ring is drawn inside the row.
+const FOCUS_ROW = 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 
 const matches = (r: ItemRow, f: ItensFilter) =>
   f === 'todos' || (f === 'atencao' && (r.status.key === 'warn' || r.status.key === 'over')) || r.status.key === f;
@@ -159,6 +161,7 @@ export function Itens() {
                     onKeyDown={rowKey(r.item.id)}
                     className={cn(
                       'grid cursor-pointer items-center gap-4 border-b border-line-soft px-6 py-[13px] hover:bg-surface-cool',
+                      FOCUS_ROW,
                       COLS,
                     )}
                   >
@@ -201,7 +204,10 @@ export function Itens() {
                     aria-label={r.item.name}
                     onClick={() => open(r.item.id)}
                     onKeyDown={rowKey(r.item.id)}
-                    className="flex cursor-pointer flex-col gap-2 border-b border-line-soft px-4 py-3 active:bg-surface-cool"
+                    className={cn(
+                      'flex cursor-pointer flex-col gap-2 border-b border-line-soft px-4 py-3 active:bg-surface-cool',
+                      FOCUS_ROW,
+                    )}
                   >
                     <span role="cell" className="flex items-center justify-between gap-2.5">
                       <span className="font-semibold">{r.item.name}</span>

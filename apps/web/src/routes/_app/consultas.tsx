@@ -3,10 +3,9 @@ import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
 import { useAppModel } from '../../lib/model.ts';
 
 export const Route = createFileRoute('/_app/consultas')({
-  validateSearch: (s: Record<string, unknown>): { modo?: 'outro' | 'meu'; placa?: string } => ({
-    ...(s.modo === 'meu' || s.modo === 'outro' ? { modo: s.modo } : {}),
-    ...(typeof s.placa === 'string' && /^[A-Z0-9]{1,7}$/.test(s.placa) ? { placa: s.placa } : {}),
-  }),
+  // Only the mode goes in the URL: a plate there would reach PostHog and Sentry (LGPD). See ui-store pendingPlate.
+  validateSearch: (s: Record<string, unknown>): { modo?: 'outro' | 'meu' } =>
+    s.modo === 'meu' || s.modo === 'outro' ? { modo: s.modo } : {},
   component: ConsultasLayout,
 });
 

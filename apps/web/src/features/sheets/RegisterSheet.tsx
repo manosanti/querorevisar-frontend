@@ -2,7 +2,7 @@
 // date and part brand stay optional below. Several items save one record each (docs/domain.md#registro).
 import { fmtInt, KEY_ITEMS, normalizeText, parseMoneyToCents, parseNumber } from '@qr/core';
 import { Button, cn, DatePicker, InlineLabelInput, Input } from '@qr/ui';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { kmHint, saveRecords } from '../../lib/actions.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { closeSheet } from '../../lib/ui-store.ts';
@@ -34,18 +34,26 @@ export function RegisterSheet({ itemId: initialItem }: { itemId?: string | null 
   }, [m.items, picked, q]);
 
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  // A second tap while the first save runs would queue the records again with new ids.
+  const inFlight = useRef(false);
   const save = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
-    const ok = await saveRecords(vehicle.id, {
-      itemIds: picked,
-      km: kmValue,
-      date,
-      costCents: parseMoneyToCents(cost),
-      brand,
-      where,
-    });
-    setSaving(false);
-    if (ok) closeSheet();
+    try {
+      const ok = await saveRecords(vehicle.id, {
+        itemIds: picked,
+        km: kmValue,
+        date,
+        costCents: parseMoneyToCents(cost),
+        brand,
+        where,
+      });
+      if (ok) closeSheet();
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
   };
   const place = (value: 'home' | 'shop', label: string) => (
     <button

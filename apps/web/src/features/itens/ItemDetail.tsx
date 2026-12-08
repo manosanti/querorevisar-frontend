@@ -4,6 +4,7 @@ import { dateShortBR, fmtInt, money, STATUS_LABEL } from '@qr/core';
 import { Button, ProgressBar, SidePanel, StatusBadge } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useAppModel } from '../../lib/model.ts';
+import { FREE_HISTORY_NOTICE, withinPlan } from '../../lib/history.ts';
 import { goBack } from '../../lib/navigation.ts';
 import { openSheet } from '../../lib/ui-store.ts';
 
@@ -41,7 +42,10 @@ export function ItemDetail({ itemId }: { itemId: string }) {
   }
   const { item, status: s } = row;
   const showParts = (m.me?.flags.partsMarketplace ?? false) && !item.insp && s.key !== 'ok';
-  const records = m.vehicleRecords.filter(r => r.itemId === item.id).sort((a, b) => b.km - a.km);
+  const all = m.vehicleRecords.filter(r => r.itemId === item.id);
+  // The status uses every record (alerts are never hidden); the list follows the plan's history window.
+  const records = withinPlan(all, m.plan).sort((a, b) => b.km - a.km);
+  const hidden = records.length < all.length;
   const from = s.record ? `Trocado em ${fmtInt(s.record.km)} km` : 'Sem registro';
   const to = s.dueKm ? `Vence em ${fmtInt(s.dueKm)} km` : item.months ? 'Vence pelo tempo' : '';
 
@@ -79,8 +83,13 @@ export function ItemDetail({ itemId }: { itemId: string }) {
               </span>
             </div>
           ))}
-          {!records.length ? (
+          {!all.length ? (
             <div className="border-t border-line-soft py-[11px] text-muted">Nenhuma troca registrada ainda.</div>
+          ) : null}
+          {hidden ? (
+            <div className="mt-1 rounded-12 bg-primary-tint px-3.5 py-2.5 text-[13.5px] text-primary-strong">
+              {FREE_HISTORY_NOTICE}
+            </div>
           ) : null}
         </div>
         <Button

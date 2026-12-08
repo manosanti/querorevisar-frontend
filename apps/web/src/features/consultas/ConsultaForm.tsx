@@ -21,7 +21,7 @@ import { track } from '../../lib/analytics.ts';
 import { qk } from '../../lib/data/query.ts';
 import { refreshState } from '../../lib/data/sync.ts';
 import { useAppModel } from '../../lib/model.ts';
-import { openSheet } from '../../lib/ui-store.ts';
+import { openSheet, useUi } from '../../lib/ui-store.ts';
 import { lookupDate } from './ConsultaResult.tsx';
 
 type Mode = 'other' | 'mine';
@@ -36,21 +36,20 @@ const fallbackProducts: ApiProduct[] = LOOKUP_PRODUCTS.map(p => ({
   parts: p.parts,
 }));
 
-export function ConsultaForm({
-  initialMode,
-  initialPlate,
-  onClose,
-}: {
-  initialMode: Mode;
-  initialPlate?: string | undefined;
-  onClose: () => void;
-}) {
+/** The plate typed in the overview banner, read once (it never travels in the URL). */
+function takePendingPlate(): string {
+  const plate = useUi.getState().pendingPlate ?? '';
+  if (plate) useUi.setState({ pendingPlate: null });
+  return plate;
+}
+
+export function ConsultaForm({ initialMode, onClose }: { initialMode: Mode; onClose: () => void }) {
   const m = useAppModel();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const vehicle = m.vehicle!;
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [plate, setPlate] = useState(initialMode === 'mine' ? (vehicle.plate ?? '') : (initialPlate ?? ''));
+  const [plate, setPlate] = useState(() => (initialMode === 'mine' ? (vehicle.plate ?? '') : takePendingPlate()));
   const [product, setProduct] = useState<LookupProductId>(initialMode === 'mine' ? 'debitos' : 'laudo');
   const [busy, setBusy] = useState(false);
   const [plateErr, setPlateErr] = useState(false);

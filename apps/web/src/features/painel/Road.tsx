@@ -2,7 +2,7 @@
 import { fmtInt } from '@qr/core';
 import { cn, VehicleImage } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { CARD } from '../../components/Page.tsx';
 import { useBreakpoint } from '../../components/use-breakpoint.ts';
 import type { AppModel } from '../../lib/model.ts';
@@ -11,6 +11,18 @@ import { useUi } from '../../lib/ui-store.ts';
 
 const DASH_X = 'repeating-linear-gradient(90deg, var(--road-line) 0 28px, transparent 28px 52px)';
 const DASH_Y = 'repeating-linear-gradient(180deg, var(--road-line) 0 22px, transparent 22px 40px)';
+
+/** Current width of an element (0 until measured). */
+function useWidth(el: HTMLElement | null): number {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(e?.contentRect.width ?? 0));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return w;
+}
 
 function StopText({ s }: { s: RoadStop }) {
   return (
@@ -26,7 +38,11 @@ function StopText({ s }: { s: RoadStop }) {
 export function Road({ m }: { m: AppModel }) {
   const navigate = useNavigate();
   const phone = useBreakpoint() === 'mobile';
-  const { stops, carPct } = roadStops(m.rows, m.estKm);
+  // Label boxes are about 150px wide whatever the card width (12–34% of the road).
+  const [roadEl, setRoadEl] = useState<HTMLDivElement | null>(null);
+  const width = useWidth(roadEl);
+  const labelPct = Math.min(34, Math.max(12, (150 / (width || 1000)) * 100));
+  const { stops, carPct } = roadStops(m.rows, m.estKm, 5, labelPct);
   const over = overTimeLabel(m.rows);
   const moto = m.vehicle?.type === 'moto';
   const open = (itemId: string) => void navigate({ to: '/itens/$itemId', params: { itemId } });
@@ -92,7 +108,7 @@ export function Road({ m }: { m: AppModel }) {
           ))}
         </ol>
       ) : (
-        <div className="relative h-[196px]">
+        <div ref={setRoadEl} className="relative h-[196px]">
           <div className="absolute inset-x-0 top-[76px] h-11 overflow-hidden rounded-10 bg-road">
             <div className="absolute inset-x-0 top-5 h-1" style={{ background: DASH_X }} />
           </div>
@@ -102,12 +118,19 @@ export function Road({ m }: { m: AppModel }) {
               <button
                 type="button"
                 onClick={() => open(s.itemIds[0]!)}
-                className="absolute flex flex-col gap-0.5 border-0 bg-transparent p-0 whitespace-nowrap"
+                className={cn(
+                  'absolute flex flex-col gap-0.5 border-0 bg-transparent p-0 leading-tight',
+                  s.labelAlign === 'end'
+                    ? 'items-end text-right'
+                    : s.labelAlign === 'start'
+                      ? 'items-start text-left'
+                      : 'items-center text-center',
+                )}
                 style={{
-                  left: `${s.leftPct}%`,
-                  top: s.top ? 6 : 134,
-                  transform: `translateX(${s.alignEnd ? '-100%' : '-50%'})`,
-                  alignItems: s.alignEnd ? 'flex-end' : 'center',
+                  left: `${s.labelLeftPct}%`,
+                  width: `${labelPct}%`,
+                  // Wrapped labels: the top row grows upwards from the road, the bottom row downwards.
+                  ...(s.top ? { bottom: 196 - 72 } : { top: 126 }),
                 }}
               >
                 <StopText s={s} />

@@ -121,13 +121,20 @@ export async function refreshState(opts: { full?: boolean } = {}): Promise<void>
 }
 
 /** Optimistic write: apply locally, persist in the outbox, then try to send right away. */
-export async function enqueue(mutation: OutboxMutation): Promise<void> {
+export function enqueue(mutation: OutboxMutation): Promise<void> {
+  return enqueueAll([mutation]);
+}
+
+/** Several optimistic writes in one outbox save: either all of them are queued or none is. */
+export async function enqueueAll(mutations: readonly OutboxMutation[]): Promise<void> {
   const userId = useAuth.getState().session?.user.id;
   if (!userId) throw new Error('No session');
   const key = qk.sync(userId);
   // The in-memory outbox is updated synchronously, so a pull finishing right now already rebases on it.
-  const saving = saveOutbox(userId, [...(await loadOutbox(userId)), mutation]);
-  queryClient.setQueryData<LocalState>(key, prev => applyMutation(prev ?? emptyState(env.catalogVersion), mutation));
+  const saving = saveOutbox(userId, [...(await loadOutbox(userId)), ...mutations]);
+  queryClient.setQueryData<LocalState>(key, prev =>
+    mutations.reduce((st, m) => applyMutation(st, m), prev ?? emptyState(env.catalogVersion)),
+  );
   await saving;
   void flushOutbox();
 }

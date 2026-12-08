@@ -2,7 +2,7 @@
 // one at a time. Answers become records without cost; "Não sei, pular" skips the item for this round.
 import { fmtInt, intervalText, parseNumber } from '@qr/core';
 import { Button, cn, toast } from '@qr/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { saveRecord } from '../../lib/actions.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { closeSheet } from '../../lib/ui-store.ts';
@@ -16,6 +16,7 @@ export function SetupSheet() {
   const [queue] = useState(() => m.unregisteredKey.map(r => r.item));
   const [at, setAt] = useState(0);
   const [draft, setDraft] = useState('');
+  const inFlight = useRef(false);
   const item = queue[at];
   if (!item) return null;
 
@@ -26,16 +27,19 @@ export function SetupSheet() {
   };
   const save = async () => {
     const km = parseNumber(draft);
-    if (!km) return;
+    if (!km || inFlight.current) return;
     if (km > m.estKm) {
       toast(`O km não pode passar de ${fmtInt(m.estKm)}`, 'err');
       return;
     }
+    inFlight.current = true;
     const ok = await saveRecord(
       vehicle.id,
       { itemId: item.id, km, date: '', costCents: null, brand: '', where: 'shop' },
       { quiet: true },
-    );
+    ).finally(() => {
+      inFlight.current = false;
+    });
     if (!ok) return;
     if (at + 1 >= queue.length) toast('Todos os itens acompanhados');
     next();

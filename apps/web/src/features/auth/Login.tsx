@@ -183,6 +183,22 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
   );
   const soft =
     'flex h-12 w-full items-center justify-center gap-2 rounded-10 border-0 bg-page font-semibold hover:bg-line-soft';
+  const socialButtons = (
+    <>
+      {env.googleLogin ? (
+        <button type="button" className={soft} onClick={() => void social('google')}>
+          <GoogleIcon />
+          Continuar com Google
+        </button>
+      ) : null}
+      {appleLogin ? (
+        <button type="button" className={soft} onClick={() => void social('apple')}>
+          <AppleIcon />
+          Continuar com Apple
+        </button>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="fixed inset-0 z-25 grid overflow-y-auto bg-white tablet:grid-cols-2">
@@ -202,24 +218,29 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
           </div>
           {social2 && !emailOpen && signin ? (
             <div className="flex w-full flex-col gap-2">
-              {env.googleLogin ? (
-                <button type="button" className={soft} onClick={() => void social('google')}>
-                  <GoogleIcon />
-                  Continuar com Google
-                </button>
-              ) : null}
-              {appleLogin ? (
-                <button type="button" className={soft} onClick={() => void social('apple')}>
-                  <AppleIcon />
-                  Continuar com Apple
-                </button>
-              ) : null}
+              {socialButtons}
               <button type="button" className={soft} onClick={() => setEmailOpen(true)}>
                 Entrar com e-mail
               </button>
             </div>
           ) : (
-            form
+            <>
+              {form}
+              {/* Creating an account: the social logins stay next to the form (they keep the anonymous data). */}
+              {social2 && !signin ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="flex w-full items-center gap-[14px] text-[13px] font-semibold text-muted"
+                  >
+                    <span className="h-px flex-1 bg-border" />
+                    OU
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  <div className="flex w-full flex-col gap-2">{socialButtons}</div>
+                </>
+              ) : null}
+            </>
           )}
           <div className="text-[12.5px] text-pretty text-muted">
             Ao continuar, você aceita os <a href={`${env.landingUrl}/termos`}>Termos de Uso</a> e a{' '}

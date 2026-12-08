@@ -56,11 +56,14 @@ export interface RoadStop {
   label: string;
   /** Any item of the stop is in attention (yellow dot). */
   warn: boolean;
+  /** Dot position on the road, 0–100. */
   leftPct: number;
-  /** Labels alternate above (true) and below the road. */
+  /** Label row: above (true) or below the road. */
   top: boolean;
-  /** Near the right end the label aligns to its end so it stays inside the card. */
-  alignEnd: boolean;
+  /** Left edge of the label box (its width is the labelPct given to roadStops), 0–(100 − labelPct). */
+  labelLeftPct: number;
+  /** Text alignment inside the box: against the card edges, or after a nudge away from a neighbour. */
+  labelAlign: 'start' | 'center' | 'end';
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -70,8 +73,17 @@ function joinNames(names: string[]): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : (parts[0] ?? '');
 }
 
-/** Next stops by km (items in dia or atenção due ahead), grouped by km, at most `max`. */
-export function roadStops(rows: readonly ItemRow[], estKm: number, max = 5): { stops: RoadStop[]; carPct: number } {
+/**
+ * Next stops by km (items in dia or atenção due ahead), grouped by km, at most `max`. Labels are boxes `labelPct`
+ * wide: they alternate above and below the road like the v14, switch rows or slide right when they would cover a
+ * neighbour, and never leave the card.
+ */
+export function roadStops(
+  rows: readonly ItemRow[],
+  estKm: number,
+  max = 5,
+  labelPct = 15,
+): { stops: RoadStop[]; carPct: number } {
   const groups: Array<{ km: number; rows: ItemRow[] }> = [];
   const ahead = rows
     .filter(
@@ -87,21 +99,39 @@ export function roadStops(rows: readonly ItemRow[], estKm: number, max = 5): { s
   const r0 = estKm - 1500;
   const r1 = (shown.length ? shown[shown.length - 1]!.km : estKm + 10000) + 1000;
   const pos = (km: number) => ((km - r0) / (r1 - r0)) * 100;
-  return {
-    carPct: pos(estKm),
-    stops: shown.map((g, i) => {
-      const leftPct = pos(g.km);
-      return {
-        km: g.km,
-        itemIds: g.rows.map(r => r.item.id),
-        label: joinNames(g.rows.map(r => r.item.name)),
-        warn: g.rows.some(r => r.status.key === 'warn'),
-        leftPct,
-        top: i % 2 === 0,
-        alignEnd: leftPct > 85,
-      };
-    }),
-  };
+  const W = labelPct;
+  const lastRight = { top: -Infinity, bottom: -Infinity };
+  let prevTop = false;
+  const stops = shown.map((g, i): RoadStop => {
+    const leftPct = pos(g.km);
+    const desired = Math.min(Math.max(leftPct - W / 2, 0), 100 - W);
+    const prefer = i === 0 ? true : !prevTop;
+    const fits = (top: boolean) => desired >= lastRight[top ? 'top' : 'bottom'];
+    const top = fits(prefer)
+      ? prefer
+      : fits(!prefer)
+        ? !prefer
+        : lastRight[prefer ? 'top' : 'bottom'] <= lastRight[prefer ? 'bottom' : 'top']
+          ? prefer
+          : !prefer;
+    const lane = top ? 'top' : 'bottom';
+    const labelLeftPct = Math.min(Math.max(desired, lastRight[lane]), 100 - W);
+    lastRight[lane] = labelLeftPct + W;
+    prevTop = top;
+    const labelAlign =
+      labelLeftPct !== desired || leftPct - W / 2 < 0 ? 'start' : leftPct + W / 2 > 100 ? 'end' : 'center';
+    return {
+      km: g.km,
+      itemIds: g.rows.map(r => r.item.id),
+      label: joinNames(g.rows.map(r => r.item.name)),
+      warn: g.rows.some(r => r.status.key === 'warn'),
+      leftPct,
+      top,
+      labelLeftPct,
+      labelAlign,
+    };
+  });
+  return { carPct: pos(estKm), stops };
 }
 
 /** Pill next to "Próximas paradas na estrada": "{nome} vencido" or "{n} itens vencidos". */
@@ -114,20 +144,31 @@ export function overTimeLabel(rows: readonly ItemRow[]): string | null {
 const yearOf = (date: string) => Number(date.slice(0, 4));
 const monthOf = (date: string) => Number(date.slice(5, 7)) - 1;
 
+/**
+ * Date a record counts in for spend: its own date, or, for an undated change with a cost ("Não lembro"), the day it
+ * was registered. Undated records without a cost (answers of "Completar o carro") count nowhere.
+ */
+export function spendDate(r: Pick<MaintenanceRecord, 'date' | 'costCents' | 'createdAt'>): string | null {
+  return r.date ?? (r.costCents ? r.createdAt.slice(0, 10) : null);
+}
+
 export interface YearSpend {
   totalCents: number;
   count: number;
   cats: Array<{ name: string; cents: number; pct: number }>;
 }
 
-/** "Gasto em {ano}": dated records of the year, by catalog category, biggest first (at most 4). */
+/** "Gasto em {ano}": records of the year (see spendDate), by catalog category, biggest first (at most 4). */
 export function yearSpend(
   records: readonly MaintenanceRecord[],
   items: readonly CatalogItem[],
   year: number,
 ): YearSpend {
   const category = new Map(items.map(i => [i.id, i.categoryName]));
-  const inYear = records.filter(r => r.date && yearOf(r.date) === year);
+  const inYear = records.filter(r => {
+    const d = spendDate(r);
+    return !!d && yearOf(d) === year;
+  });
   const byCat = new Map<string, number>();
   for (const r of inYear) {
     const name = category.get(r.itemId);
@@ -142,10 +183,13 @@ export function yearSpend(
   };
 }
 
-/** Spend of each month (0 = janeiro) of the year, from dated records. */
+/** Spend of each month (0 = janeiro) of the year (see spendDate). */
 export function monthTotals(records: readonly MaintenanceRecord[], year: number): number[] {
   const out = Array.from({ length: 12 }, () => 0);
-  for (const r of records) if (r.date && yearOf(r.date) === year) out[monthOf(r.date)]! += r.costCents ?? 0;
+  for (const r of records) {
+    const d = spendDate(r);
+    if (d && yearOf(d) === year) out[monthOf(d)]! += r.costCents ?? 0;
+  }
   return out;
 }
 
