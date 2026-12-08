@@ -6,7 +6,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useBreakpoint } from '../../components/use-breakpoint.ts';
 import { confirmKm } from '../../lib/actions.ts';
 import type { AppModel } from '../../lib/model.ts';
-import { gauge, healthCounts, odometerDigits, type HealthKey } from '../../lib/overview.ts';
+import { gauge, healthCounts, odometerDigits, trackedRows, type HealthKey } from '../../lib/overview.ts';
 import { openSheet, useUi, type ItensFilter } from '../../lib/ui-store.ts';
 
 const ARC = 'M20 112 A90 90 0 0 1 200 112';
@@ -27,7 +27,7 @@ const sameDay = (iso: string, now: number) => new Date(iso).toDateString() === n
 
 function HealthGauge({ m, moto }: { m: AppModel; moto: boolean }) {
   const navigate = useNavigate();
-  const c = healthCounts(m.rows);
+  const c = healthCounts(trackedRows(m.rows));
   const g = gauge(c);
   const label = `${c.ok} de ${c.total} itens em dia`;
   return (

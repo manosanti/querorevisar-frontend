@@ -133,12 +133,15 @@ export function TopBar({ title, compact, overview }: { title: string; compact: b
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 bg-page/92 px-7 backdrop-blur-[8px]">
-      <h1 className="m-0 min-w-0 flex-1 truncate text-[17px] font-semibold">{title}</h1>
-      <VehicleSwitcher compact={false} />
-      <Button size="sm" icon={<PlusIcon size={16} />} onClick={() => openSheet({ type: 'register' })}>
-        Registrar troca
-      </Button>
+    <header className="sticky top-0 z-10 h-16 shrink-0 bg-page/92 backdrop-blur-[8px]">
+      {/* Same 1400px column as the content (AppShell main). */}
+      <div className="mx-auto flex h-full w-full max-w-[1400px] items-center gap-3 px-7">
+        <h1 className="m-0 min-w-0 flex-1 truncate text-[17px] font-semibold">{title}</h1>
+        <VehicleSwitcher compact={false} />
+        <Button size="sm" icon={<PlusIcon size={16} />} onClick={() => openSheet({ type: 'register' })}>
+          Registrar troca
+        </Button>
+      </div>
     </header>
   );
 }

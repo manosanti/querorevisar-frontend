@@ -11,6 +11,7 @@ import {
   overTimeLabel,
   roadStops,
   tips,
+  trackedRows,
   yearSpend,
 } from './overview.ts';
 
@@ -58,6 +59,17 @@ describe('healthCounts and gauge', () => {
       { key: 'over', dash: '22.7 282.7', offset: '-205.6' },
       { key: 'none', dash: '48.4 282.7', offset: '-231.3' },
     ]);
+  });
+
+  it('the gauge follows the main items and the ones with a record, not the whole catalog', () => {
+    const rows = [
+      row('m1', 'Óleo do motor', 'none'),
+      row('m2', 'Filtro de óleo', 'ok'),
+      row('x1', 'Bujão do cárter e arruela', 'none'),
+      row('x2', 'Retentor de válvulas', 'warn'),
+    ];
+    expect(trackedRows(rows).map(r => r.item.id)).toEqual(['m1', 'm2', 'x2']);
+    expect(healthCounts(trackedRows(rows))).toEqual({ ok: 1, warn: 1, over: 0, none: 1, total: 3 });
   });
 
   it('has no NaN when the vehicle has no items yet', () => {

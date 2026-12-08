@@ -1,7 +1,7 @@
 // Figures of the v14 overview (docs/reference/QueroRevisar v14.dc.html): health gauge, odometer, road of next
 // stops, overdue pill, spend of the year by category, month totals and tips. Pure functions over the app model.
 import type { MaintenanceRecord } from '@qr/api-client';
-import type { CatalogItem } from '@qr/core';
+import { KEY_ITEMS, type CatalogItem } from '@qr/core';
 import type { ItemRow } from './model.ts';
 
 export type HealthKey = 'ok' | 'warn' | 'over' | 'none';
@@ -13,6 +13,16 @@ export interface HealthCounts {
   over: number;
   none: number;
   total: number;
+}
+
+const KEY = new Set<string>(KEY_ITEMS);
+
+/**
+ * Items the health gauge follows (owner decision 08/12/2026): the main items plus every item that already has a
+ * record. The whole catalog (170+ items for a car) would keep the needle near zero.
+ */
+export function trackedRows(rows: readonly ItemRow[]): ItemRow[] {
+  return rows.filter(r => KEY.has(r.item.name) || r.status.key !== 'none');
 }
 
 export function healthCounts(rows: readonly ItemRow[]): HealthCounts {

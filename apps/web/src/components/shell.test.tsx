@@ -27,6 +27,8 @@ describe('v14 shell on desktop', () => {
     expect(within(side).getByRole('link', { name: 'Plano e créditos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeInTheDocument();
     expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Registrar troca' })).toBeInTheDocument();
+    // Owner decision 08/12: on very wide screens the content stops at 1400px, centered like the header.
+    expect(screen.getByRole('main')).toHaveClass('max-w-[1400px]', 'mx-auto');
   });
 
   it('hides plate lookups and names the account item "Conta" while lookups are off', async () => {
