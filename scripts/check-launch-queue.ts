@@ -36,10 +36,13 @@ const doc = readFileSync(join(root, QUEUE), 'utf8');
 const written = new Set([...doc.matchAll(/`([^`\n]+)`/g)].map(([, code]) => code.trim()));
 const missing = [...needed].filter(name => !written.has(name)).sort();
 
-const open = doc.match(/^\s*- \[ \]/gm)?.length ?? 0;
+// Items the owner set aside as "(opcional)" stay in the list but count neither as open nor in the total.
+const open = doc.match(/^\s*- \[ \] (?!\(opcional\))/gm)?.length ?? 0;
+const optional = doc.match(/^\s*- \[ \] \(opcional\)/gm)?.length ?? 0;
 const done = doc.match(/^\s*- \[x\]/gim)?.length ?? 0;
 
-console.log(`${QUEUE}: ${done} de ${open + done} itens feitos.`);
+const later = optional ? ` (mais ${optional} opcionais para depois)` : '';
+console.log(`${QUEUE}: ${done} de ${open + done} itens feitos${later}.`);
 if (missing.length > 0) {
   console.error(`Os workflows leem nomes que a fila não lista (acrescente no Anexo B): ${missing.join(', ')}`);
   process.exit(1);
