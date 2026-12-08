@@ -16,10 +16,11 @@ import { openSheet, useUi, type ItensFilter } from '../../lib/ui-store.ts';
 // v14 mFilters: label colors when idle and the soft background + count chip when selected.
 const FILTERS: Array<{ key: ItensFilter; label: string; fg: string; on: string; chip: string }> = [
   { key: 'todos', label: 'Todos', fg: 'text-ink-2', on: 'bg-white text-ink', chip: 'bg-line-soft text-ink-2' },
+  // Idle labels use darker shades: on the --line track the v14 colors fall below AA.
   {
     key: 'atencao',
     label: 'Precisa de atenção',
-    fg: 'text-warn-fg',
+    fg: 'text-warn-label',
     on: 'bg-warn-bg text-warn-fg',
     chip: 'bg-warn-bg text-warn-fg',
   },
@@ -30,7 +31,7 @@ const FILTERS: Array<{ key: ItensFilter; label: string; fg: string; on: string; 
     on: 'bg-primary-tint text-primary',
     chip: 'bg-primary-tint text-primary',
   },
-  { key: 'none', label: 'Sem registro', fg: 'text-ink-2', on: 'bg-white text-ink-2', chip: 'bg-line text-muted' },
+  { key: 'none', label: 'Sem registro', fg: 'text-ink-2', on: 'bg-white text-ink-2', chip: 'bg-line-soft text-ink-2' },
 ];
 
 const COLS = 'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_140px_minmax(0,0.9fr)_130px_110px]';
@@ -211,7 +212,9 @@ export function Itens() {
                     <span role="cell" className="text-[13.5px] text-ink-2">
                       {r.line}
                     </span>
-                    <ProgressBar status={r.status.key} percent={r.barPct} height={6} label={r.item.name} />
+                    <span role="cell">
+                      <ProgressBar status={r.status.key} percent={r.barPct} height={6} label={r.item.name} />
+                    </span>
                   </div>
                 ),
               )}
