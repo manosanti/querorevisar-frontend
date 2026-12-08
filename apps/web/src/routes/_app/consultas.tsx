@@ -13,8 +13,9 @@ export const Route = createFileRoute('/_app/consultas')({
 
 function ConsultasLayout() {
   const navigate = useNavigate();
-  const { lookupsOn } = useAppModel();
-  if (!lookupsOn) return <Navigate to="/" replace />;
+  const { lookupsOn, loaded } = useAppModel();
+  // Wait for the flags: a link opened before they load must not bounce to the panel.
+  if (loaded && !lookupsOn) return <Navigate to="/" replace />;
   return (
     <>
       <BackgroundTab />
