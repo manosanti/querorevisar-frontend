@@ -25,7 +25,7 @@ describe('app screens with the prototype demo data', () => {
     await renderAt('/itens');
     expect(await screen.findByRole('textbox', { name: 'Buscar item' }, { timeout: 20000 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Manutenção' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Precisa de atenção' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Precisa de atenção \d+$/ }));
     expect(await screen.findByText('Correia dentada')).toBeInTheDocument();
     await userEvent.type(screen.getByRole('textbox', { name: 'Buscar item' }), 'zzzz');
     expect(await screen.findByText('Nenhum item encontrado.')).toBeInTheDocument();

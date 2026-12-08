@@ -1,148 +1,226 @@
-// Itens (docs/screens.md#itens): search, filters and collapsible groups by category.
-// Mobile: rows with name, status line and badge. ≥768: a table per group (Item | Situação | Progresso | Status).
-import { normalizeText } from '@qr/core';
-import { AdSlot, EmptyState, FilterPill, Icon, ICON_PATHS, Input, ProgressBar, StatusBadge, cn } from '@qr/ui';
+// Manutenção (v14, docs/screens.md#itens): segmented filters with counts, the plan caption and one table grouped
+// by category (≥768: Item | Situação | Progresso | Última troca | Status | Registrar). Phones: rows with name,
+// badge, status line and bar. A row opens the item dialog; "Registrar" opens the register dialog.
+import { fmtInt, monthYearShortBR, normalizeText } from '@qr/core';
+import { AdSlot, Button, cn, EmptyState, Input, ProgressBar, StatusBadge } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
+import type { KeyboardEvent } from 'react';
 import { useMemo } from 'react';
+import { Page } from '../../components/Page.tsx';
 import { useBreakpoint } from '../../components/use-breakpoint.ts';
 import { env } from '../../env.ts';
 import { useAds } from '../../lib/ads.ts';
 import { useAppModel, type ItemRow } from '../../lib/model.ts';
-import { useUi, type ItensFilter } from '../../lib/ui-store.ts';
+import { openSheet, useUi, type ItensFilter } from '../../lib/ui-store.ts';
 
-const FILTERS: Array<[ItensFilter, string]> = [
-  ['todos', 'Todos'],
-  ['atencao', 'Precisa de atenção'],
-  ['ok', 'Em dia'],
-  ['none', 'Sem registro'],
+// v14 mFilters: label colors when idle and the soft background + count chip when selected.
+const FILTERS: Array<{ key: ItensFilter; label: string; fg: string; on: string; chip: string }> = [
+  { key: 'todos', label: 'Todos', fg: 'text-ink-2', on: 'bg-white text-ink', chip: 'bg-line-soft text-ink-2' },
+  {
+    key: 'atencao',
+    label: 'Precisa de atenção',
+    fg: 'text-warn-fg',
+    on: 'bg-warn-bg text-warn-fg',
+    chip: 'bg-warn-bg text-warn-fg',
+  },
+  {
+    key: 'ok',
+    label: 'Em dia',
+    fg: 'text-primary',
+    on: 'bg-primary-tint text-primary',
+    chip: 'bg-primary-tint text-primary',
+  },
+  { key: 'none', label: 'Sem registro', fg: 'text-ink-2', on: 'bg-white text-ink-2', chip: 'bg-line text-muted' },
 ];
 
-const COLS = 'grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_120px_104px]';
+const COLS = 'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_140px_minmax(0,0.9fr)_130px_110px]';
 
-interface Group {
-  name: string;
-  icon: string[];
-  items: ItemRow[];
+const matches = (r: ItemRow, f: ItensFilter) =>
+  f === 'todos' || (f === 'atencao' && (r.status.key === 'warn' || r.status.key === 'over')) || r.status.key === f;
+
+function lastText(r: ItemRow): string {
+  const rec = r.status.record;
+  if (!rec) return '—';
+  return rec.date ? `${fmtInt(rec.km)} km · ${monthYearShortBR(rec.date)}` : `${fmtInt(rec.km)} km`;
 }
 
 export function Itens() {
   const m = useAppModel();
   const navigate = useNavigate();
   const wide = useBreakpoint() !== 'mobile';
-  const { itensFilter: filter, itensQuery: query, openCats, set } = useUi();
+  const { itensFilter: filter, itensQuery: query, set } = useUi();
   const ads = useAds();
+  const open = (id: string) => void navigate({ to: '/itens/$itemId', params: { itemId: id } });
+  const register = (id: string) => openSheet({ type: 'register', itemId: id });
 
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map(f => [f.key, m.rows.filter(r => matches(r, f.key)).length])),
+    [m.rows],
+  );
   const groups = useMemo(() => {
     const q = normalizeText(query);
-    const passes = (r: ItemRow) =>
-      (!q || normalizeText(r.item.name).includes(q)) &&
-      (filter === 'todos' ||
-        (filter === 'atencao' && (r.status.key === 'warn' || r.status.key === 'over')) ||
-        r.status.key === filter);
-    const map = new Map<string, Group>();
-    for (const r of m.rows.filter(passes)) {
-      const g = map.get(r.item.categoryName) ?? { name: r.item.categoryName, icon: r.item.icon, items: [] };
-      g.items.push(r);
-      map.set(r.item.categoryName, g);
+    const map = new Map<string, ItemRow[]>();
+    for (const r of m.rows) {
+      if (!matches(r, filter) || (q && !normalizeText(r.item.name).includes(q))) continue;
+      map.set(r.item.categoryName, [...(map.get(r.item.categoryName) ?? []), r]);
     }
-    return [...map.values()];
+    return [...map];
   }, [m.rows, query, filter]);
 
-  const autoOpen = !!query || filter !== 'todos';
+  const plan = m.items.find(i => i.source.startsWith('Plano '))?.source;
+  const caption = `${plan ? `Intervalos do ${plan.charAt(0).toLowerCase()}${plan.slice(1)}` : 'Média QueroRevisar'} · km estimada ${fmtInt(m.estKm)}`;
+  const rowKey = (id: string) => (e: KeyboardEvent) => {
+    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      open(id);
+    }
+  };
 
   return (
-    <div className="flex flex-1 flex-col gap-[14px] px-[22px] pt-[22px] pb-6">
+    <Page>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div role="group" aria-label="Filtros" className="flex max-w-full gap-1 overflow-x-auto rounded-12 bg-line p-1">
+          {FILTERS.map(f => {
+            const on = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ itensFilter: f.key })}
+                className={cn(
+                  'flex h-9 shrink-0 items-center gap-2 rounded-9 border-0 px-3.5 text-[14px] font-semibold whitespace-nowrap',
+                  on ? cn(f.on, 'shadow-segmented') : cn('bg-transparent', f.fg),
+                )}
+              >
+                {f.label}{' '}
+                <span
+                  className={cn(
+                    'inline-flex h-5 min-w-[22px] items-center justify-center rounded-10 px-1.5 text-[12px] font-bold tabular-nums',
+                    f.chip,
+                  )}
+                >
+                  {counts[f.key]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[13.5px] text-muted">{caption}</span>
+      </div>
       <Input
         aria-label="Buscar item"
         placeholder="Buscar item"
         value={query}
-        onChange={e => set({ itensQuery: e.target.value, openCats: {} })}
+        className="tablet:max-w-[360px]"
+        onChange={e => set({ itensQuery: e.target.value })}
       />
-      <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-label="Filtros">
-        {FILTERS.map(([key, label]) => (
-          <FilterPill key={key} active={filter === key} onClick={() => set({ itensFilter: key, openCats: {} })}>
-            {label}
-          </FilterPill>
-        ))}
-      </div>
 
-      {groups.map(g => {
-        const over = g.items.filter(r => r.status.key === 'over').length;
-        const warn = g.items.filter(r => r.status.key === 'warn').length;
-        const parts = [`${g.items.length} ${g.items.length === 1 ? 'item' : 'itens'}`];
-        if (over) parts.push(`${over} vencido${over > 1 ? 's' : ''}`);
-        if (warn) parts.push(`${warn} em atenção`);
-        const open = openCats[g.name] ?? autoOpen;
-        const panelId = `cat-${g.name}`;
-        return (
-          <div key={g.name} className="border-b border-border">
-            <button
-              type="button"
-              onClick={() => set({ openCats: { ...openCats, [g.name]: !open } })}
-              aria-expanded={open}
-              aria-controls={panelId}
-              className="flex min-h-[60px] w-full items-center gap-3 border-0 bg-transparent py-2.5 text-left"
+      {groups.length ? (
+        <section
+          aria-label="Itens do veículo"
+          role="table"
+          className="overflow-hidden rounded-18 border border-line bg-white"
+        >
+          {wide ? (
+            <div
+              role="row"
+              className={cn(
+                'grid gap-4 border-b border-line-soft px-6 py-3 text-[12px] font-semibold tracking-[.04em] text-subtle uppercase',
+                COLS,
+              )}
             >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-surface-3 text-primary">
-                <Icon paths={g.icon} strokeWidth={1.8} />
+              <span role="columnheader">Item</span>
+              <span role="columnheader">Situação</span>
+              <span role="columnheader">Progresso</span>
+              <span role="columnheader">Última troca</span>
+              <span role="columnheader">Status</span>
+              <span role="columnheader" className="sr-only">
+                Registrar
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold">{g.name}</span>
-                <span className={cn('block text-[13px]', over ? 'text-over-fg' : warn ? 'text-warn-fg' : 'text-muted')}>
-                  {parts.join(' · ')}
+            </div>
+          ) : null}
+          {groups.map(([name, rows]) => (
+            <div key={name} role="rowgroup">
+              <div role="row" className="border-b border-line-soft bg-surface-cool px-4 pt-3 pb-1.5 tablet:px-6">
+                <span role="rowheader" aria-colspan={6} className="text-[13px] font-bold text-ink-2">
+                  {name}
                 </span>
-              </span>
-              <Icon
-                paths={ICON_PATHS.chevronDown}
-                className="flex-none text-ink transition-transform duration-200"
-                style={{ transform: open ? 'rotate(180deg)' : 'none' }}
-              />
-            </button>
-            {open ? (
-              <div id={panelId} className="pb-2 pl-[52px]">
-                {wide ? (
+              </div>
+              {rows.map(r =>
+                wide ? (
                   <div
+                    key={r.item.id}
+                    role="row"
+                    tabIndex={0}
+                    aria-label={r.item.name}
+                    onClick={() => open(r.item.id)}
+                    onKeyDown={rowKey(r.item.id)}
                     className={cn(
-                      'grid gap-4 border-b border-border py-2 text-[12px] font-semibold tracking-[.04em] text-subtle uppercase',
+                      'grid cursor-pointer items-center gap-4 border-b border-line-soft px-6 py-[13px] hover:bg-surface-cool',
                       COLS,
                     )}
                   >
-                    <span>Item</span>
-                    <span>Situação</span>
-                    <span>Progresso</span>
-                    <span className="text-right">Status</span>
+                    <span role="cell" className="font-semibold">
+                      {r.item.name}
+                    </span>
+                    <span role="cell" className="text-[14px] text-ink-2">
+                      {r.line}
+                    </span>
+                    <span role="cell">
+                      <ProgressBar status={r.status.key} percent={r.barPct} height={6} label={r.item.name} />
+                    </span>
+                    <span role="cell" className="text-[14px] text-ink-2 tabular-nums">
+                      {lastText(r)}
+                    </span>
+                    <span role="cell">
+                      <StatusBadge status={r.status.key} size="sm" className="whitespace-nowrap">
+                        {r.badge}
+                      </StatusBadge>
+                    </span>
+                    <span role="cell" className="justify-self-end">
+                      <Button
+                        variant="outline-neutral"
+                        size="sm"
+                        className="h-8 rounded-8 px-3 text-[13px] text-primary hover:bg-primary-tint"
+                        onClick={e => {
+                          e.stopPropagation();
+                          register(r.item.id);
+                        }}
+                      >
+                        Registrar
+                      </Button>
+                    </span>
                   </div>
-                ) : null}
-                {g.items.map(r => (
-                  <button
+                ) : (
+                  <div
                     key={r.item.id}
-                    type="button"
-                    onClick={() => void navigate({ to: '/itens/$itemId', params: { itemId: r.item.id } })}
-                    className={cn(
-                      'grid w-full items-center gap-4 border-0 border-b border-border bg-transparent py-3 text-left transition-transform active:scale-98',
-                      wide ? COLS : 'grid-cols-[minmax(0,1fr)_auto]',
-                    )}
+                    role="row"
+                    tabIndex={0}
+                    aria-label={r.item.name}
+                    onClick={() => open(r.item.id)}
+                    onKeyDown={rowKey(r.item.id)}
+                    className="flex cursor-pointer flex-col gap-2 border-b border-line-soft px-4 py-3 active:bg-surface-cool"
                   >
-                    <div className="min-w-0">
-                      <div className="text-[15.5px] font-medium">{r.item.name}</div>
-                      {!wide ? <div className="text-[13px] text-muted">{r.line}</div> : null}
-                    </div>
-                    {wide ? (
-                      <>
-                        <div className="min-w-0 text-[14px] text-ink-2">{r.line}</div>
-                        <ProgressBar status={r.status.key} percent={r.barPct} height={6} label={r.item.name} />
-                      </>
-                    ) : null}
-                    <StatusBadge status={r.status.key} size="sm" className="justify-self-end">
-                      {r.badge}
-                    </StatusBadge>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
+                    <span role="cell" className="flex items-center justify-between gap-2.5">
+                      <span className="font-semibold">{r.item.name}</span>
+                      <StatusBadge status={r.status.key} size="sm" className="whitespace-nowrap">
+                        {r.badge}
+                      </StatusBadge>
+                    </span>
+                    <span role="cell" className="text-[13.5px] text-ink-2">
+                      {r.line}
+                    </span>
+                    <ProgressBar status={r.status.key} percent={r.barPct} height={6} label={r.item.name} />
+                  </div>
+                ),
+              )}
+            </div>
+          ))}
+        </section>
+      ) : (
+        <EmptyState>Nenhum item encontrado.</EmptyState>
+      )}
 
       {ads.show && groups.length > 0 ? (
         <AdSlot
@@ -154,7 +232,6 @@ export function Itens() {
           onRemoveAds={ads.onRemove}
         />
       ) : null}
-      {groups.length === 0 ? <EmptyState>Nenhum item encontrado.</EmptyState> : null}
-    </div>
+    </Page>
   );
 }

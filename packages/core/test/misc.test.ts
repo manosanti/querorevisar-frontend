@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dateShortBR,
+  monthYearShortBR,
   CREDIT_PACKS,
   discountPct,
   fipeDeltaText,
@@ -107,5 +109,13 @@ describe('FIPE display names', () => {
     expect(fipeDisplayModel('CG 160 FAN FLEX')).toBe('CG 160 FAN');
     expect(fipeDisplayModel('PULSAR N150 160cc')).toBe('Pulsar N150');
     expect(fipeDisplayModel('Corolla')).toBe('Corolla');
+  });
+});
+
+describe('v14 dates', () => {
+  it('"1 jun 2026" for history rows and "jun/26" for the last change', () => {
+    expect(dateShortBR('2026-06-01')).toBe('1 jun 2026');
+    expect(dateShortBR('2025-12-31')).toBe('31 dez 2025');
+    expect(monthYearShortBR('2026-06-01')).toBe('jun/26');
   });
 });
