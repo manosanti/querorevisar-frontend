@@ -210,7 +210,7 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 
   Pronto quando: o push chega nos dois aparelhos e o e-mail chega.
 
-- [ ] **V12 ·** Consultas conforme D3. (a) A oferta paga não aparece e a FIPE funciona. (b) A consulta de uma placa real devolve dados reais.
+- [x] **V12 ·** Consultas conforme D3. (a) A oferta paga não aparece e a FIPE funciona. (b) A consulta de uma placa real devolve dados reais. _Conferido em produção (F6). O dev mostra a consulta com dados fictícios de propósito, para testar (C6)._
 - [ ] **V13 ·** Excluir a conta (Conta → Excluir): o usuário some de Authentication → Users no Supabase dev.
 - [ ] **V14 ·** LGPD nos logs: no Logs Explorer do Cloud Run, a busca pelo seu e-mail e pela placa usada nos testes não acha nada.
 - [ ] **V15 ·** Sentry (se 3G): um erro de teste aparece no projeto certo.
@@ -238,14 +238,14 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 Feita com uma conta sua, do jeito que um cliente faria. Se todos os itens passarem, o produto está no ar.
 
 - [ ] **F1 ·** Na landing, "Criar conta" leva ao app com o e-mail preenchido. O e-mail de confirmação chega em português e o login funciona.
-- [ ] **F2 ·** Primeiro veículo, troca e km. Com o celular em modo avião, registrar algo e depois voltar à rede: os dados sincronizam.
+- [ ] **F2 ·** Primeiro veículo, troca e km. Com o celular em modo avião, registrar algo e depois voltar à rede: os dados sincronizam. _Parcial (08/12/2026): veículo, troca e km em produção, sem conta, mantidos depois de recarregar. Falta o teste no modo avião. Na primeira abertura, a lista de marcas da FIPE respondeu 503 duas vezes e o app usou a lista local; depois respondeu normal. Investigar nos logs do `qr-api`._
 - [x] **F3 ·** Comprar 1 crédito por Pix (R$ 4,90) e pagar pelo seu banco: o pagamento é aprovado em segundos e o crédito entra. Depois, devolver o pagamento pelo painel do Mercado Pago. No Supabase (Table Editor → `credit_purchases`), a compra fica `refunded` (regra de D10). _Adiado com a consulta por placa (D3 = a): não há créditos à venda no lançamento. Refazer quando ela entrar._
 - [ ] **F4 ·** Assinar o Premium com o seu cartão: a conta vira Premium. Cancelar na tela Conta: a conta continua Premium até a data paga.
 - [ ] **F5 ·** Alertas: rodar `gcloud scheduler jobs run qr-daily --location=southamerica-east1` e depois `gcloud scheduler jobs run qr-send-alerts --location=southamerica-east1`, com um veículo que tenha item vencido. O push e o e-mail chegam.
-- [ ] **F6 ·** Consultas conforme D3, como no V12.
+- [x] **F6 ·** Consultas conforme D3, como no V12. _Feito em 08/12/2026: sem oferta de consulta nem créditos no app e no site; a FIPE preencheu um Civic 2018 (R$ 132.936)._
 - [ ] **F7 ·** Excluir a conta de teste: ela some do Supabase de produção.
 - [ ] **F8 ·** Backup: rodar o `backup` manualmente (Actions → backup → Run workflow) e conferir que o arquivo aparece no R2. Restaurar uma vez (D9): Actions → restore-test → Run workflow termina verde, sem o aviso "Nothing was restored".
-- [ ] **F9 ·** O alerta de orçamento de US$ 1 está ativo (3C).
+- [x] **F9 ·** O alerta de orçamento de US$ 1 está ativo (3C). _Criado em 02/12/2026 (3C): orçamento "QueroRevisar" de R$ 5, com alertas em 50%, 90% e 100%._
 - [ ] **F10 ·** `node scripts/check-launch-queue.ts --final` não acusa nenhum item aberto.
 
 ### Primeira semana (não bloqueia o lançamento)
