@@ -8,7 +8,8 @@ import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/rea
 import { cleanup, render } from '@testing-library/react';
 import { vi } from 'vitest';
 import { initAuth, useAuth } from '../lib/auth/store.ts';
-import { queryClient } from '../lib/data/query.ts';
+import { qk, queryClient } from '../lib/data/query.ts';
+import type { LocalState } from '../lib/data/state.ts';
 import { useUi } from '../lib/ui-store.ts';
 import { routeTree } from '../routeTree.gen.ts';
 
@@ -161,4 +162,9 @@ export function resetDemo(patch: (s: SyncResponse) => void = () => {}): void {
 /** Viewport width read by useBreakpoint (jsdom matchMedia stub in test/setup.ts). */
 export function setWidth(px: number): void {
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: px });
+}
+
+/** Records in the local (optimistic) state, as the screens see them. */
+export function localRecords(): MaintenanceRecord[] {
+  return queryClient.getQueryData<LocalState>(qk.sync(baseSync.me.id))?.records ?? [];
 }

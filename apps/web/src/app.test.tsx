@@ -33,7 +33,7 @@ describe('app screens with the prototype demo data', () => {
 
   it('Histórico lists the records with totals and the 12-month notice', async () => {
     await renderAt('/historico');
-    expect(await screen.findByText('Trocas registradas', {}, { timeout: 20000 })).toBeInTheDocument();
+    expect(await screen.findByText('Gasto informado', {}, { timeout: 20000 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Histórico' })).toBeInTheDocument();
     expect(screen.getByText('Óleo do motor')).toBeInTheDocument();
     expect(

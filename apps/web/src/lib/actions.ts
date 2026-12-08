@@ -97,6 +97,31 @@ export async function saveRecord(
   return true;
 }
 
+/** Total cost split equally in cents; the remainder goes to the first record. */
+export function splitCost(totalCents: number | null, n: number): Array<number | null> {
+  if (totalCents === null || n < 1) return Array.from({ length: n }, () => null);
+  const each = Math.floor(totalCents / n);
+  return Array.from({ length: n }, (_, i) => (i === 0 ? totalCents - each * (n - 1) : each));
+}
+
+/** v14 "Salvar {n} trocas": one record per item with the same km, date, brand and place. */
+export async function saveRecords(
+  vehicleId: string,
+  draft: Omit<RecordDraft, 'itemId'> & { itemIds: string[] },
+): Promise<boolean> {
+  if (!draft.itemIds.length) {
+    toast('Escolha o item que você trocou', 'err');
+    return false;
+  }
+  const costs = splitCost(draft.costCents, draft.itemIds.length);
+  for (const [i, itemId] of draft.itemIds.entries()) {
+    const ok = await saveRecord(vehicleId, { ...draft, itemId, costCents: costs[i] ?? null }, { quiet: true });
+    if (!ok) return false;
+  }
+  toast(draft.itemIds.length > 1 ? `${draft.itemIds.length} trocas registradas` : 'Troca registrada');
+  return true;
+}
+
 export const kmHint = (km: number | null, estKm: number): string =>
   km !== null && km > estKm
     ? `Maior que a km estimada. Vamos atualizar a km atual para ${fmtInt(km)}.`

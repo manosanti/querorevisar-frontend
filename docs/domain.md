@@ -64,6 +64,7 @@ Painel: "Precisa de atenção" lista over e warn, over primeiro, depois maior pc
 - Campos: item (obrigatório: "Escolha o item que você trocou"), km (obrigatório e > 0: "Informe o km de quando trocou"), data (opcional, não pode ser futura: "A data não pode ser no futuro"), custo (opcional, centavos), marca/peça (opcional), onde: casa | mecânico.
 - Se o km do registro for maior que a km estimada, atualizar `km` e `kmAt` do veículo.
 - Toast "Troca registrada".
+- **Vários itens de uma vez (v14, 08/12/2026):** "O que você trocou" aceita mais de um item. Cada item vira um registro com o mesmo km, data, marca e onde; o custo total é dividido igualmente em centavos e o resto fica no primeiro. Botão "Salvar {n} trocas" e toast "{n} trocas registradas". "Onde" começa em "No mecânico".
 
 ## Planos
 
