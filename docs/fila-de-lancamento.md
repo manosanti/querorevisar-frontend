@@ -148,9 +148,9 @@ _O projeto estava pausado (o plano grátis pausa projetos parados) e foi restaur
 
 - [x] Ter uma conta de vendedor em nome de D2 (pessoa física, com o seu CPF), com **chave Pix cadastrada**. Sem chave, o Pix não gera QR. _Confirmado pelo dono em 03/12/2026._
 - [ ] Na aplicação `672594239844399` → Contas de teste, criar um vendedor e um comprador de teste. A credencial de teste vai para `qr-dev-mp-access-token` (passo a passo em `docs/mercadopago.md`). _Parcial (03/12/2026): as contas de teste já existem; falta gravar a credencial._
-- [ ] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`.
+- [x] Em Produção, ativar as credenciais de produção (setor, site `https://querorevisar.com.br`, aceite dos termos). O Access Token vai para `qr-prod-mp-access-token`. _Feito em 04/12/2026: setor Serviços de TI, site `https://querorevisar.com.br`; o token foi conferido na API do Mercado Pago pelo `mercadopago-keys.sh` e gravado._
 - [ ] Webhooks, modo de teste: URL `<DEV_API_URL>/webhooks/mercadopago` com os eventos **Pagamentos** e **Planos e assinaturas**. A assinatura secreta vai para `qr-dev-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
-- [ ] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._
+- [x] Webhooks, modo produção: URL `<PROD_API_URL>/webhooks/mercadopago` com os mesmos eventos. A assinatura vai para `qr-prod-mp-webhook-secret`. _Parcial (03/12/2026): URL e eventos salvos; falta gravar a assinatura._ _Feito em 04/12/2026: URL, eventos e assinatura gravados._
 
 ### 3G. Sentry (recomendado)
 
@@ -226,11 +226,11 @@ Endereços: app em `DEV_APP_URL` e API em `DEV_API_URL` ([Anexo A](#anexo-a-ende
 ## 7. Produção (👥)
 
 - [ ] **P1 ·** Etapas 0 a 6 fechadas, e `node scripts/check-launch-queue.ts` sem faltas.
-- [ ] **P2 · 🤖 Tag `v1.0.0`** num commit da `main` cujo `deploy-dev` passou. O `deploy-prod` promove a imagem construída para aquele commit; em outro commit, ele não encontra a imagem.
-- [ ] **P3 · 👤 Aprovar** o deploy no environment `production`.
-- [ ] **P4 ·** `deploy-prod` verde: Flyway em produção, `qr-api`, jobs do Cloud Scheduler e Pages do app e da landing.
-- [ ] **P5 ·** `curl -s <PROD_API_URL>/actuator/health` responde `{"status":"UP"}`, e `gcloud scheduler jobs list --location=southamerica-east1` mostra `qr-daily`, `qr-send-alerts`, `qr-premium-credits`, `qr-fipe-refresh` e `qr-cleanup`.
-- [ ] **P6 ·** `https://querorevisar.com.br` abre a landing, `https://www.querorevisar.com.br` redireciona para ela e `https://app.querorevisar.com.br` abre o login, os três com cadeado válido.
+- [x] **P2 · 🤖 Tag `v1.0.0`** num commit da `main` cujo `deploy-dev` passou. O `deploy-prod` promove a imagem construída para aquele commit; em outro commit, ele não encontra a imagem. _Feito em 04/12/2026 no commit `a8c649d`._
+- [x] **P3 · 👤 Aprovar** o deploy no environment `production`. _Aprovado pelo dono (API em 04/12/2026, site e app em 08/12/2026)._
+- [x] **P4 ·** `deploy-prod` verde: Flyway em produção, `qr-api`, jobs do Cloud Scheduler e Pages do app e da landing. _Verde em 08/12/2026 ([run](https://github.com/manosanti/querorevisar-frontend/actions/runs/47441910933)): Flyway em V4, `qr-api` no ar, 5 jobs e as duas Pages._
+- [x] **P5 ·** `curl -s <PROD_API_URL>/actuator/health` responde `{"status":"UP"}`, e `gcloud scheduler jobs list --location=southamerica-east1` mostra `qr-daily`, `qr-send-alerts`, `qr-premium-credits`, `qr-fipe-refresh` e `qr-cleanup`. _Feito em 08/12/2026: health `UP`, e o log do deploy mostra os 5 jobs criados._
+- [x] **P6 ·** `https://querorevisar.com.br` abre a landing, `https://www.querorevisar.com.br` redireciona para ela e `https://app.querorevisar.com.br` abre o login, os três com cadeado válido. _Feito em 08/12/2026: as três respondem com cadeado válido, e o `www` redireciona (301)._
 - [ ] **P7 ·** Mercado Pago, modo produção → **Simular notificação**: o log do `qr-api` não tem "Rejected Mercado Pago webhook".
 
 ## 8. Prova final em produção (👥)
