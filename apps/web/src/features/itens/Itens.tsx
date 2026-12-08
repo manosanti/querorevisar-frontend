@@ -1,18 +1,7 @@
 // Itens (docs/screens.md#itens): search, filters and collapsible groups by category.
 // Mobile: rows with name, status line and badge. ≥768: a table per group (Item | Situação | Progresso | Status).
 import { normalizeText } from '@qr/core';
-import {
-  AdSlot,
-  EmptyState,
-  FilterPill,
-  Icon,
-  ICON_PATHS,
-  Input,
-  ProgressBar,
-  ScreenTitle,
-  StatusBadge,
-  cn,
-} from '@qr/ui';
+import { AdSlot, EmptyState, FilterPill, Icon, ICON_PATHS, Input, ProgressBar, StatusBadge, cn } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { useBreakpoint } from '../../components/use-breakpoint.ts';
@@ -63,7 +52,6 @@ export function Itens() {
 
   return (
     <div className="flex flex-1 flex-col gap-[14px] px-[22px] pt-[22px] pb-6">
-      <ScreenTitle>Itens</ScreenTitle>
       <Input
         aria-label="Buscar item"
         placeholder="Buscar item"

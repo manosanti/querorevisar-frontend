@@ -38,7 +38,7 @@ import {
 } from '../src/index.ts';
 
 describe('Button', () => {
-  it('renders variants with an accessible name and the water hover on outline', () => {
+  it('renders variants with an accessible name and no v7 water hover (v14 uses solid hover)', () => {
     render(
       <>
         <Button>Salvar</Button>
@@ -47,7 +47,7 @@ describe('Button', () => {
       </>,
     );
     expect(screen.getByRole('button', { name: 'Salvar' })).not.toHaveAttribute('data-water');
-    expect(screen.getByRole('button', { name: 'Está certo' })).toHaveAttribute('data-water', '');
+    expect(screen.getByRole('button', { name: 'Está certo' })).not.toHaveAttribute('data-water');
     expect(screen.getByRole('button', { name: 'Consultando…' })).toHaveAttribute('aria-busy', 'true');
   });
 
@@ -259,23 +259,41 @@ describe('navigation and vehicle', () => {
     expect(items[1]!.onSelect).toHaveBeenCalled();
   });
 
-  it('SideNav renders the full sidebar and the rail', () => {
+  it('SideNav renders the grouped sidebar with counts and the rail', async () => {
+    const onLogout = vi.fn();
     const props = {
-      items,
-      onRegister: vi.fn(),
-      lookup: { href: '/consultas', onSelect: vi.fn() },
+      groups: [
+        { label: 'Meu carro', items: [items[0]!, { ...items[1]!, count: 3 }] },
+        {
+          label: 'Antes de comprar',
+          items: [
+            {
+              key: 'consultas',
+              label: 'Consultar placa',
+              icon: TAB_ICONS.consultas,
+              active: false,
+              href: '/consultas',
+              onSelect: vi.fn(),
+            },
+          ],
+        },
+      ],
       logoSrc: '/brand/logo-horizontal.png',
       iconSrc: '/brand/icone.png',
-      user: { letter: 'R', name: 'Rafael', sub: 'Plano Grátis · 0 créditos', onSelect: vi.fn() },
+      user: { letter: 'R', name: 'Rafael', sub: 'Premium · 3 créditos', onSelect: vi.fn(), onLogout },
     };
     const { rerender } = render(<SideNav variant="full" {...props} />);
-    expect(screen.getByRole('button', { name: 'Registrar troca' })).toBeInTheDocument();
+    expect(screen.getByText('Meu carro')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Itens 3' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Consultar placa' })).toBeInTheDocument();
-    expect(screen.getByText('Plano Grátis · 0 créditos')).toBeInTheDocument();
+    expect(screen.getByText('Premium · 3 créditos')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(onLogout).toHaveBeenCalled();
     rerender(<SideNav variant="rail" {...props} />);
-    expect(screen.getByRole('link', { name: 'Consultas' })).toBeInTheDocument();
-    rerender(<SideNav variant="rail" {...props} lookup={undefined} />);
-    expect(screen.queryByRole('link', { name: 'Consultas' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Consultar placa' })).toBeInTheDocument();
+    expect(screen.queryByText('Meu carro')).not.toBeInTheDocument();
+    rerender(<SideNav variant="full" {...props} user={{ ...props.user, onLogout: undefined }} />);
+    expect(screen.queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument();
   });
 
   it('GarageSwitcher and VehicleCard', async () => {

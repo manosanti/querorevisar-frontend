@@ -10,7 +10,6 @@ import {
   DotsIcon,
   PlusIcon,
   SectionTitle,
-  ScreenTitle,
   ToneBadge,
   VehicleImage,
   toast,
@@ -132,7 +131,6 @@ export function Conta() {
 
   return (
     <div className="flex flex-1 flex-col gap-[18px] px-[22px] pt-[22px] pb-6">
-      <ScreenTitle>Conta</ScreenTitle>
       {m.isAnonymous ? (
         <Card className="flex flex-col gap-2.5">
           <div className="text-[17px] font-semibold">Você está usando sem conta</div>

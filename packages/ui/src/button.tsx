@@ -3,26 +3,39 @@ import { cn } from './cn.ts';
 import { DotsIcon } from './icons.tsx';
 
 export type ButtonVariant =
-  'primary' | 'outline' | 'outline-neutral' | 'ghost' | 'text' | 'danger' | 'danger-text' | 'light' | 'dark';
+  | 'primary'
+  | 'accent'
+  | 'soft'
+  | 'outline'
+  | 'outline-neutral'
+  | 'ghost'
+  | 'text'
+  | 'danger'
+  | 'danger-text'
+  | 'light'
+  | 'dark';
 export type ButtonSize = 'xl' | 'lg' | 'md' | 'sm' | 'pill';
 
+// v14: solid hover instead of the v7 "água" effect; yellow accent for the main call to action on navy.
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white border-0',
-  outline: 'bg-white text-primary border border-primary',
-  'outline-neutral': 'bg-white text-ink border border-border',
+  primary: 'bg-primary text-white border-0 hover:bg-primary-strong',
+  accent: 'bg-accent text-accent-ink border-0 font-extrabold',
+  soft: 'bg-line-soft text-ink border-0 hover:bg-line',
+  outline: 'bg-white text-primary border border-primary hover:bg-primary-tint',
+  'outline-neutral': 'bg-white text-ink border border-line hover:bg-page',
   ghost: 'bg-transparent text-ink border-0 underline',
   text: 'bg-transparent text-primary border-0 underline',
   danger: 'bg-over-fg text-white border-0',
   'danger-text': 'bg-transparent text-over-fg border-0',
-  light: 'bg-transparent text-white border-[1.5px] border-on-band-border',
+  light: 'bg-transparent text-white border border-on-band-ghost hover:bg-on-band-fill',
   dark: 'bg-ink text-white border-0',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  xl: 'h-[50px] rounded-8 text-[16px] px-4',
-  lg: 'h-12 rounded-8 text-[16px] px-4',
-  md: 'h-11 rounded-12 text-[14.5px] px-[14px]',
-  sm: 'rounded-12 text-[14px] px-[14px] py-[9px]',
+  xl: 'h-[52px] rounded-12 text-[16px] px-5',
+  lg: 'h-12 rounded-12 text-[15.5px] px-4',
+  md: 'h-11 rounded-11 text-[14.5px] px-[18px]',
+  sm: 'h-10 rounded-10 text-[14px] px-[14px]',
   pill: 'h-10 rounded-20 text-[14px] pl-[10px] pr-[14px]',
 };
 
@@ -57,16 +70,14 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  const water = variant === 'outline' || variant === 'outline-neutral' ? '' : variant === 'light' ? 'light' : undefined;
   const textLike = variant === 'ghost' || variant === 'text' || variant === 'danger-text';
   return (
     <button
       type={type}
-      data-water={water}
       disabled={disabled}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 font-semibold whitespace-nowrap transition-transform active:scale-96 disabled:cursor-not-allowed',
+        'inline-flex shrink-0 items-center justify-center gap-2 font-semibold whitespace-nowrap transition-[transform,background-color] duration-150 active:scale-96 disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         textLike ? 'h-11 px-1' : SIZES[size],
         block && 'w-full',

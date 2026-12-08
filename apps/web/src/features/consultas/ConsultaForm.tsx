@@ -124,7 +124,6 @@ export function ConsultaForm({ initialMode, onClose }: { initialMode: Mode; onCl
           </button>
         </div>
         <div>
-          <h1 className="m-0 text-[28px] leading-[1.15] font-bold tracking-[-0.02em]">Consultar placa</h1>
           <div className="mt-1 text-[15px] text-pretty text-muted">
             Digite a placa de qualquer veículo, o seu ou de outra pessoa.
           </div>

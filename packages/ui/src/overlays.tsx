@@ -1,5 +1,5 @@
-// Sheet: bottom sheet below 768px, full-height 480px panel on the right from 768px.
-// SidePanel: full screen on mobile, right panel with the list visible behind from 768px.
+// Sheet: bottom sheet below 768px, centered v14 dialog (max 520px, or 560px when wide) from 768px.
+// SidePanel: full screen on mobile, centered v14 dialog from 768px.
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { cn } from './cn.ts';
 
@@ -52,15 +52,19 @@ export interface SheetProps {
   label: string;
   children: ReactNode;
   className?: string;
+  /** 560px dialog (item detail) instead of 520px. */
+  wide?: boolean;
 }
 
-export function Sheet({ open, onClose, label, children, className }: SheetProps) {
+const DIALOG = 'tablet:max-h-[calc(100vh-48px)] tablet:rounded-22 tablet:shadow-modal';
+
+export function Sheet({ open, onClose, label, children, className, wide }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   useDialogBehavior(open, onClose, panelRef);
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-scrim tablet:items-stretch tablet:justify-end"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-scrim tablet:items-center tablet:bg-scrim-modal tablet:p-6 tablet:backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
@@ -71,12 +75,14 @@ export function Sheet({ open, onClose, label, children, className }: SheetProps)
         tabIndex={-1}
         onClick={e => e.stopPropagation()}
         className={cn(
-          'flex max-h-[92vh] w-full max-w-[480px] flex-col gap-[18px] overflow-y-auto rounded-t-20 bg-white px-[22px] pt-2.5 pb-[30px] outline-0',
-          'tablet:h-screen tablet:max-h-screen tablet:rounded-none',
+          'qr-pop flex max-h-[92vh] w-full max-w-[480px] flex-col gap-[18px] overflow-y-auto rounded-t-20 bg-white px-[22px] pt-2.5 pb-[30px] outline-0',
+          DIALOG,
+          'tablet:px-[26px] tablet:py-6',
+          wide ? 'tablet:max-w-[560px]' : 'tablet:max-w-[520px]',
           className,
         )}
       >
-        <div aria-hidden="true" className="h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-border" />
+        <div aria-hidden="true" className="h-[5px] w-10 shrink-0 self-center rounded-[3px] bg-border tablet:hidden" />
         {children}
       </div>
     </div>
@@ -97,7 +103,7 @@ export function SidePanel({ open, onClose, label, children }: SidePanelProps) {
   return (
     <div
       data-screen-label={label}
-      className="fixed inset-0 z-20 flex justify-center bg-page tablet:justify-end tablet:bg-scrim-panel"
+      className="fixed inset-0 z-20 flex justify-center bg-page tablet:items-center tablet:bg-scrim-modal tablet:p-6 tablet:backdrop-blur-[3px]"
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -108,7 +114,10 @@ export function SidePanel({ open, onClose, label, children }: SidePanelProps) {
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="flex w-full max-w-[480px] flex-col overflow-y-auto bg-white outline-0 tablet:shadow-side-panel"
+        className={cn(
+          'qr-pop flex w-full max-w-[480px] flex-col overflow-y-auto bg-white outline-0 tablet:max-w-[560px]',
+          DIALOG,
+        )}
       >
         {children}
       </div>

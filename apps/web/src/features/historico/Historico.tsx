@@ -3,7 +3,6 @@ import { dateBR, dateLongBR, DAY_MS, fmtInt, FREE_HISTORY_DAYS, money, normalize
 import type { MaintenanceRecord, Vehicle } from '@qr/api-client';
 import {
   AdSlot,
-  Button,
   EmptyState,
   FilterPill,
   Icon,
@@ -12,7 +11,6 @@ import {
   Input,
   Notice,
   PlusIcon,
-  ScreenTitle,
   VehicleImage,
   cn,
 } from '@qr/ui';
@@ -24,7 +22,7 @@ import { useAds } from '../../lib/ads.ts';
 import { useCatalog } from '../../lib/data/catalog.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { addVehicleOrPaywall } from '../../lib/navigation.ts';
-import { openSheet, useUi, type HistFilter } from '../../lib/ui-store.ts';
+import { useUi, type HistFilter } from '../../lib/ui-store.ts';
 
 const FILTERS: Array<[HistFilter, string]> = [
   ['todos', 'Todas'],
@@ -230,13 +228,6 @@ export function Historico() {
 
   return (
     <div className="flex flex-1 flex-col gap-[14px] px-[22px] pt-[22px] pb-6">
-      <div className="flex items-center justify-between gap-3">
-        <ScreenTitle>Histórico</ScreenTitle>
-        <Button size="pill" icon={<PlusIcon />} onClick={() => openSheet({ type: 'register' })}>
-          Registrar troca
-        </Button>
-      </div>
-
       <VehiclePicker all={all} onAll={v => set({ histVehicle: v ? 'all' : 'active' })} />
 
       <Input
