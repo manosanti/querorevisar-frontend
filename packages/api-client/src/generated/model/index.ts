@@ -27,6 +27,7 @@ export * from './devSignin.ts';
 export * from './devSignup.ts';
 export * from './devUser.ts';
 export * from './fieldError.ts';
+export * from './fipeHistoryPoint.ts';
 export * from './fipeOption.ts';
 export * from './flags.ts';
 export * from './getManufacturerPlan200.ts';

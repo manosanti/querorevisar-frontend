@@ -1,18 +1,13 @@
-// Responsive shell: bottom tabs (<768), 88px rail (768–1099), 248px sidebar (>=1100). docs/screens.md#shell
-import { BottomTabs, RouteBar, SideNav, TAB_ICONS, type NavItem } from '@qr/ui';
+// v14 shell (docs/screens.md#shell): bottom tabs and a compact top bar (<768), 88px rail (768–1099) and the
+// 248px grouped sidebar (>=1100), with the sticky top bar from 768px.
+import { BottomTabs, RouteBar, SideNav, TAB_ICONS, type NavGroup, type NavItem } from '@qr/ui';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useAuth } from '../lib/auth/store.ts';
 import { useAppModel } from '../lib/model.ts';
 import { openSheet, useUi, type Tab } from '../lib/ui-store.ts';
+import { pageTitle, TopBar } from './TopBar.tsx';
 import { useBreakpoint } from './use-breakpoint.ts';
-
-const TABS: Array<{ key: Tab; label: string; href: string }> = [
-  { key: 'painel', label: 'Painel', href: '/' },
-  { key: 'itens', label: 'Itens', href: '/itens' },
-  { key: 'historico', label: 'Histórico', href: '/historico' },
-  { key: 'conta', label: 'Conta', href: '/conta' },
-];
 
 export function tabForPath(pathname: string): Tab | null {
   if (pathname === '/') return 'painel';
@@ -28,48 +23,62 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: s => s.location.pathname });
   const pending = useRouterState({ select: s => s.status === 'pending' });
   const lastTab = useUi(s => s.lastTab);
-  const current = tabForPath(pathname) ?? lastTab;
+  const onLookups = pathname.startsWith('/consultas');
+  const current = tabForPath(pathname) ?? (onLookups ? null : lastTab);
   const model = useAppModel();
   const session = useAuth(s => s.session);
 
-  const items: NavItem[] = TABS.map(t => ({
-    key: t.key,
-    label: t.label,
-    icon: TAB_ICONS[t.key],
-    active: current === t.key,
-    href: t.href,
-    onSelect: () => void navigate({ to: t.href }),
-  }));
+  const item = (key: Tab | 'consultas', label: string, href: string, count?: number): NavItem => ({
+    key,
+    label,
+    icon: TAB_ICONS[key],
+    active: key === 'consultas' ? onLookups : current === key,
+    href,
+    onSelect: () => void navigate({ to: href }),
+    ...(count ? { count } : {}),
+  });
+  const attention = model.counts.over + model.counts.warn;
+  const account = item('conta', model.lookupsOn ? 'Plano e créditos' : 'Conta', '/conta');
+  const carItems = [
+    item('painel', 'Visão geral', '/'),
+    item('itens', 'Manutenção', '/itens', attention),
+    item('historico', 'Histórico', '/historico'),
+  ];
+  const groups: NavGroup[] = [
+    { label: 'Meu carro', items: carItems },
+    ...(model.lookupsOn
+      ? [{ label: 'Antes de comprar', items: [item('consultas', 'Consultar placa', '/consultas')] }]
+      : []),
+    { label: 'Conta', items: [account] },
+  ];
 
   const name = !model.isAnonymous ? (model.me?.name ?? session?.user.name ?? null) : null;
   const letter = name ? name.charAt(0).toUpperCase() : '?';
+  const plan = model.plan === 'free' ? 'Plano Grátis' : 'Premium';
+  const title = pageTitle(pathname, model.lookupsOn);
 
   return (
-    <div className="min-h-screen bg-page">
-      <div className="relative mx-auto flex min-h-screen max-w-[480px] flex-col bg-white shadow-shell-mobile tablet:max-w-none tablet:flex-row">
-        {bp !== 'mobile' ? (
-          <SideNav
-            variant={bp === 'desktop' ? 'full' : 'rail'}
-            items={items}
-            onRegister={() => openSheet({ type: 'register' })}
-            lookup={
-              model.lookupsOn ? { href: '/consultas', onSelect: () => void navigate({ to: '/consultas' }) } : undefined
-            }
-            logoSrc="/brand/logo-horizontal.webp"
-            iconSrc="/brand/icone.webp"
-            user={{
-              letter,
-              name: name ?? 'Conta',
-              sub: `Plano ${model.plan === 'free' ? 'Grátis' : 'Premium'}${model.lookupsOn ? ` · ${model.creditsLabel}` : ''}`,
-              onSelect: () => void navigate({ to: '/conta' }),
-            }}
-          />
-        ) : null}
-        <div className="mx-auto flex w-full min-w-0 flex-1 flex-col tablet:max-w-[780px] desktop:max-w-[1200px]">
-          {pending ? <RouteBar /> : null}
-          <main className="flex flex-1 flex-col">{children}</main>
-          {bp === 'mobile' ? <BottomTabs items={items} /> : null}
-        </div>
+    <div className="flex min-h-screen bg-page">
+      {bp !== 'mobile' ? (
+        <SideNav
+          variant={bp === 'desktop' ? 'full' : 'rail'}
+          groups={groups}
+          logoSrc="/brand/logo-horizontal.webp"
+          iconSrc="/brand/icone.webp"
+          user={{
+            letter,
+            name: name ?? 'Conta',
+            sub: `${plan}${model.lookupsOn ? ` · ${model.creditsLabel}` : ''}`,
+            onSelect: () => void navigate({ to: '/conta' }),
+            onLogout: model.isAnonymous ? undefined : () => openSheet({ type: 'logout' }),
+          }}
+        />
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {pending ? <RouteBar /> : null}
+        <TopBar title={title} compact={bp === 'mobile'} overview={pathname === '/'} />
+        <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col">{children}</main>
+        {bp === 'mobile' ? <BottomTabs items={[...carItems, { ...account, label: 'Conta' }]} /> : null}
       </div>
     </div>
   );

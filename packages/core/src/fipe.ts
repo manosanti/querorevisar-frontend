@@ -8,12 +8,12 @@ export function fipeTrend(deltaPct: number | null | undefined): FipeTrend {
   return deltaPct > 0 ? 'up' : 'down';
 }
 
-/** "▲ 1,2% em 30 dias", "▼ 0,8% em 30 dias" or "Estável em 30 dias". deltaPct is a percentage (1.2 = 1,2%). */
+/** v14: "+1,2% em 30 dias", "−0,8% em 30 dias" (minus sign) or "Estável em 30 dias". deltaPct is a percentage. */
 export function fipeDeltaText(deltaPct: number | null | undefined): string {
   const rounded = Math.round((deltaPct ?? 0) * 10) / 10;
   if (!rounded) return 'Estável em 30 dias';
   const abs = Math.abs(rounded).toFixed(1).replace('.', ',');
-  return `${rounded > 0 ? '▲' : '▼'} ${abs}% em 30 dias`;
+  return `${rounded > 0 ? '+' : '−'}${abs}% em 30 dias`;
 }
 
 /** "atualizada há N dias" (singular for one day, "hoje" on the same day). */

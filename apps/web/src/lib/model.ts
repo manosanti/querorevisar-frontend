@@ -8,6 +8,7 @@ import {
   KEY_ITEMS,
   KEY_ITEMS_LIMIT,
   kmLabel,
+  STATUS_LABEL,
   statusBadge,
   statusLine,
   type CatalogItem,
@@ -55,7 +56,8 @@ export function buildRows(
       item,
       status,
       line: statusLine(item, status, vehicle.kmPerMonth),
-      badge: statusBadge(status),
+      // v14 badge: "Atenção 88%" (the shared rule keeps "88%" for the API and the fixtures).
+      badge: status.key === 'warn' ? `${STATUS_LABEL.warn} ${statusBadge(status)}` : statusBadge(status),
       barPct: barPercent(status),
     };
   });

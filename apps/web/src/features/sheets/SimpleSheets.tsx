@@ -2,10 +2,10 @@
 // plus account deletion (LGPD) and the iOS install guide.
 import { api } from '@qr/api-client';
 import { fmtInt, parseNumber, recordsTxt } from '@qr/core';
-import { BigNumberInput, Button, Icon, ICON_PATHS, toast } from '@qr/ui';
+import { Button, Icon, ICON_PATHS, toast } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
-import { archiveVehicle, confirmKm, deleteVehicle, updateKm } from '../../lib/actions.ts';
+import { archiveVehicle, deleteVehicle, updateKm } from '../../lib/actions.ts';
 import { stopAnalytics } from '../../lib/analytics.ts';
 import { auth, useAuth } from '../../lib/auth/store.ts';
 import { clearQueryCache } from '../../lib/data/query.ts';
@@ -32,39 +32,33 @@ export function KmSheet() {
   const [draft, setDraft] = useState('');
   const maxRecordKm = m.vehicleRecords.reduce((a, r) => Math.max(a, r.km), 0);
   return (
-    <div className="flex flex-col gap-4">
-      <Title>Rodou quanto?</Title>
-      <Text className="-mt-2">
-        Estimamos {fmtInt(m.estKm)} km pela sua média de {fmtInt(vehicle.kmPerMonth)} km por mês.
+    <div className="flex flex-col gap-[18px]">
+      <h2 className="m-0 text-[18px] font-semibold">Corrigir km</h2>
+      <Text className="-mt-1.5 text-[15px] text-ink-2">
+        Estimamos {fmtInt(m.estKm)} km pela sua média de {fmtInt(vehicle.kmPerMonth)} km por mês. Digite o que aparece
+        no painel.
       </Text>
-      <BigNumberInput
+      <input
         aria-label="Km no painel"
-        suffix="km no painel"
-        height={56}
-        fontSize={24}
+        inputMode="numeric"
         placeholder={fmtInt(m.estKm)}
+        className="h-[60px] rounded-12 border border-border px-4 text-[26px] font-semibold tabular-nums"
         value={draft}
         onChange={e => {
           const n = parseNumber(e.target.value);
           setDraft(n === null ? '' : fmtInt(n));
         }}
       />
-      <div className="grid grid-cols-2 gap-2.5">
-        <Button
-          variant="outline"
-          onClick={async () => {
-            await confirmKm(vehicle);
-            closeSheet();
-          }}
-        >
-          Está certo
+      <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
+        <Button variant="soft" onClick={closeSheet}>
+          Cancelar
         </Button>
         <Button
           onClick={async () => {
             if (await updateKm(vehicle, parseNumber(draft), maxRecordKm)) closeSheet();
           }}
         >
-          Salvar
+          Salvar km
         </Button>
       </div>
     </div>

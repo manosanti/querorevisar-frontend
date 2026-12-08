@@ -102,6 +102,37 @@
   }
 }
 
+/* v14 entrances: page content (qr-in) and dialogs (qr-pop). */
+@keyframes qrin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes qrpop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.qr-in {
+  animation: qrin 0.25s ease;
+}
+
+.qr-pop {
+  animation: qrpop 0.18s ease;
+}
+
 /* Hover "água": a primary circle rises from below and the text turns white (light variant rises white). */
 [data-water] {
   position: relative;
@@ -190,6 +221,11 @@
   [data-water],
   [data-water]::before {
     transition: none;
+  }
+
+  .qr-in,
+  .qr-pop {
+    animation: none;
   }
 }
 

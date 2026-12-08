@@ -139,7 +139,7 @@ export function Onboarding({ mode, replaceId }: { mode: 'primeiro' | 'adicionar'
         <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col gap-[26px] px-6 pt-[18px] pb-8">
           <div>
             <BackButton onClick={back} />
-            <h1 className="m-0 mt-[18px] text-[30px] leading-[1.15] font-bold tracking-[-0.025em] text-pretty">
+            <h1 className="m-0 mt-[18px] font-display text-[30px] leading-[1.1] font-extrabold tracking-[-0.02em] text-pretty [font-stretch:108%]">
               Qual é o seu veículo?
             </h1>
             <div className="mt-2 text-[15.5px] text-pretty text-muted">

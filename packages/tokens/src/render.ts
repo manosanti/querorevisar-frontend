@@ -8,6 +8,7 @@ export function renderTokensCss(): string {
     ...Object.entries(shadows).map(([k, v]) => `  --shadow-${k}: ${v};`),
     ...Object.entries(radii).map(([k, v]) => `  --radius-${k}: ${v};`),
     `  --font-family: ${font.family};`,
+    `  --font-display-family: ${font.display};`,
   ];
   return `${HEADER}:root {\n${lines.join('\n')}\n}\n`;
 }
@@ -15,6 +16,7 @@ export function renderTokensCss(): string {
 export function renderThemeCss(): string {
   const lines = [
     '  --font-sans: var(--font-family);',
+    '  --font-display: var(--font-display-family);',
     ...Object.keys(colors).map(k => `  --color-${k}: var(--${k});`),
     ...Object.keys(shadows).map(k => `  --shadow-${k}: var(--shadow-${k});`),
     ...Object.keys(radii).map(k => `  --radius-${k}: var(--radius-${k});`),

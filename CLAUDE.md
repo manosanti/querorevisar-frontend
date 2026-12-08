@@ -9,7 +9,7 @@ Você vai construir o QueroRevisar do zero seguindo `docs/PLAN.json`. Leia este 
 3. `docs/design-system.md` e `docs/screens.md`: visual e comportamento.
 4. `docs/api.md` e `docs/db.sql`: contrato e banco.
 5. `docs/mercadopago.md` e `docs/vehicle-data.md`: integrações externas.
-6. `docs/reference/QueroRevisar v7 responsivo.dc.html`: protótipo navegável. Abra no navegador (precisa de `support.js`, `catalog.js`, `planos.js` e `brand/` na mesma pasta). **É a fonte da verdade visual e de textos.** Em caso de conflito entre um documento e o protótipo, o protótipo vence no visual e nos textos; os documentos vencem em arquitetura e segurança.
+6. `docs/reference/QueroRevisar v14.dc.html`: protótipo navegável (só desktop). Abra no navegador (precisa de `support.js` e `brand/` na mesma pasta). **É a fonte da verdade visual e de textos** desde 08/12/2026; as regras de celular, que a v14 não desenha, estão em `docs/screens.md`. A `v7 responsivo` fica como referência dos textos e telas que a v14 não cobre (onboarding, conta, sheets). Em caso de conflito entre um documento e o protótipo, o protótipo vence no visual e nos textos; os documentos vencem em arquitetura e segurança.
 
 ## Regras inegociáveis
 

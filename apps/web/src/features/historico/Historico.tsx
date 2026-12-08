@@ -1,39 +1,30 @@
-// Histórico (docs/screens.md#histórico): vehicle selector, search, filters, totals, list (mobile) or table (≥768).
-import { dateBR, dateLongBR, DAY_MS, fmtInt, FREE_HISTORY_DAYS, money, normalizeText } from '@qr/core';
+// Histórico (v14, docs/screens.md#histórico): month strip of the year, then one card with the filters, the
+// totals and the table (≥768: Data | Item | Onde | Km | Custo) or a list on phones. The vehicle selector with
+// "Todos os veículos" shows only with more than one vehicle.
+import { dateShortBR, fmtInt, money, moneyShort, normalizeText } from '@qr/core';
 import type { MaintenanceRecord, Vehicle } from '@qr/api-client';
-import {
-  AdSlot,
-  Button,
-  EmptyState,
-  FilterPill,
-  Icon,
-  ICON_PATHS,
-  InfoTile,
-  Input,
-  Notice,
-  PlusIcon,
-  ScreenTitle,
-  VehicleImage,
-  cn,
-} from '@qr/ui';
+import { AdSlot, Icon, ICON_PATHS, Input, Notice, PlusIcon, VehicleImage, cn } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Page } from '../../components/Page.tsx';
 import { useBreakpoint } from '../../components/use-breakpoint.ts';
 import { env } from '../../env.ts';
 import { useAds } from '../../lib/ads.ts';
 import { useCatalog } from '../../lib/data/catalog.ts';
 import { useAppModel } from '../../lib/model.ts';
+import { FREE_HISTORY_NOTICE, withinPlan } from '../../lib/history.ts';
+import { monthTotals, spendDate } from '../../lib/overview.ts';
 import { addVehicleOrPaywall } from '../../lib/navigation.ts';
-import { openSheet, useUi, type HistFilter } from '../../lib/ui-store.ts';
+import { useUi, type HistFilter } from '../../lib/ui-store.ts';
 
 const FILTERS: Array<[HistFilter, string]> = [
   ['todos', 'Todas'],
-  ['casa', 'Em casa'],
   ['mec', 'No mecânico'],
+  ['casa', 'Em casa'],
   ['custo', 'Com custo'],
 ];
-const COLS =
-  'grid-cols-[minmax(96px,.8fr)_minmax(0,1.6fr)_minmax(84px,.7fr)_minmax(0,1fr)_minmax(84px,.7fr)_minmax(84px,.7fr)]';
+const COLS = 'grid-cols-[120px_minmax(0,1.6fr)_minmax(0,1fr)_110px_110px]';
+const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const typeLabel = (v: Vehicle) => (v.type === 'moto' ? 'Moto' : 'Carro');
 
 interface Entry {
@@ -82,7 +73,7 @@ function VehiclePicker({ all, onAll }: { all: boolean; onAll: (all: boolean) => 
       onClick={onPick}
       className={cn(
         'flex w-full items-center gap-3 rounded-10 border-0 p-2 text-left',
-        selected ? 'bg-surface-1' : 'bg-transparent',
+        selected ? 'bg-primary-tint' : 'bg-transparent',
       )}
     >
       <span className="flex h-10 w-10 flex-none items-center justify-center">{lead}</span>
@@ -101,8 +92,7 @@ function VehiclePicker({ all, onAll }: { all: boolean; onAll: (all: boolean) => 
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        data-water=""
-        className="flex w-full items-center gap-3 rounded-14 border border-border bg-white py-2 pr-[14px] pl-2 text-left"
+        className="flex w-full items-center gap-3 rounded-14 border border-line bg-white py-2 pr-[14px] pl-2 text-left hover:border-primary"
       >
         <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-10 bg-surface-1">
           {all && many ? (
@@ -127,7 +117,7 @@ function VehiclePicker({ all, onAll }: { all: boolean; onAll: (all: boolean) => 
         />
       </button>
       {open ? (
-        <div className="absolute top-[calc(100%+6px)] right-0 left-0 z-5 rounded-14 border border-border bg-white p-1.5 shadow-dropdown">
+        <div className="absolute top-[calc(100%+6px)] right-0 left-0 z-5 rounded-14 border border-line bg-white p-1.5 shadow-popover">
           <div role="listbox" aria-label="Veículo">
             {many
               ? option(
@@ -181,10 +171,13 @@ export function Historico() {
   const navigate = useNavigate();
   const wide = useBreakpoint() !== 'mobile';
   const { histVehicle, histFilter: filter, histQuery: query, set, setActiveVehicle } = useUi();
+  const [month, setMonth] = useState<number | null>(null);
   const { data: catalogFile } = useCatalog();
   const ads = useAds();
   const vehicle = m.vehicle!;
-  const all = histVehicle === 'all' && m.vehicles.length > 1;
+  const many = m.vehicles.length > 1;
+  const all = histVehicle === 'all' && many;
+  const year = new Date().getFullYear();
 
   const names = useMemo(() => {
     const map = new Map<string, { name: string; category: string }>();
@@ -193,7 +186,7 @@ export function Historico() {
     return map;
   }, [catalogFile]);
 
-  const { visible, total, hiddenByPlan } = useMemo(() => {
+  const { pool, total, hiddenByPlan } = useMemo(() => {
     const sources = all ? m.vehicles : [vehicle];
     const byId = new Map(sources.map(v => [v.id, v] as const));
     let pool: Entry[] = m.records
@@ -203,15 +196,33 @@ export function Historico() {
         return { record: r, vehicle: byId.get(r.vehicleId)!, name: n?.name ?? 'Item', category: n?.category ?? '' };
       });
     const total = pool.length;
-    if (m.plan === 'free') {
-      const cutoff = Date.now() - FREE_HISTORY_DAYS * DAY_MS;
-      pool = pool.filter(p => !p.record.date || new Date(`${p.record.date}T12:00`).getTime() >= cutoff);
-    }
-    const hiddenByPlan = pool.length < total;
+    const kept = new Set(
+      withinPlan(
+        pool.map(p => p.record),
+        m.plan,
+      ),
+    );
+    pool = pool.filter(p => kept.has(p.record));
+    return { pool, total, hiddenByPlan: pool.length < total };
+  }, [all, m.vehicles, m.records, m.plan, vehicle, names]);
+
+  const months = useMemo(
+    () =>
+      monthTotals(
+        pool.map(p => p.record),
+        year,
+      ),
+    [pool, year],
+  );
+  const top = Math.max(1, ...months);
+
+  const visible = useMemo(() => {
     const q = normalizeText(query);
-    const visible = pool
+    const ym = month === null ? null : `${year}-${String(month + 1).padStart(2, '0')}`;
+    return pool
       .filter(
         p =>
+          (!ym || (spendDate(p.record) ?? '').startsWith(ym)) &&
           (!q || normalizeText(`${p.name} ${p.record.brand ?? ''} ${p.category}`).includes(q)) &&
           (filter === 'todos' ||
             (filter === 'casa' && p.record.where !== 'shop') ||
@@ -219,57 +230,111 @@ export function Historico() {
             (filter === 'custo' && !!p.record.costCents)),
       )
       .sort((a, b) => (b.record.date ?? '').localeCompare(a.record.date ?? '') || b.record.km - a.record.km);
-    return { visible, total, hiddenByPlan };
-  }, [all, m.vehicles, m.records, m.plan, vehicle, names, query, filter]);
+  }, [pool, query, filter, month, year]);
 
   const open = (e: Entry) => {
     if (e.vehicle.id !== vehicle.id) setActiveVehicle(e.vehicle.id);
     void navigate({ to: '/itens/$itemId', params: { itemId: e.record.itemId } });
   };
   const spent = visible.reduce((sum, e) => sum + (e.record.costCents ?? 0), 0);
+  const placeBadge = (e: Entry) => (
+    <span
+      className={cn(
+        'rounded-20 px-[9px] py-[3px] text-[12.5px] font-semibold whitespace-nowrap',
+        e.record.where === 'shop' ? 'bg-primary-tint text-primary' : 'bg-warn-bg text-warn-fg',
+      )}
+    >
+      {e.record.where === 'shop' ? 'No mecânico' : 'Em casa'}
+    </span>
+  );
+  const sub = (e: Entry) => [all ? e.vehicle.model : null, e.record.brand].filter(Boolean).join(' · ');
 
   return (
-    <div className="flex flex-1 flex-col gap-[14px] px-[22px] pt-[22px] pb-6">
-      <div className="flex items-center justify-between gap-3">
-        <ScreenTitle>Histórico</ScreenTitle>
-        <Button size="pill" icon={<PlusIcon />} onClick={() => openSheet({ type: 'register' })}>
-          Registrar troca
-        </Button>
-      </div>
+    <Page>
+      {many ? (
+        <div className="tablet:max-w-[380px]">
+          <VehiclePicker all={all} onAll={v => set({ histVehicle: v ? 'all' : 'active' })} />
+        </div>
+      ) : null}
 
-      <VehiclePicker all={all} onAll={v => set({ histVehicle: v ? 'all' : 'active' })} />
+      <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-label={`Gasto por mês em ${year}`}>
+        {months.map((v, i) => {
+          const on = month === i;
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={on}
+              aria-label={`${MONTHS[i]} ${v ? moneyShort(v) : 'sem gasto'}`}
+              onClick={() => setMonth(on ? null : i)}
+              className={cn(
+                'flex h-[118px] flex-[0_0_64px] flex-col items-center justify-between rounded-14 bg-white p-2.5 tablet:flex-[1_0_84px]',
+                on ? 'border-2 border-primary' : 'border border-line',
+              )}
+            >
+              <span className="text-[12.5px] font-semibold text-muted">{MONTHS[i]}</span>
+              <span aria-hidden="true" className="flex h-11 w-7 items-end">
+                <span
+                  className={cn(
+                    'min-h-[3px] w-full rounded-[5px]',
+                    on ? 'bg-primary' : v ? 'bg-primary-line' : 'bg-line-soft',
+                  )}
+                  style={{ height: `${Math.round((v / top) * 100)}%` }}
+                />
+              </span>
+              <span className={cn('text-[13px] font-bold tabular-nums', v ? 'text-ink' : 'text-none-fg')}>
+                {v ? moneyShort(v) : '—'}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <Input
         aria-label="Buscar troca, peça ou marca"
         placeholder="Buscar troca, peça ou marca"
         value={query}
+        className="tablet:max-w-[360px]"
         onChange={e => set({ histQuery: e.target.value })}
       />
-      <div className="flex gap-2 overflow-x-auto pb-0.5" role="group" aria-label="Filtros">
-        {FILTERS.map(([key, label]) => (
-          <FilterPill key={key} active={filter === key} onClick={() => set({ histFilter: key })}>
-            {label}
-          </FilterPill>
-        ))}
-      </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <InfoTile label="Trocas registradas" value={visible.length} />
-        <InfoTile label="Gasto informado" value={money(spent)} />
-      </div>
-
-      <div className="flex flex-col">
+      <section aria-label="Trocas registradas" className="overflow-hidden rounded-18 border border-line bg-white">
+        <div className="flex flex-wrap items-center gap-4 border-b border-line-soft px-4 py-3.5 tablet:px-6">
+          <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Filtros">
+            {FILTERS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                onClick={() => set({ histFilter: key })}
+                className={cn(
+                  'h-[34px] shrink-0 rounded-[17px] bg-white px-3 text-[13.5px] font-semibold whitespace-nowrap',
+                  filter === key ? 'border-2 border-primary' : 'border border-border',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex gap-[22px] text-[14px]">
+            <span>
+              <span className="text-muted">Trocas</span> <b className="tabular-nums">{visible.length}</b>
+            </span>
+            <span>
+              <span className="text-muted">Gasto informado</span> <b className="tabular-nums">{money(spent)}</b>
+            </span>
+          </div>
+        </div>
         {wide ? (
           <div
             className={cn(
-              'grid gap-4 border-b border-border py-2 text-[12px] font-semibold tracking-[.04em] text-subtle uppercase',
+              'grid gap-4 border-b border-line-soft px-6 py-2.5 text-[12px] font-semibold tracking-[.04em] text-subtle uppercase',
               COLS,
             )}
           >
             <span>Data</span>
             <span>Item</span>
             <span>Onde</span>
-            <span>Marca</span>
             <span className="text-right">Km</span>
             <span className="text-right">Custo</span>
           </div>
@@ -281,32 +346,33 @@ export function Historico() {
                 type="button"
                 onClick={() => open(e)}
                 className={cn(
-                  'grid w-full items-center gap-4 border-0 border-b border-border bg-transparent py-[13px] text-left text-[14.5px]',
+                  'grid w-full items-center gap-4 border-0 border-b border-line-soft bg-transparent px-6 py-[13px] text-left hover:bg-surface-cool focus-visible:-outline-offset-2',
                   COLS,
                 )}
               >
-                <span className="text-muted tabular-nums">{e.record.date ? dateBR(e.record.date) : '—'}</span>
-                <span className="min-w-0 font-semibold">
-                  {e.name}
-                  {all ? <span className="block text-[12.5px] font-medium text-muted">{e.vehicle.model}</span> : null}
+                <span className="text-[14px] text-ink-2">{e.record.date ? dateShortBR(e.record.date) : '—'}</span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">{e.name}</span>
+                  {sub(e) ? <span className="block text-[12.5px] text-muted">{sub(e)}</span> : null}
                 </span>
-                <span>{e.record.where === 'shop' ? 'Mecânico' : 'Em casa'}</span>
-                <span className="min-w-0 text-ink-2">{e.record.brand || '—'}</span>
-                <span className="text-right font-semibold tabular-nums">{fmtInt(e.record.km)} km</span>
-                <span className="text-right tabular-nums">{e.record.costCents ? money(e.record.costCents) : '—'}</span>
+                <span>{placeBadge(e)}</span>
+                <span className="text-right text-ink-2 tabular-nums">{fmtInt(e.record.km)}</span>
+                <span className="text-right font-bold tabular-nums">
+                  {e.record.costCents ? money(e.record.costCents) : '—'}
+                </span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => open(e)}
-                className="flex w-full items-center gap-3 border-0 border-b border-border bg-transparent py-[14px] text-left transition-transform active:scale-96"
+                className="flex w-full items-center gap-3 border-0 border-b border-line-soft bg-transparent px-4 py-3.5 text-left active:bg-surface-cool focus-visible:-outline-offset-2"
               >
                 {all ? <VehicleImage type={e.vehicle.type} size={40} alt={e.vehicle.model} /> : null}
                 <div className="min-w-0 flex-1">
                   <div className="text-[15.5px] font-semibold">{e.name}</div>
                   <div className="text-[13px] text-muted">
                     {[
-                      e.record.date ? dateLongBR(e.record.date) : 'Data não informada',
+                      e.record.date ? dateShortBR(e.record.date) : 'Data não informada',
                       e.record.where === 'shop' ? 'No mecânico' : 'Em casa',
                       e.record.brand,
                     ]
@@ -316,12 +382,14 @@ export function Historico() {
                 </div>
                 <div className="text-right">
                   <div className="text-[15px] font-semibold tabular-nums">{fmtInt(e.record.km)} km</div>
-                  <div className="text-[13px] text-muted">{e.record.costCents ? money(e.record.costCents) : ''}</div>
+                  <div className="text-[13px] font-bold tabular-nums">
+                    {e.record.costCents ? money(e.record.costCents) : ''}
+                  </div>
                 </div>
               </button>
             )}
             {i === 1 && ads.show ? (
-              <div className="my-2.5 flex items-center gap-3 rounded-16 border border-border p-[14px]">
+              <div className="m-2.5 flex items-center gap-3 rounded-16 border border-line p-[14px]">
                 <div className="h-[52px] w-[52px] flex-none rounded-12 bg-surface-2" />
                 <div className="min-w-0 flex-1">
                   <div className="text-[11.5px] font-semibold tracking-[.04em] text-subtle uppercase">Patrocinado</div>
@@ -333,7 +401,12 @@ export function Historico() {
             ) : null}
           </div>
         ))}
-      </div>
+        {visible.length === 0 ? (
+          <div className="px-6 py-8 text-center text-muted">
+            {total ? 'Nenhuma troca neste filtro.' : 'Nenhuma troca registrada ainda.'}
+          </div>
+        ) : null}
+      </section>
 
       {ads.show && visible.length > 0 ? (
         <AdSlot
@@ -346,15 +419,8 @@ export function Historico() {
         />
       ) : null}
       {m.plan === 'free' && hiddenByPlan ? (
-        <Notice className="rounded-16 px-4 py-[14px]">
-          O plano grátis mostra os últimos 12 meses. O histórico completo está no Premium.
-        </Notice>
+        <Notice className="rounded-16 px-4 py-[14px]">{FREE_HISTORY_NOTICE}</Notice>
       ) : null}
-      {visible.length === 0 ? (
-        <EmptyState>
-          {total ? 'Nenhuma troca encontrada com esses filtros.' : 'Nenhuma troca registrada ainda.'}
-        </EmptyState>
-      ) : null}
-    </div>
+    </Page>
   );
 }

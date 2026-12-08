@@ -52,6 +52,20 @@ export function dateLongBR(date: string): string {
   return new Date(`${date}T12:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/** v14 history date: "1 jun 2026" for a YYYY-MM-DD date. */
+export function dateShortBR(date: string): string {
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+  return `${d} ${MONTHS_SHORT[(m ?? 1) - 1]} ${y}`;
+}
+
+/** v14 "Última troca" month: "jun/26" for a YYYY-MM-DD date. */
+export function monthYearShortBR(date: string): string {
+  const [y, m] = date.slice(0, 10).split('-').map(Number);
+  return `${MONTHS_SHORT[(m ?? 1) - 1]}/${String(y).slice(2)}`;
+}
+
 /** Today as YYYY-MM-DD in local time. */
 export function todayIso(now: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');

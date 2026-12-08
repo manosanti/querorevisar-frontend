@@ -1,12 +1,29 @@
-// Design tokens extracted from docs/reference/QueroRevisar v7 responsivo.dc.html (see docs/design-system.md).
+// Design tokens extracted from docs/reference/QueroRevisar v14.dc.html (see docs/design-system.md).
 // This is the only place in the monorepo where raw color values are allowed.
 // tokens.css mirrors these values; src/tokens.test.ts keeps both in sync.
 
 export const colors = {
-  primary: '#0e5a66',
-  'primary-strong': '#0a434c',
-  band: '#125865',
-  'primary-tint': '#e7f0f1',
+  primary: '#1640b8',
+  'primary-strong': '#0f2f8a',
+  band: '#0b1f3a',
+  'primary-tint': '#e8eefc',
+  'primary-line': '#c7d5f7',
+  'band-2': '#12294a',
+  'band-deep': '#050f1e',
+  'band-digit': '#14243a',
+  'on-band': '#b9c6dc',
+  'on-band-2': '#d6deeb',
+  'on-band-fill': 'rgba(255,255,255,.06)',
+  'on-band-line': 'rgba(255,255,255,.12)',
+  'on-band-ghost': 'rgba(255,255,255,.25)',
+  'on-band-error': '#ffb4ab',
+  accent: '#ffb020',
+  'accent-ink': '#1c1300',
+  'accent-soft': '#fff3dc',
+  'accent-text': '#6b4400',
+  'accent-light': '#ffcf6b',
+  'accent-fill': 'rgba(255,176,32,.12)',
+  'accent-line': 'rgba(255,176,32,.35)',
   ink: '#222222',
   'ink-2': '#555555',
   muted: '#6a6a6a',
@@ -16,8 +33,12 @@ export const colors = {
   'surface-1': '#f7f7f7',
   'surface-2': '#f4f4f4',
   'surface-3': '#f2f2f2',
-  track: '#f0f0f0',
-  page: '#ebeceb',
+  track: '#eef1f4',
+  page: '#f1f4f7',
+  line: '#e3e8ee',
+  'line-soft': '#eef1f4',
+  'ink-3': '#5d6875',
+  'surface-cool': '#f5f7fa',
   white: '#ffffff',
   'over-fg': '#c13515',
   'over-bg': '#fdf1f0',
@@ -30,9 +51,22 @@ export const colors = {
   'none-fg': '#929292',
   'control-border': '#c1c1c1',
   'ad-border': '#c1c1c1',
-  success: '#1f6b45',
+  success: '#0f6b3a',
+  'success-bg': '#e6f6ec',
+  mint: '#8fd8b4',
+  'gauge-ok': '#3d7bff',
+  'gauge-over': '#ff5a4e',
+  'gauge-none': '#5a6a80',
+  road: '#2a3442',
+  'road-line': '#ffd25a',
+  'road-done': 'rgba(95,211,154,.28)',
+  'plate-blue': '#1a3fc0',
+  'plate-ink': '#0d1117',
+  'flag-green': '#1f9d55',
+  'flag-yellow': '#ffd21f',
   scrim: 'rgba(0,0,0,.45)',
   'scrim-panel': 'rgba(0,0,0,.35)',
+  'scrim-modal': 'rgba(20,28,28,.32)',
   'on-band-border': 'rgba(255,255,255,.55)',
   'on-dark-soft': 'rgba(255,255,255,.22)',
   'on-dark-faint': 'rgba(255,255,255,.14)',
@@ -46,13 +80,20 @@ export const colors = {
 export type ColorToken = keyof typeof colors;
 
 export const shadows = {
-  'card-vehicle': 'rgba(0,0,0,.04) 0 0 0 1px, rgba(14,90,102,.10) 0 6px 14px 0, rgba(0,0,0,.08) 0 12px 28px -8px',
+  'card-vehicle': 'rgba(0,0,0,.04) 0 0 0 1px, rgba(22,64,184,.10) 0 6px 14px 0, rgba(0,0,0,.08) 0 12px 28px -8px',
   dropdown: 'rgba(0,0,0,.02) 0 0 0 1px, rgba(0,0,0,.04) 0 2px 6px 0, rgba(0,0,0,.1) 0 4px 8px 0',
   popover: 'rgba(0,0,0,.02) 0 0 0 1px, rgba(0,0,0,.04) 0 2px 6px 0, rgba(0,0,0,.12) 0 8px 24px 0',
   segmented: 'rgba(0,0,0,.08) 0 1px 4px',
   'shell-mobile': '0 0 40px rgba(0,0,0,.06)',
   'side-panel': '0 0 40px rgba(0,0,0,.14)',
-  toast: '0 10px 30px rgba(0,0,0,.22)',
+  toast: '0 10px 28px rgba(0,0,0,.18)',
+  'hero-media': '0 14px 30px rgba(0,0,0,.35)',
+  'card-pick': '0 10px 30px rgba(22,64,184,.10)',
+  'pack-hot': '0 20px 50px rgba(11,31,58,.30)',
+  modal: '0 30px 80px rgba(0,0,0,.2)',
+  'road-car': '0 6px 16px rgba(22,64,184,.35)',
+  'road-dot': '0 2px 6px rgba(0,0,0,.35)',
+  odometer: 'inset 0 2px 8px rgba(0,0,0,.6)',
 } as const;
 
 export const radii = {
@@ -61,19 +102,25 @@ export const radii = {
   '8': '8px',
   '9': '9px',
   '10': '10px',
+  '11': '11px',
   '12': '12px',
   '14': '14px',
   '16': '16px',
   '18': '18px',
   '20': '20px',
+  '22': '22px',
   '24': '24px',
+  '28': '28px',
 } as const;
 
 export const breakpoints = { tablet: 768, desktop: 1100 } as const;
 
 export const font = {
   family: 'Figtree, -apple-system, sans-serif',
-  googleFontsHref: 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap',
+  /** Display face of the v14 (model name, odometer, plates, big numbers). */
+  display: 'Archivo, Figtree, sans-serif',
+  googleFontsHref:
+    'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&display=swap',
 } as const;
 
 /** PWA manifest colors (theme_color = --band). */

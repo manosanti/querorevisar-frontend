@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 import { onboardCar } from './helpers.ts';
 
 const screens = [
-  ['Painel', '/'],
-  ['Itens', '/itens'],
+  ['Visão geral', '/'],
+  ['Manutenção', '/itens'],
   ['Histórico', '/historico'],
   ['Conta', '/conta'],
   ['Consultas', '/consultas'],
@@ -23,7 +23,7 @@ test('telas principais sem violações de acessibilidade', async ({ page }) => {
 
 test('login sem violações de acessibilidade', async ({ page }) => {
   await page.goto('/entrar');
-  await expect(page.getByText('Entre para ver seus veículos e alertas')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(result.violations.map(v => v.id)).toEqual([]);
 });

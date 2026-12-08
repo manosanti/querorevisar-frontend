@@ -25,7 +25,8 @@ const ogImage = new URL('/og.png', Astro.site).href;
 const noindex = isNoindex(path);
 const analytics = isAnalyticsConfigured(POSTHOG_KEY);
 // Figtree from Google Fonts. 800 is included because the landing prototype sets its headings at 800.
-const fontHref = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap';
+const fontHref =
+  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700;800&display=swap';
 ---
 
 <!doctype html>

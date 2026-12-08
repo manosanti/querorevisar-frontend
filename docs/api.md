@@ -29,16 +29,16 @@ Base: `${API_URL}`. JSON em camelCase. Autenticação `Authorization: Bearer <JW
 
 ## Veículos
 
-| Método | Rota                      | Corpo                                                                                                                                                           |
-| ------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | /v1/vehicles              | lista (ativos e arquivados)                                                                                                                                     |
-| POST   | /v1/vehicles              | `{ id, type, brand, model, year, km, plate?, fipeBrandCode?, fipeModelCode?, fipeYearCode?, replacesVehicleId? }` → 402 problem `vehicle-limit` no plano grátis |
-| PATCH  | /v1/vehicles/{id}         | campos editáveis                                                                                                                                                |
-| POST   | /v1/vehicles/{id}/km      | `{ km }` ou `{ confirmEstimate: true }` → veículo atualizado                                                                                                    |
-| POST   | /v1/vehicles/{id}/archive | vendido/trocado                                                                                                                                                 |
-| POST   | /v1/vehicles/{id}/restore | 402 no plano grátis                                                                                                                                             |
-| DELETE | /v1/vehicles/{id}         | soft delete com registros                                                                                                                                       |
-| GET    | /v1/vehicles/{id}/fipe    | `{ valueCents, referenceMonth, deltaPct30d, updatedAt }` (cache 7 dias)                                                                                         |
+| Método | Rota                      | Corpo                                                                                                                                                               |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | /v1/vehicles              | lista (ativos e arquivados)                                                                                                                                         |
+| POST   | /v1/vehicles              | `{ id, type, brand, model, year, km, plate?, fipeBrandCode?, fipeModelCode?, fipeYearCode?, replacesVehicleId? }` → 402 problem `vehicle-limit` no plano grátis     |
+| PATCH  | /v1/vehicles/{id}         | campos editáveis                                                                                                                                                    |
+| POST   | /v1/vehicles/{id}/km      | `{ km }` ou `{ confirmEstimate: true }` → veículo atualizado                                                                                                        |
+| POST   | /v1/vehicles/{id}/archive | vendido/trocado                                                                                                                                                     |
+| POST   | /v1/vehicles/{id}/restore | 402 no plano grátis                                                                                                                                                 |
+| DELETE | /v1/vehicles/{id}         | soft delete com registros                                                                                                                                           |
+| GET    | /v1/vehicles/{id}/fipe    | `{ valueCents, referenceMonth, deltaPct30d, updatedAt, history: [{ referenceMonth, valueCents }] }` (cache 7 dias; `history`: até 6 meses, do mais antigo ao atual) |
 
 ## Registros
 

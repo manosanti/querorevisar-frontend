@@ -64,6 +64,7 @@ Painel: "Precisa de atenção" lista over e warn, over primeiro, depois maior pc
 - Campos: item (obrigatório: "Escolha o item que você trocou"), km (obrigatório e > 0: "Informe o km de quando trocou"), data (opcional, não pode ser futura: "A data não pode ser no futuro"), custo (opcional, centavos), marca/peça (opcional), onde: casa | mecânico.
 - Se o km do registro for maior que a km estimada, atualizar `km` e `kmAt` do veículo.
 - Toast "Troca registrada".
+- **Vários itens de uma vez (v14, 08/12/2026):** "O que você trocou" aceita mais de um item. Cada item vira um registro com o mesmo km, data, marca e onde; o custo total é dividido igualmente em centavos e o resto fica no primeiro. Botão "Salvar {n} trocas" e toast "{n} trocas registradas". "Onde" começa em "No mecânico".
 
 ## Planos
 
@@ -109,7 +110,7 @@ Ao ativar o Premium: +2 créditos e toast "Premium ativado · +2 créditos de co
 
 ## FIPE no card do veículo
 
-- Valor FIPE do veículo, "atualizada há N dias" e variação em 30 dias ("▲ 1,2% em 30 dias", "▼ 0,8% em 30 dias" ou "Estável em 30 dias"). Subida em teal (#0e5a66 sobre #e7f0f1), queda em cinza (#555 sobre #f4f4f4).
+- Valor FIPE do veículo e variação em 30 dias no formato da v14 ("+1,2% em 30 dias", "−0,8% em 30 dias" ou "Estável em 30 dias"), num selo cinza (--ink-3 sobre --line-soft) nos dois sentidos. Gráfico dos últimos snapshots mensais quando houver 2 ou mais.
 - Cache de 7 dias por veículo antes de chamar a API de novo.
 - Variação: comparar com o snapshot do mês de referência anterior em `fipe_price_history`. Sem histórico ainda: "Estável em 30 dias".
 

@@ -1,6 +1,7 @@
-// Login / cadastro (docs/screens.md#login). Creating an account from the anonymous user keeps its data
+// Login / cadastro (v14, docs/screens.md#login): form column and, from 768px, the brand panel on the right.
+// With Google or Apple on, the e-mail form opens from "Entrar com e-mail". Creating an account from the anonymous user keeps its data
 // (Supabase updateUser/linkIdentity, or the dev auth link).
-import { AppleIcon, BackButton, Button, GoogleIcon, Input, toast } from '@qr/ui';
+import { AppleIcon, BackButton, Button, GoogleIcon, Input, toast, VehicleImage } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { env } from '../../env.ts';
@@ -33,6 +34,7 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
   const [pw, setPw] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const hasVehicle = m.vehicles.length > 0;
   const canClose = hasVehicle;
   const appleLogin = m.me?.flags.appleLogin ?? false;
@@ -118,154 +120,172 @@ export function Login({ initialMode, initialEmail, autoProvider, afterAuth = '/'
     }
   };
 
+  const social2 = env.googleLogin || appleLogin;
+  const form = (
+    <form
+      className="flex w-full flex-col gap-2.5 text-left"
+      onSubmit={e => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      {!signin ? (
+        <Input
+          variant="filled"
+          placeholder="Nome"
+          aria-label="Nome"
+          autoComplete="given-name"
+          value={name}
+          onChange={e => setName(e.target.value)}
+        />
+      ) : null}
+      <Input
+        variant="filled"
+        type="email"
+        placeholder="E-mail"
+        aria-label="E-mail"
+        autoComplete="email"
+        value={email}
+        onChange={e => setEmail(e.target.value.trim())}
+      />
+      <div className="relative">
+        <Input
+          variant="filled"
+          type={showPw ? 'text' : 'password'}
+          placeholder="Senha"
+          aria-label="Senha"
+          autoComplete={signin ? 'current-password' : 'new-password'}
+          className="pr-[84px]!"
+          value={pw}
+          onChange={e => setPw(e.target.value)}
+        />
+        <button
+          type="button"
+          onClick={() => setShowPw(s => !s)}
+          className="absolute top-1.5 right-1.5 h-10 border-0 bg-transparent px-3 text-[14px] font-semibold"
+        >
+          {showPw ? 'Ocultar' : 'Mostrar'}
+        </button>
+      </div>
+      <Button type="submit" block loading={busy} className="mt-1.5">
+        {signin ? 'Entrar' : 'Criar conta'}
+      </Button>
+      {signin ? (
+        <button
+          type="button"
+          onClick={() => void forgot()}
+          className="self-center border-0 bg-transparent p-2 text-[14px] font-semibold"
+        >
+          Esqueceu a senha?
+        </button>
+      ) : null}
+    </form>
+  );
+  const soft =
+    'flex h-12 w-full items-center justify-center gap-2 rounded-10 border-0 bg-page font-semibold hover:bg-line-soft';
+  const socialButtons = (
+    <>
+      {env.googleLogin ? (
+        <button type="button" className={soft} onClick={() => void social('google')}>
+          <GoogleIcon />
+          Continuar com Google
+        </button>
+      ) : null}
+      {appleLogin ? (
+        <button type="button" className={soft} onClick={() => void social('apple')}>
+          <AppleIcon />
+          Continuar com Apple
+        </button>
+      ) : null}
+    </>
+  );
+
   return (
-    <div className="fixed inset-0 z-25 flex justify-center bg-page">
-      <div className="flex w-full max-w-[480px] flex-col overflow-y-auto bg-white tablet:shadow-side-panel">
-        <div className="h-[58px] flex-none px-6 pt-[18px]">
-          {canClose ? <BackButton label="Fechar" onClick={() => goBack(navigate, '/')} /> : null}
-        </div>
-
-        <div className="flex flex-1 flex-col justify-center gap-7 px-8 pt-3 pb-6">
-          <div className="flex flex-col items-center gap-[14px] text-center">
-            <img
-              src="/brand/icone.webp"
-              alt=""
-              width={84}
-              height={84}
-              className="block h-[84px] w-[84px] object-contain"
-            />
-            <div>
-              <h1 className="m-0 text-[28px] font-bold tracking-[-0.02em]">
-                Quero<span className="text-primary">Revisar</span>
-              </h1>
-              <div className="mt-1 text-[15px] text-muted">
-                {signin ? 'Entre para ver seus veículos e alertas' : 'Crie sua conta e nunca mais esqueça uma troca'}
-              </div>
+    <div className="fixed inset-0 z-25 grid overflow-y-auto bg-white tablet:grid-cols-2">
+      <div className="relative flex items-center justify-center px-8 py-12">
+        {canClose ? (
+          <BackButton label="Fechar" className="absolute top-[18px] left-6" onClick={() => goBack(navigate, '/')} />
+        ) : null}
+        <div className="flex w-full max-w-[420px] flex-col items-center gap-[22px] text-center">
+          <img src="/brand/logo-horizontal.webp" alt="QueroRevisar" className="h-[34px] w-auto" />
+          <div>
+            <h1 className="m-0 text-[28px] font-semibold tracking-[-0.02em]">
+              {signin ? 'Bem-vindo de volta' : 'Criar conta'}
+            </h1>
+            <div className="mt-1 text-[15px] text-muted">
+              {signin ? 'Seu carro continua de onde você parou.' : 'Crie sua conta e nunca mais esqueça uma troca'}
             </div>
           </div>
-
-          <form
-            className="flex flex-col gap-2.5"
-            onSubmit={e => {
-              e.preventDefault();
-              void submit();
-            }}
-          >
-            {!signin ? (
-              <Input
-                variant="filled"
-                placeholder="Nome"
-                aria-label="Nome"
-                autoComplete="given-name"
-                value={name}
-                onChange={e => setName(e.target.value)}
-              />
-            ) : null}
-            <Input
-              variant="filled"
-              type="email"
-              placeholder="E-mail"
-              aria-label="E-mail"
-              autoComplete="email"
-              value={email}
-              onChange={e => setEmail(e.target.value.trim())}
-            />
-            <div className="relative">
-              <Input
-                variant="filled"
-                type={showPw ? 'text' : 'password'}
-                placeholder="Senha"
-                aria-label="Senha"
-                autoComplete={signin ? 'current-password' : 'new-password'}
-                className="pr-[84px]!"
-                value={pw}
-                onChange={e => setPw(e.target.value)}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw(s => !s)}
-                className="absolute top-1.5 right-1.5 h-10 border-0 bg-transparent px-3 text-[14px] font-semibold"
-              >
-                {showPw ? 'Ocultar' : 'Mostrar'}
+          {social2 && !emailOpen && signin ? (
+            <div className="flex w-full flex-col gap-2">
+              {socialButtons}
+              <button type="button" className={soft} onClick={() => setEmailOpen(true)}>
+                Entrar com e-mail
               </button>
             </div>
-            <Button type="submit" block loading={busy} className="mt-1.5">
-              {signin ? 'Entrar' : 'Criar conta'}
-            </Button>
-            {signin ? (
-              <button
-                type="button"
-                onClick={() => void forgot()}
-                className="self-center border-0 bg-transparent p-2 text-[14px] font-semibold"
-              >
-                Esqueceu a senha?
-              </button>
-            ) : null}
-          </form>
-
-          {env.googleLogin || appleLogin ? (
-            <div aria-hidden="true" className="flex items-center gap-[14px] text-[13px] font-semibold text-muted">
-              <span className="h-px flex-1 bg-border" />
-              OU
-              <span className="h-px flex-1 bg-border" />
-            </div>
-          ) : null}
-
-          <div className="flex flex-col gap-2.5">
-            {env.googleLogin ? (
-              <Button
-                variant="outline-neutral"
-                block
-                className="text-[15px]!"
-                icon={<GoogleIcon />}
-                onClick={() => void social('google')}
-              >
-                Continuar com Google
-              </Button>
-            ) : null}
-            {appleLogin ? (
-              <Button
-                variant="dark"
-                block
-                className="text-[15px]!"
-                icon={<AppleIcon />}
-                onClick={() => void social('apple')}
-              >
-                Continuar com Apple
-              </Button>
-            ) : null}
+          ) : (
+            <>
+              {form}
+              {/* Creating an account: the social logins stay next to the form (they keep the anonymous data). */}
+              {social2 && !signin ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="flex w-full items-center gap-[14px] text-[13px] font-semibold text-muted"
+                  >
+                    <span className="h-px flex-1 bg-border" />
+                    OU
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                  <div className="flex w-full flex-col gap-2">{socialButtons}</div>
+                </>
+              ) : null}
+            </>
+          )}
+          <div className="text-[12.5px] text-pretty text-muted">
+            Ao continuar, você aceita os <a href={`${env.landingUrl}/termos`}>Termos de Uso</a> e a{' '}
+            <a href={`${env.landingUrl}/privacidade`}>Política de Privacidade</a>.
           </div>
-        </div>
-
-        <div className="flex flex-none flex-col items-center gap-1.5 border-t border-border px-6 pt-4 pb-[26px]">
-          <button
-            type="button"
-            onClick={() => setMode(signin ? 'signup' : 'signin')}
-            className="border-0 bg-transparent p-1.5 text-[15px]"
-          >
+          <div className="text-[14.5px]">
             {signin ? 'Não tem conta?' : 'Já tem conta?'}{' '}
-            <span className="font-bold text-primary">{signin ? 'Cadastre-se' : 'Entrar'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setMode(signin ? 'signup' : 'signin')}
+              className="border-0 bg-transparent p-0 font-semibold text-primary underline"
+            >
+              {signin ? 'Criar conta' : 'Entrar'}
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => void skip()}
-            className="border-0 bg-transparent p-1.5 text-[14px] text-muted underline"
+            className="border-0 bg-transparent text-[14px] text-muted underline"
           >
             Continuar sem conta
           </button>
-          {!signin ? (
-            <div className="mt-1 text-center text-[12px] text-pretty text-muted">
-              Ao criar a conta, você aceita os{' '}
-              <a href={`${env.landingUrl}/termos`} className="text-ink underline">
-                Termos
-              </a>{' '}
-              e a{' '}
-              <a href={`${env.landingUrl}/privacidade`} className="text-ink underline">
-                Política de privacidade
-              </a>
-              .
+        </div>
+      </div>
+      <div className="relative hidden items-center justify-center overflow-hidden bg-primary-tint p-12 tablet:flex">
+        <div className="flex max-w-[440px] flex-col items-center gap-7 text-center">
+          <div className="relative flex h-[220px] w-[300px] items-center justify-center rounded-28 bg-white shadow-card-pick">
+            <VehicleImage type="car" size={200} />
+            <div className="absolute bottom-[26px] -left-9 rounded-14 bg-white px-3.5 py-2.5 text-left shadow-popover">
+              <div className="text-[12px] text-muted">Óleo do motor</div>
+              <div className="text-[14px] font-bold text-warn-fg">Faltam 1.180 km</div>
             </div>
-          ) : null}
+            <div className="absolute top-[22px] -right-[30px] rounded-14 bg-white px-3.5 py-2.5 text-left shadow-popover">
+              <div className="text-[12px] text-muted">Tabela FIPE</div>
+              <div className="text-[14px] font-bold">R$ 112.480</div>
+            </div>
+          </div>
+          <div>
+            <div className="text-[28px] font-semibold tracking-[-0.02em] text-balance text-primary-strong">
+              Seu carro em dia, sem planilha
+            </div>
+            <div className="mt-2 text-[15px] text-pretty text-primary-strong">
+              O app acompanha cada item pelo plano do fabricante e avisa antes de vencer.
+            </div>
+          </div>
         </div>
       </div>
     </div>

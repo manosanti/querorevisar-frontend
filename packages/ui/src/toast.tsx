@@ -63,8 +63,8 @@ export function ToastViewport() {
           key={t.id}
           role={t.kind === 'err' ? 'alert' : 'status'}
           className={cn(
-            'pointer-events-auto flex items-center gap-2.5 rounded-14 px-4 py-3 text-[14.5px] font-medium text-white shadow-toast',
-            t.kind === 'err' ? 'bg-over-fg' : 'bg-success',
+            'pointer-events-auto flex items-center gap-2.5 rounded-24 px-[18px] py-[11px] text-[14.5px] font-semibold text-white shadow-toast',
+            t.kind === 'err' ? 'bg-over-fg' : 'bg-primary',
           )}
         >
           <span

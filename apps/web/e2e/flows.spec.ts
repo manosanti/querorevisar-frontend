@@ -4,9 +4,11 @@ import { onboardCar, registerChange, serverState } from './helpers.ts';
 
 test('primeiro veículo', async ({ page }) => {
   await onboardCar(page);
-  await expect(page.getByRole('region', { name: /onix/i })).toContainText('48.000');
+  const hero = page.getByRole('region', { name: 'Seu carro' });
+  await expect(hero).toContainText(/Onix/);
+  await expect(hero.getByRole('img', { name: /^48\.\d{3} km$/ })).toBeVisible();
   // The FIPE price arrives once the vehicle reached the server (live Parallelum locally, mock in CI).
-  await expect(page.getByText(/Tabela FIPE · atualizada/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('region', { name: /^Tabela FIPE do seu / })).toContainText('R$', { timeout: 30_000 });
   const state = await serverState(page);
   expect(state.vehicles.map(v => v.model)).toEqual([expect.stringMatching(/Onix/i)]);
 });
@@ -22,11 +24,11 @@ test('registrar troca', async ({ page }) => {
 
 test('atualizar km', async ({ page }) => {
   await onboardCar(page);
-  await page.getByRole('button', { name: 'Atualizar km' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Atualizar km' });
-  await expect(sheet.getByText('Rodou quanto?')).toBeVisible();
+  await page.getByRole('button', { name: 'Corrigir km' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Corrigir km' });
+  await expect(sheet.getByText(/Digite o que aparece no painel\./)).toBeVisible();
   await sheet.getByRole('textbox', { name: 'Km no painel' }).fill('49.500');
-  await sheet.getByRole('button', { name: 'Salvar' }).click();
+  await sheet.getByRole('button', { name: 'Salvar km' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Km atualizada' })).toBeVisible();
   await expect.poll(async () => (await serverState(page)).vehicles[0]?.km).toBe(49500);
 });
@@ -79,7 +81,7 @@ test('assinar Premium (mock)', async ({ page }) => {
 
 test('comprar créditos com Pix (mock) e consultar uma placa', async ({ page }) => {
   await onboardCar(page);
-  await page.getByRole('button', { name: 'Consultar placa' }).first().click();
+  await page.getByRole('region', { name: 'Consultar placa' }).getByRole('button', { name: 'Consultar' }).click();
   await expect(page.getByRole('heading', { name: 'Consultar placa' })).toBeVisible();
   await page.getByPlaceholder('ABC1D23').fill('BRA2E19');
   await page.getByRole('button', { name: 'Comprar créditos para consultar' }).click();
@@ -92,7 +94,7 @@ test('comprar créditos com Pix (mock) e consultar uma placa', async ({ page }) 
   await expect(page.getByRole('status').filter({ hasText: '12 créditos adicionados' })).toBeVisible({
     timeout: 30_000,
   });
-  await page.getByRole('button', { name: 'Consultar · 6 créditos' }).click();
+  await page.getByRole('button', { name: 'Consultar por 6 créditos' }).click();
   await expect(page.getByText('1 ponto de atenção: leilão')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'Baixar laudo em PDF' })).toBeVisible();
   expect((await serverState(page)).me.credits).toBe(6);

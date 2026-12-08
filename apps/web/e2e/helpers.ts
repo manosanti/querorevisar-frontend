@@ -13,10 +13,10 @@ export async function pick(page: Page, label: string, search?: string) {
   await option.click();
 }
 
-/** Fresh anonymous user → onboarding → Painel with a Chevrolet Onix. */
+/** Fresh anonymous user → onboarding → Visão geral with a Chevrolet Onix. */
 export async function onboardCar(page: Page, km = '48.000') {
   await page.goto('/');
-  await expect(page.getByText('Entre para ver seus veículos e alertas')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible();
   await page.getByRole('button', { name: 'Continuar sem conta' }).click();
   await expect(page.getByRole('heading', { name: 'Qual é o seu veículo?' })).toBeVisible();
   await page.getByRole('radio', { name: 'Carro' }).click();
@@ -34,12 +34,9 @@ export async function registerChange(page: Page, item: string, km: string) {
   await page.getByRole('button', { name: 'Registrar troca' }).first().click();
   const sheet = page.getByRole('dialog', { name: 'Registrar troca' });
   await sheet.getByRole('textbox', { name: 'Buscar item' }).fill(item);
-  await sheet
-    .getByRole('button', { name: new RegExp(`^${item}`) })
-    .first()
-    .click();
-  await sheet.locator('input[inputmode="numeric"]').fill(km);
-  await sheet.getByRole('button', { name: 'Salvar' }).click();
+  await sheet.getByRole('button', { name: item, exact: true, pressed: false }).first().click();
+  await sheet.getByRole('textbox', { name: 'Km quando trocou' }).fill(km);
+  await sheet.getByRole('button', { name: 'Salvar troca' }).click();
 }
 
 /** Token of the signed-in user (dev auth stores it in localStorage; Supabase under qr-auth). */

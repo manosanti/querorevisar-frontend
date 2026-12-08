@@ -1,15 +1,21 @@
 // Interface icons: 24×24 SVG paths with round caps (docs/design-system.md#assets).
-// Tab icons come from TAB_ICONS of the prototype; catalog icons come from data/catalog.json.
+// Navigation icons come from ICON of the v14 prototype; catalog icons come from data/catalog.json.
 import type { SVGProps } from 'react';
 import carUrl from './assets/brand/icone-carro.webp';
 import motoUrl from './assets/brand/icone-moto.webp';
 
 export const TAB_ICONS = {
-  painel: ['M3.05 13a9 9 0 1 1 17.9 0', 'M12 14 18 8'],
-  itens: ['M8 6h13M8 12h13M8 18h13', 'M3 6h.01M3 12h.01M3 18h.01'],
+  painel: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
+  itens: ['M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'],
   historico: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5', 'M12 7v5l3 2'],
-  conta: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'],
+  conta: ['M3 7h18v12H3z', 'M3 11h18', 'M7 15h4'],
   consultas: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'm21 21-4.3-4.3'],
+  sair: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
+  sino: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
+  chevronDown: ['m6 9 6 6 6-6'],
+  chevronRight: ['m9 6 6 6-6 6'],
+  chevronLeft: ['m15 18-6-6 6-6'],
+  check: ['M20 6 9 17l-5-5'],
 } as const;
 
 export const ICON_PATHS = {

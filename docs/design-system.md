@@ -1,10 +1,11 @@
 # Design system
 
-Tudo extraído de `reference/QueroRevisar v7 responsivo.dc.html`. Implementar em `packages/tokens` (CSS variables + TS) e `packages/ui`.
+Tudo extraído de `reference/QueroRevisar v14.dc.html` (redesenho de 08/12/2026: azul `#1640b8`, azul-marinho e amarelo, Archivo nos números e títulos grandes). Implementar em `packages/tokens` (CSS variables + TS) e `packages/ui`. A fonte dos valores é `packages/tokens/src/index.ts`; esta página explica o uso.
 
 ## Tipografia
 
 - Família: **Figtree** (Google Fonts) 400, 500, 600, 700. Fallback `-apple-system, sans-serif`.
+- Display: **Archivo** (eixos `wdth` 62–125 e `wght` 500–900), classe `font-display`. Usada no modelo do carro (800, `font-stretch: 112%`), nos títulos de seção da v14 (800, 108%), no hodômetro e nas placas (800, 75%) e nos números grandes (valores, saldo, pacotes).
 - Corpo: 15px / 1.43, peso 500, cor `--ink`.
 - `-webkit-font-smoothing: antialiased`. Números com `font-variant-numeric: tabular-nums` em km, valores, contadores.
 
@@ -24,46 +25,45 @@ Tudo extraído de `reference/QueroRevisar v7 responsivo.dc.html`. Implementar em
 
 ## Cores
 
-| Token            | Valor           | Uso                                                 |
-| ---------------- | --------------- | --------------------------------------------------- |
-| --primary        | #0e5a66         | botões, links, foco, abas ativas, barra "em dia"    |
-| --primary-strong | #0a434c         | hover de link, texto sobre --primary-tint           |
-| --band           | #125865         | faixa do topo do painel, theme_color do PWA         |
-| --primary-tint   | #e7f0f1         | fundos teal claros, avatar, aba ativa da lateral    |
-| --ink            | #222222         | texto principal                                     |
-| --ink-2          | #555555         | texto secundário forte                              |
-| --muted          | #6a6a6a         | texto de apoio                                      |
-| --subtle         | #767676         | rótulos de tabela, abas inativas                    |
-| --border         | #dddddd         | bordas e divisórias de lista                        |
-| --divider        | #ececec         | divisória interna do card do veículo, skeleton      |
-| --surface-1      | #f7f7f7         | inputs de login, cartão do usuário na lateral       |
-| --surface-2      | #f4f4f4         | tiles "em dia", caixas informativas                 |
-| --surface-3      | #f2f2f2         | botão voltar redondo, chip de ícone, segmented      |
-| --track          | #f0f0f0         | trilho de barra de progresso                        |
-| --page           | #ebeceb         | fundo fora do app no mobile e atrás de telas cheias |
-| --white          | #ffffff         | superfícies                                         |
-| --over-fg        | #c13515         | número/selo vencido, texto de erro, "Sair"          |
-| --over-bg        | #fdf1f0         | fundo vencido                                       |
-| --over-bar       | #c8372d         | barra vencido                                       |
-| --over-label     | #8a1c16         | rótulo "vencido" no tile                            |
-| --warn-fg        | #9a5b00         | selo atenção                                        |
-| --warn-bg        | #fdf5e7         | fundo atenção                                       |
-| --warn-bar       | #d9890a         | barra atenção                                       |
-| --warn-label     | #7a4800         | rótulo "em atenção"                                 |
-| --none-fg        | #929292         | sem registro                                        |
-| --scrim          | rgba(0,0,0,.45) | fundo de sheet                                      |
-| --scrim-panel    | rgba(0,0,0,.35) | fundo do painel lateral (≥768px)                    |
-| --ad-border      | #c1c1c1         | borda tracejada do slot de anúncio                  |
+Os nomes dos tokens são os de `packages/tokens/src/index.ts`. Principais:
 
-Toast: fundo `--ink` (sucesso) ou `--over-fg` (erro), texto branco.
+| Token                              | Valor                         | Uso                                                             |
+| ---------------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| --primary                          | #1640b8                       | botões, links, foco, aba ativa, selo e barra "em dia"           |
+| --primary-strong                   | #0f2f8a                       | hover, texto sobre --primary-tint                               |
+| --primary-tint                     | #e8eefc                       | aba ativa da lateral, avatar, selo "em dia", banner de setup    |
+| --primary-line                     | #c7d5f7                       | borda do banner "Completar agora"                               |
+| --band                             | #0b1f3a                       | heros azul-marinho (carro, consulta, saldo), theme_color do PWA |
+| --band-2 / --band-deep             | #12294a / #050f1e             | card escuro dentro do hero / fundo do hodômetro                 |
+| --on-band / --on-band-2            | #b9c6dc / #d6deeb             | texto de apoio sobre o azul-marinho                             |
+| --accent / --accent-ink            | #ffb020 / #1c1300             | CTA amarelo ("Está certo", "Consultar", "Pagar") e seu texto    |
+| --accent-soft / --accent-text      | #fff3dc / #6b4400             | card "Dica do QueroRevisar"                                     |
+| --accent-light                     | #ffcf6b                       | valores amarelos sobre o azul-marinho                           |
+| --page                             | #f1f4f7                       | fundo do app                                                    |
+| --line / --line-soft               | #e3e8ee / #eef1f4             | borda dos cards / divisória de linha e trilho de barra          |
+| --ink / --ink-2 / --ink-3          | #222222 / #555555 / #5d6875   | texto principal / secundário / secundário frio                  |
+| --muted / --subtle                 | #6a6a6a / #767676             | apoio / cabeçalho de tabela (a v14 usa #929292, que falha AA)   |
+| --over-* / --warn-*                | iguais à v7                   | vencido e atenção                                               |
+| --success / --success-bg           | #0f6b3a / #e6f6ec             | "Grátis", "Nada consta", economia                               |
+| --mint                             | #8fd8b4                       | "Seu plano", "+2 créditos"                                      |
+| --gauge-ok / -over / -none         | #3d7bff / #ff5a4e / #5a6a80   | arcos do medidor "Saúde do carro" (atenção usa --accent)        |
+| --road / --road-line / --road-done | #2a3442 / #ffd25a / verde 28% | estrada "Próximas paradas"                                      |
+| --plate-blue / --plate-ink         | #1a3fc0 / #0d1117             | placa Mercosul                                                  |
+| --scrim-modal                      | rgba(20,28,28,.32)            | fundo do modal central (com desfoque de 3px)                    |
+
+Toast: fundo --primary (sucesso) ou --over-fg (erro), texto branco.
 
 ## Raios
 
-4 (barra de progresso), 6 (placa pequena), 8 (botão primário, inputs), 9–10 (segmented, nav), 12 (botões secundários, ícone de ação), 14 (tiles, cards de lista, radio cards), 16 (avisos), 18 (cards de plano), 20 (cards principais, sheets no topo, pills), 24 (faixa do painel no desktop), 50% (avatar, botões redondos). Faixa do painel no mobile: `0 0 0 40px`.
+4 (barra de progresso), 6 (placa pequena), 8 (botões pequenos), 10 (botões e inputs da v14, nav), 11 (botões do hero), 12 (CTAs, segmented), 14–16 (cards internos, banner), 18 (tabelas), 20 (cards do painel), 22 (modal), 24 (heros e cards grandes), 28 (cartão do login), 50% (avatar, botões redondos).
 
 ## Sombras
 
-- card-vehicle: `rgba(0,0,0,.04) 0 0 0 1px, rgba(14,90,102,.10) 0 6px 14px 0, rgba(0,0,0,.08) 0 12px 28px -8px`
+- hero-media: `0 14px 30px rgba(0,0,0,.35)` (imagem do carro no hero)
+- card-pick: `0 10px 30px rgba(22,64,184,.10)` (card do laudo)
+- pack-hot: `0 20px 50px rgba(11,31,58,.30)` (pacote em destaque)
+- modal: `0 30px 80px rgba(0,0,0,.2)`
+- card-vehicle: `rgba(0,0,0,.04) 0 0 0 1px, rgba(22,64,184,.10) 0 6px 14px 0, rgba(0,0,0,.08) 0 12px 28px -8px`
 - dropdown / card destacado: `rgba(0,0,0,.02) 0 0 0 1px, rgba(0,0,0,.04) 0 2px 6px 0, rgba(0,0,0,.1) 0 4px 8px 0`
 - segmented-selected: `rgba(0,0,0,.08) 0 1px 4px`
 - shell-mobile: `0 0 40px rgba(0,0,0,.06)`

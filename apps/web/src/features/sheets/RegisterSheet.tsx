@@ -1,55 +1,68 @@
-// "Registrar troca" sheet (prototype sheetRegister): item search, km, optional date/cost/brand/where.
-import { fmtInt, intervalText, KEY_ITEMS, normalizeText, parseMoneyToCents, parseNumber } from '@qr/core';
-import { BigNumberInput, Button, DatePicker, InlineLabelInput, Input, SheetTitle, cn } from '@qr/ui';
-import { useMemo, useState } from 'react';
-import { kmHint, saveRecord } from '../../lib/actions.ts';
+// "Registrar troca" (v14 modal "reg"): items as multi-select chips, then km, total cost and place in one box;
+// date and part brand stay optional below. Several items save one record each (docs/domain.md#registro).
+import { fmtInt, KEY_ITEMS, normalizeText, parseMoneyToCents, parseNumber } from '@qr/core';
+import { Button, cn, DatePicker, InlineLabelInput, Input } from '@qr/ui';
+import { useMemo, useRef, useState } from 'react';
+import { kmHint, saveRecords } from '../../lib/actions.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { closeSheet } from '../../lib/ui-store.ts';
+
+const FIELD = 'h-[42px] min-w-0 rounded-10 border border-border bg-white px-3 text-[16px]';
 
 export function RegisterSheet({ itemId: initialItem }: { itemId?: string | null | undefined }) {
   const m = useAppModel();
   const vehicle = m.vehicle!;
-  const [itemId, setItemId] = useState<string | null>(initialItem ?? null);
+  const [picked, setPicked] = useState<string[]>(initialItem ? [initialItem] : []);
   const [q, setQ] = useState('');
   const [km, setKm] = useState('');
   const [date, setDate] = useState('');
   const [cost, setCost] = useState('');
   const [brand, setBrand] = useState('');
-  const [where, setWhere] = useState<'home' | 'shop'>('home');
+  const [where, setWhere] = useState<'home' | 'shop'>('shop');
   const [saving, setSaving] = useState(false);
-
-  const item = m.items.find(i => i.id === itemId) ?? null;
   const kmValue = parseNumber(km);
-  const matches = useMemo(() => {
-    if (item) return [];
+
+  // Chips: the picked items first, then the main items (or the search results), at most 12 more.
+  const chips = useMemo(() => {
     const nq = normalizeText(q);
     const keys = new Set<string>(KEY_ITEMS);
-    return m.items.filter(i => (!nq ? keys.has(i.name) : normalizeText(i.name).includes(nq))).slice(0, 6);
-  }, [m.items, q, item]);
-  const invalid = !item || kmValue === null;
+    const pickedItems = m.items.filter(i => picked.includes(i.id));
+    const rest = m.items
+      .filter(i => !picked.includes(i.id) && (nq ? normalizeText(i.name).includes(nq) : keys.has(i.name)))
+      .slice(0, 12);
+    return [...pickedItems, ...rest];
+  }, [m.items, picked, q]);
 
+  const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  // A second tap while the first save runs would queue the records again with new ids.
+  const inFlight = useRef(false);
   const save = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
-    const ok = await saveRecord(vehicle.id, {
-      itemId,
-      km: kmValue,
-      date,
-      costCents: parseMoneyToCents(cost),
-      brand,
-      where,
-    });
-    setSaving(false);
-    if (ok) closeSheet();
+    try {
+      const ok = await saveRecords(vehicle.id, {
+        itemIds: picked,
+        km: kmValue,
+        date,
+        costCents: parseMoneyToCents(cost),
+        brand,
+        where,
+      });
+      if (ok) closeSheet();
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
   };
-
-  const wherePill = (value: 'home' | 'shop', label: string) => (
+  const place = (value: 'home' | 'shop', label: string) => (
     <button
       type="button"
       aria-pressed={where === value}
       onClick={() => setWhere(value)}
       className={cn(
-        'rounded-20 border bg-white px-[14px] py-2 text-[14px] transition-transform active:scale-96',
-        where === value ? 'border-primary' : 'border-border',
+        'h-10 flex-1 rounded-10 bg-white font-semibold',
+        where === value ? 'border-2 border-primary' : 'border border-border',
       )}
     >
       {label}
@@ -58,74 +71,84 @@ export function RegisterSheet({ itemId: initialItem }: { itemId?: string | null 
 
   return (
     <div className="flex flex-col gap-[18px]">
-      <SheetTitle
-        title="Registrar troca"
-        subtitle={`${vehicle.brand} ${vehicle.model}`}
-        action={
-          <Button variant="ghost" className="text-[15px]" onClick={closeSheet}>
-            Cancelar
-          </Button>
-        }
-      />
+      <div className="flex items-center gap-3">
+        <h2 className="m-0 flex-1 text-[18px] font-semibold">Registrar troca</h2>
+        <button
+          type="button"
+          aria-label="Fechar"
+          onClick={closeSheet}
+          className="h-[30px] w-[30px] shrink-0 rounded-full border-0 bg-line-soft text-ink-2"
+        >
+          ✕
+        </button>
+      </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="text-[13.5px] font-semibold">Item</div>
-        {item ? (
-          <div className="flex items-center justify-between gap-2.5 rounded-12 border border-border px-4 py-[13px]">
-            <div className="min-w-0">
-              <div className="text-[16px] font-semibold">{item.name}</div>
-              <div className="text-[13px] text-muted">
-                {item.categoryName} · a cada {intervalText(item)}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setItemId(null)}
-              className="border-0 bg-transparent text-[14px] text-muted underline transition-transform active:scale-96"
-            >
-              Trocar
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <Input
-              className="h-12!"
-              aria-label="Buscar item"
-              placeholder="Buscar: óleo, pastilha, filtro…"
-              value={q}
-              onChange={e => setQ(e.target.value)}
-            />
-            {matches.map(i => (
+      <div className="flex flex-col gap-2">
+        <span className="text-[14px] text-muted">O que você trocou</span>
+        <Input
+          aria-label="Buscar item"
+          placeholder="Buscar: óleo, pastilha, filtro…"
+          value={q}
+          onChange={e => setQ(e.target.value)}
+        />
+        <div className="flex flex-wrap gap-2">
+          {chips.map(i => {
+            const on = picked.includes(i.id);
+            return (
               <button
                 key={i.id}
                 type="button"
-                onClick={() => setItemId(i.id)}
-                className="flex justify-between gap-2.5 border-0 border-b border-border bg-transparent px-1 py-[11px] text-left transition-transform active:scale-96"
+                aria-pressed={on}
+                onClick={() => toggle(i.id)}
+                className={cn(
+                  'h-9 rounded-18 px-3.5 text-[14px] font-semibold',
+                  on
+                    ? 'border-2 border-primary bg-primary-tint text-primary-strong'
+                    : 'border border-border bg-white text-ink',
+                )}
               >
-                <span className="text-[15px]">{i.name}</span>
-                <span className="text-[13px] text-subtle">{i.categoryName}</span>
+                {i.name}
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[13.5px] font-semibold">Km quando trocou</span>
-        <BigNumberInput
-          suffix="km"
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 rounded-16 bg-page px-[18px] py-4">
+        <label htmlFor="reg-km" className="text-ink-2">
+          Km quando trocou
+        </label>
+        <input
+          id="reg-km"
+          inputMode="numeric"
           placeholder={fmtInt(m.estKm)}
+          className={cn(FIELD, 'font-semibold tabular-nums')}
           value={km}
           onChange={e => {
             const n = parseNumber(e.target.value);
             setKm(n === null ? '' : fmtInt(n));
           }}
         />
-        <span className="text-[13px] text-muted">{kmHint(kmValue, m.estKm)}</span>
-      </label>
+        <label htmlFor="reg-cost" className="text-ink-2">
+          Custo total (R$)
+        </label>
+        <input
+          id="reg-cost"
+          inputMode="decimal"
+          placeholder="Opcional"
+          className={FIELD}
+          value={cost}
+          onChange={e => setCost(e.target.value.replace(/[^\d,]/g, ''))}
+        />
+        <span className="text-ink-2">Onde</span>
+        <div className="flex gap-1.5" role="group" aria-label="Onde">
+          {place('shop', 'No mecânico')}
+          {place('home', 'Em casa')}
+        </div>
+      </div>
+      <div className="-mt-2.5 text-[13px] text-muted">{kmHint(kmValue, m.estKm)}</div>
 
-      <div className="flex flex-col gap-2.5 border-t border-border pt-[14px]">
-        <div className="text-[13.5px] font-semibold text-muted">Opcional</div>
+      <div className="flex flex-col gap-2.5">
         <DatePicker
           label="Data da troca"
           placeholder="Não lembro"
@@ -135,28 +158,22 @@ export function RegisterSheet({ itemId: initialItem }: { itemId?: string | null 
           onChange={setDate}
         />
         <InlineLabelInput
-          label="Custo (R$)"
-          inputMode="decimal"
-          placeholder="0,00"
-          value={cost}
-          onChange={e => setCost(e.target.value.replace(/[^\d,]/g, ''))}
-        />
-        <InlineLabelInput
           label="Marca da peça"
           placeholder="Ex.: Mobil, Cobreq"
           maxLength={80}
           value={brand}
           onChange={e => setBrand(e.target.value)}
         />
-        <div className="flex gap-2">
-          {wherePill('home', 'Fiz em casa')}
-          {wherePill('shop', 'No mecânico')}
-        </div>
       </div>
 
-      <Button block loading={saving} style={{ opacity: invalid ? 0.4 : 1 }} onClick={() => void save()}>
-        Salvar
-      </Button>
+      <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
+        <Button variant="soft" onClick={closeSheet}>
+          Cancelar
+        </Button>
+        <Button loading={saving} className={picked.length ? undefined : 'opacity-50'} onClick={() => void save()}>
+          {picked.length > 1 ? `Salvar ${picked.length} trocas` : 'Salvar troca'}
+        </Button>
+      </div>
     </div>
   );
 }

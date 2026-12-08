@@ -118,8 +118,10 @@ function PixView({ purchase, onBack }: { purchase: CreditPurchase; onBack: () =>
   );
 }
 
-export function CreditsSheet({ need }: { need?: number | undefined }) {
-  const [packIndex, setPackIndex] = useState(() => (need ? packIndexFor(need) : DEFAULT_PACK_INDEX));
+export function CreditsSheet({ need, pack: initialPack }: { need?: number | undefined; pack?: number | undefined }) {
+  const [packIndex, setPackIndex] = useState(() =>
+    initialPack !== undefined ? initialPack : need ? packIndexFor(need) : DEFAULT_PACK_INDEX,
+  );
   const [method, setMethod] = useState<'pix' | 'card'>('pix');
   const [busy, setBusy] = useState(false);
   const [pix, setPix] = useState<CreditPurchase | null>(null);
