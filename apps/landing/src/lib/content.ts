@@ -149,15 +149,22 @@ export function historyTotals(place: PlaceFilter): HistoryTotals {
 
 export type StatusTone = 'ok' | 'warn' | 'over';
 
-export const PHONE_ITEMS: ReadonlyArray<{ name: string; line: string; badge: string; tone: StatusTone; w: string }> = [
-  { name: 'Correia dentada', line: 'passou 1.200 km', badge: 'Vencido', tone: 'over', w: '100%' },
-  { name: 'Óleo do motor', line: 'faltam 1.680 km', badge: 'Atenção', tone: 'warn', w: '83%' },
-  { name: 'Velas de ignição', line: 'faltam 2.900 km', badge: 'Atenção', tone: 'warn', w: '86%' },
+/** Hero phone (v14 overview on a phone): odometer digits and the "Saúde do carro" arcs, 9 of 14 items in good standing. */
+export const PHONE_ODOMETER = '048320';
+export const PHONE_GAUGE: ReadonlyArray<{ key: 'ok' | 'warn' | 'over' | 'none'; pct: number }> = [
+  { key: 'ok', pct: 64 },
+  { key: 'warn', pct: 15 },
+  { key: 'over', pct: 7 },
+  { key: 'none', pct: 14 },
 ];
 
-export const PHONE_TABS: ReadonlyArray<{ label: string; d: string }> = [
-  { label: 'Painel', d: 'M3.05 13a9 9 0 1 1 17.9 0M12 14 18 8' },
-  { label: 'Itens', d: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
-  { label: 'Histórico', d: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2' },
-  { label: 'Conta', d: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' },
+/** The app's four phone tabs (packages/ui TAB_ICONS). */
+export const PHONE_TABS: ReadonlyArray<{ label: string; d: readonly string[] }> = [
+  { label: 'Visão geral', d: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'] },
+  {
+    label: 'Manutenção',
+    d: ['M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z'],
+  },
+  { label: 'Histórico', d: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5', 'M12 7v5l3 2'] },
+  { label: 'Conta', d: ['M3 7h18v12H3z', 'M3 11h18', 'M7 15h4'] },
 ];

@@ -47,11 +47,6 @@ export function dateBR(date: string): string {
   return new Date(`${date}T12:00`).toLocaleDateString('pt-BR');
 }
 
-/** "12 de mar. de 2026" style used in history lines. */
-export function dateLongBR(date: string): string {
-  return new Date(`${date}T12:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
 const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /** v14 history date: "1 jun 2026" for a YYYY-MM-DD date. */

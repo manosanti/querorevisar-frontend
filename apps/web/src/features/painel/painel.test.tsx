@@ -115,4 +115,18 @@ describe('Visão geral', () => {
     expect(await screen.findByText(/^O km não pode passar de /)).toBeInTheDocument();
     expect(within(dialog).getByRole('textbox', { name: 'Km da última troca' })).toHaveValue('99.999');
   });
+
+  it('"Completar o carro" closes on "Fechar"', async () => {
+    resetDemo();
+    await renderAt('/');
+    await loaded();
+    await act(async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Completar agora' }));
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'Completar o carro' });
+    await act(async () => {
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+    });
+    expect(screen.queryByRole('dialog', { name: 'Completar o carro' })).not.toBeInTheDocument();
+  });
 });

@@ -5,6 +5,7 @@ import { fmtInt, parseNumber, recordsTxt } from '@qr/core';
 import { Button, Icon, ICON_PATHS, toast } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
+import { DialogHeader } from '../../components/DialogHeader.tsx';
 import { archiveVehicle, deleteVehicle, updateKm } from '../../lib/actions.ts';
 import { stopAnalytics } from '../../lib/analytics.ts';
 import { auth, useAuth } from '../../lib/auth/store.ts';
@@ -33,7 +34,7 @@ export function KmSheet() {
   const maxRecordKm = m.vehicleRecords.reduce((a, r) => Math.max(a, r.km), 0);
   return (
     <div className="flex flex-col gap-[18px]">
-      <h2 className="m-0 text-[18px] font-semibold">Corrigir km</h2>
+      <DialogHeader title="Corrigir km" onClose={closeSheet} />
       <Text className="-mt-1.5 text-[15px] text-ink-2">
         Estimamos {fmtInt(m.estKm)} km pela sua média de {fmtInt(vehicle.kmPerMonth)} km por mês. Digite o que aparece
         no painel.

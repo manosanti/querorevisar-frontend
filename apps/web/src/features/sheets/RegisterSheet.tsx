@@ -3,6 +3,7 @@
 import { fmtInt, KEY_ITEMS, normalizeText, parseMoneyToCents, parseNumber } from '@qr/core';
 import { Button, cn, DatePicker, InlineLabelInput, Input } from '@qr/ui';
 import { useMemo, useRef, useState } from 'react';
+import { DialogHeader } from '../../components/DialogHeader.tsx';
 import { kmHint, saveRecords } from '../../lib/actions.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { closeSheet } from '../../lib/ui-store.ts';
@@ -71,17 +72,7 @@ export function RegisterSheet({ itemId: initialItem }: { itemId?: string | null 
 
   return (
     <div className="flex flex-col gap-[18px]">
-      <div className="flex items-center gap-3">
-        <h2 className="m-0 flex-1 text-[18px] font-semibold">Registrar troca</h2>
-        <button
-          type="button"
-          aria-label="Fechar"
-          onClick={closeSheet}
-          className="h-[30px] w-[30px] shrink-0 rounded-full border-0 bg-line-soft text-ink-2"
-        >
-          ✕
-        </button>
-      </div>
+      <DialogHeader title="Registrar troca" onClose={closeSheet} />
 
       <div className="flex flex-col gap-2">
         <span className="text-[14px] text-muted">O que você trocou</span>

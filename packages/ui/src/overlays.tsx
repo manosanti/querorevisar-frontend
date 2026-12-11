@@ -124,24 +124,3 @@ export function SidePanel({ open, onClose, label, children }: SidePanelProps) {
     </div>
   );
 }
-
-/** Sheet header: title (22/700), optional subtitle and a "Cancelar"-style action on the right. */
-export function SheetTitle({
-  title,
-  subtitle,
-  action,
-}: {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="m-0 text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
-        {subtitle ? <div className="text-[13.5px] text-muted">{subtitle}</div> : null}
-      </div>
-      {action}
-    </div>
-  );
-}
