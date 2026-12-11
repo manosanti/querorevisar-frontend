@@ -61,4 +61,21 @@ describe('app screens with the prototype demo data', () => {
     ).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Salvar km' })).toBeInTheDocument();
   });
+
+  it('the km sheet closes on "Fechar" and an empty km asks for the panel km', async () => {
+    await renderAt('/');
+    await screen.findByText('Precisa de atenção', {}, { timeout: 20000 });
+    await act(async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Corrigir km' }));
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'Corrigir km' });
+    await act(async () => {
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar km' }));
+    });
+    expect(await screen.findByText('Digite o km do painel')).toBeInTheDocument();
+    await act(async () => {
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+    });
+    expect(screen.queryByRole('dialog', { name: 'Corrigir km' })).not.toBeInTheDocument();
+  });
 });

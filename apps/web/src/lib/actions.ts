@@ -34,7 +34,7 @@ export async function deleteVehicle(id: string): Promise<void> {
 /** "Salvar" in "Rodou quanto?": returns false (and shows the error) when the km is invalid. */
 export async function updateKm(vehicle: Vehicle, km: number | null, maxRecordKm: number): Promise<boolean> {
   if (km === null) {
-    toast('Digite o km do painel ou toque em "Está certo"', 'err');
+    toast('Digite o km do painel', 'err');
     return false;
   }
   const check = applyKmUpdate(vehicle, km, maxRecordKm);

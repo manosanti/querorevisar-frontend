@@ -3,6 +3,7 @@
 import { fmtInt, intervalText, parseNumber } from '@qr/core';
 import { Button, cn, toast } from '@qr/ui';
 import { useRef, useState } from 'react';
+import { DialogHeader } from '../../components/DialogHeader.tsx';
 import { saveRecord } from '../../lib/actions.ts';
 import { useAppModel } from '../../lib/model.ts';
 import { closeSheet } from '../../lib/ui-store.ts';
@@ -47,7 +48,7 @@ export function SetupSheet() {
 
   return (
     <div className="flex flex-col gap-[18px]">
-      <h2 className="m-0 text-[18px] font-semibold">Completar o carro</h2>
+      <DialogHeader title="Completar o carro" onClose={closeSheet} />
       <div aria-hidden="true" className="flex gap-1">
         {queue.map((q, i) => (
           <span key={q.id} className={cn('h-1.5 flex-1 rounded-[3px]', i < at ? 'bg-primary' : 'bg-border')} />

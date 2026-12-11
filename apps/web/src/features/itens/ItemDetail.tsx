@@ -3,26 +3,11 @@
 import { dateShortBR, fmtInt, money, STATUS_LABEL } from '@qr/core';
 import { Button, ProgressBar, SidePanel, StatusBadge } from '@qr/ui';
 import { useNavigate } from '@tanstack/react-router';
+import { DialogHeader } from '../../components/DialogHeader.tsx';
 import { useAppModel } from '../../lib/model.ts';
 import { FREE_HISTORY_NOTICE, withinPlan } from '../../lib/history.ts';
 import { goBack } from '../../lib/navigation.ts';
 import { openSheet } from '../../lib/ui-store.ts';
-
-function Header({ title, onClose }: { title: string; onClose: () => void }) {
-  return (
-    <div className="flex items-center gap-3">
-      <h2 className="m-0 flex-1 text-[18px] font-semibold">{title}</h2>
-      <button
-        type="button"
-        aria-label="Fechar"
-        onClick={onClose}
-        className="h-[30px] w-[30px] shrink-0 rounded-full border-0 bg-line-soft text-ink-2"
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
 
 export function ItemDetail({ itemId }: { itemId: string }) {
   const m = useAppModel();
@@ -34,7 +19,7 @@ export function ItemDetail({ itemId }: { itemId: string }) {
     return (
       <SidePanel open label="Item" onClose={close}>
         <div className={body}>
-          <Header title="Item" onClose={close} />
+          <DialogHeader title="Item" onClose={close} />
           <div className="text-muted">Item não encontrado para este veículo.</div>
         </div>
       </SidePanel>
@@ -52,7 +37,7 @@ export function ItemDetail({ itemId }: { itemId: string }) {
   return (
     <SidePanel open label={item.name} onClose={close}>
       <div className={body}>
-        <Header title={item.name} onClose={close} />
+        <DialogHeader title={item.name} onClose={close} />
         <div className="flex flex-wrap items-center gap-2.5">
           <StatusBadge status={s.key} filledNone>
             {STATUS_LABEL[s.key]}
