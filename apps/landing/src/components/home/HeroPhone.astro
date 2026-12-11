@@ -1,15 +1,30 @@
 ---
-// Decorative phone mockup of the app's dashboard (hero illustration). Hidden from assistive technology:
-// the hero text already says what it shows.
+// Decorative phone mockup of the app's overview on a phone (v14: top bar, navy hero with the odometer, the start
+// of the "Saúde do carro" gauge, the sticky "Registrar troca" and the four tabs; docs/screens.md#painel).
+// Hidden from assistive technology: the hero text already says what it shows.
 import { Image } from 'astro:assets';
 import carIcon from '../../assets/brand/icone-carro.png';
 import logo from '../../assets/brand/logo-horizontal.png';
-import { PHONE_ITEMS, PHONE_TABS } from '../../lib/content';
+import { PHONE_GAUGE, PHONE_ODOMETER, PHONE_TABS } from '../../lib/content';
 import { ICONS } from '../../lib/icons';
 import Icon from '../Icon.astro';
-import StatusBadge from './StatusBadge.astro';
 
-const barTone = { ok: 'bg-primary', warn: 'bg-warn-bar', over: 'bg-over-fg' } as const;
+const ARC = 'M20 112 A90 90 0 0 1 200 112';
+const gaugeColor = {
+  ok: 'var(--gauge-ok)',
+  warn: 'var(--accent)',
+  over: 'var(--gauge-over)',
+  none: 'var(--gauge-none)',
+};
+let start = 0;
+const arcs = PHONE_GAUGE.map(g => {
+  const arc = { color: gaugeColor[g.key], dash: `${g.pct} 100`, offset: -start };
+  start += g.pct;
+  return arc;
+});
+const okPct = PHONE_GAUGE.find(g => g.key === 'ok')?.pct ?? 0;
+const needleDeg = -90 + (okPct / 100) * 180;
+const digits = [...PHONE_ODOMETER];
 ---
 
 <div class="relative flex justify-center py-6" aria-hidden="true">
@@ -17,7 +32,7 @@ const barTone = { ok: 'bg-primary', warn: 'bg-warn-bar', over: 'bg-over-fg' } as
   <div class="absolute right-[6%] bottom-[8%] aspect-square w-[46%] rounded-full border border-primary/15"></div>
 
   <div class="relative box-content w-[312px] max-w-[calc(100%-22px)] rounded-[48px] bg-ink p-[11px] shadow-phone">
-    <div class="relative flex h-[640px] flex-col overflow-hidden rounded-[38px] bg-white">
+    <div class="relative flex h-[640px] flex-col overflow-hidden rounded-[38px] bg-page">
       <div class="flex h-11 flex-none items-center justify-between px-[26px] text-[13px] font-bold">
         <span>9:41</span>
         <span class="h-6 w-[90px] rounded-14 bg-ink"></span>
@@ -35,77 +50,124 @@ const barTone = { ok: 'bg-primary', warn: 'bg-warn-bar', over: 'bg-over-fg' } as
         </span>
       </div>
 
-      <div class="flex flex-1 flex-col gap-3 overflow-hidden px-4 pt-2">
-        <div class="flex items-center justify-between">
-          <Image src={logo} alt="" height={20} densities={[1, 2]} class="h-5 w-auto" />
-          <span class="flex size-7 items-center justify-center rounded-full bg-primary-tint text-xs font-bold text-primary">
-            R
+      <div class="flex h-11 flex-none items-center gap-2 px-3.5">
+        <Image src={logo} alt="" height={22} densities={[1, 2]} class="h-[22px] w-auto shrink-0" />
+        <div class="flex min-w-0 flex-1 justify-end">
+          <span class="flex h-[34px] items-center gap-1.5 rounded-10 border border-line bg-white pr-2.5 pl-1 text-[12.5px] font-semibold">
+            <Image src={carIcon} alt="" width={26} height={26} densities={[1, 2]} class="size-[26px] object-contain" />
+            Corolla
+            <Icon d={ICONS.chevronDown} size={12} weight={2.2} class="text-muted" />
           </span>
         </div>
+        <span class="flex size-[30px] flex-none items-center justify-center rounded-full bg-primary-tint text-xs font-bold text-primary">
+          R
+        </span>
+      </div>
 
-        <div class="rounded-16 border border-border p-[13px] shadow-soft">
-          <div class="flex items-start justify-between">
-            <div>
-              <div class="text-[17px] font-bold tracking-[-0.02em]">Corolla XEi</div>
-              <div class="text-[11.5px] text-muted">Toyota · 2019</div>
-            </div>
-            <Image
-              src={carIcon}
-              alt=""
-              width={64}
-              height={64}
-              densities={[1, 2]}
-              class="-mt-3 -mr-1.5 -mb-4 size-16 object-contain"
-            />
-          </div>
-          <div class="mt-3 flex items-end justify-between">
-            <div>
-              <div class="text-[10.5px] text-muted">Km estimada hoje</div>
-              <div class="text-[23px] font-bold tracking-[-0.03em] tabular-nums">48.320</div>
-            </div>
-            <span class="rounded-9 border border-primary px-[11px] py-[7px] text-[11.5px] font-semibold text-primary">
-              Atualizar km
+      <div class="flex-1 overflow-hidden px-3 pt-2.5">
+        <div class="relative flex flex-col gap-3.5 overflow-hidden rounded-20 bg-band p-4 text-white">
+          <svg
+            class="pointer-events-none absolute inset-0 h-full w-full"
+            preserveAspectRatio="none"
+            viewBox="0 0 1000 340"
+          >
+            <path
+              d="M470 340 640 0"
+              style="stroke: var(--white)"
+              stroke-opacity=".07"
+              stroke-width="3"
+              stroke-dasharray="30 26"
+            ></path>
+            <path d="M330 340 560 0" style="stroke: var(--white)" stroke-opacity=".05" stroke-width="2"></path>
+          </svg>
+
+          <div class="relative flex items-center gap-3">
+            <span class="flex h-[54px] w-[68px] flex-none items-center justify-center overflow-hidden rounded-16 bg-white shadow-hero-media">
+              <Image
+                src={carIcon}
+                alt=""
+                width={50}
+                height={50}
+                densities={[1, 2]}
+                class="size-[50px] object-contain"
+              />
             </span>
-          </div>
-        </div>
-
-        <div class="flex gap-1.5">
-          <div class="flex-1 rounded-[11px] bg-over-bg p-[9px]">
-            <div class="text-[19px] font-bold text-over-fg">1</div>
-            <div class="text-[11px] text-over-label">vencido</div>
-          </div>
-          <div class="flex-1 rounded-[11px] bg-warn-bg p-[9px]">
-            <div class="text-[19px] font-bold text-warn-fg">2</div>
-            <div class="text-[11px] text-warn-label">em atenção</div>
-          </div>
-          <div class="flex-1 rounded-[11px] bg-surface-2 p-[9px]">
-            <div class="text-[19px] font-bold">14</div>
-            <div class="text-[11px] text-ink-2">em dia</div>
-          </div>
-        </div>
-
-        <div class="mt-0.5 text-base font-semibold tracking-[-0.02em]">Precisa de atenção</div>
-        <div class="-mt-1.5 flex flex-col">
-          {PHONE_ITEMS.map(p => (
-            <div class="flex flex-col gap-1.5 border-b border-divider py-2.5">
-              <div class="flex items-center gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="text-[13px] font-semibold">{p.name}</div>
-                  <div class="text-[11px] text-muted">{p.line}</div>
-                </div>
-                <StatusBadge tone={p.tone} class="px-2 py-[3px] text-[10.5px] font-semibold">
-                  {p.badge}
-                </StatusBadge>
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <div class="font-display text-[19px] leading-[1.05] font-extrabold tracking-[-0.01em] [font-stretch:112%]">
+                Toyota Corolla 2019
               </div>
-              <div class="h-[3px] rounded-[3px] bg-track">
-                <div class:list={['h-full rounded-[3px]', barTone[p.tone]]} style={`width: ${p.w}`} />
-              </div>
+              <span class="flex flex-col self-start overflow-hidden rounded-[5px] border-2 border-plate-ink bg-white">
+                <span class="h-[5px] bg-plate-blue"></span>
+                <span class="px-2 pb-px font-display text-[15px] font-extrabold tracking-[.1em] text-plate-ink [font-stretch:75%]">
+                  BRA2E19
+                </span>
+              </span>
             </div>
-          ))}
+          </div>
+
+          <div class="relative flex flex-col gap-1.5">
+            <span class="text-[11px] font-semibold text-on-band">Km estimada hoje · média de 1.200 km/mês</span>
+            <div class="flex items-center gap-2.5">
+              <span class="flex gap-[3px] rounded-10 bg-band-deep p-[5px] shadow-odometer">
+                {digits.map((d, i) => (
+                  <span
+                    class:list={[
+                      'flex h-[34px] w-[23px] items-center justify-center rounded-[5px] font-display text-[22px] font-extrabold [font-stretch:75%]',
+                      i === digits.length - 1 ? 'bg-track text-band' : 'bg-band-digit text-white',
+                    ]}
+                  >
+                    {d}
+                  </span>
+                ))}
+              </span>
+              <span class="font-display text-[16px] font-extrabold text-on-band">km</span>
+            </div>
+            <div class="mt-1 flex gap-2">
+              <span class="flex h-9 items-center rounded-10 bg-accent px-3.5 text-[12.5px] font-extrabold text-accent-ink">
+                Está certo
+              </span>
+              <span class="flex h-9 items-center rounded-10 border border-on-band-ghost px-3.5 text-[12.5px] font-semibold">
+                Corrigir km
+              </span>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col gap-1 rounded-16 border border-on-band-line bg-on-band-fill px-4 py-3.5">
+            <span class="text-[11.5px] font-semibold text-on-band">Saúde do carro</span>
+            <svg viewBox="0 0 220 124" class="mx-auto h-[104px] w-[184px]">
+              <path d={ARC} fill="none" style="stroke: var(--on-band-fill)" stroke-width="16"></path>
+              {arcs.map(a => (
+                <path
+                  d={ARC}
+                  fill="none"
+                  pathLength="100"
+                  style={`stroke: ${a.color}`}
+                  stroke-width="16"
+                  stroke-dasharray={a.dash}
+                  stroke-dashoffset={a.offset}
+                />
+              ))}
+              <g transform={`rotate(${needleDeg.toFixed(1)} 110 112)`}>
+                <path d="M110 112 L106 108 L110 40 L114 108 Z" style="fill: var(--white)"></path>
+              </g>
+              <circle cx="110" cy="112" r="9" style="fill: var(--band); stroke: var(--white)" stroke-width="3"></circle>
+            </svg>
+            <div class="text-center text-[12px]">
+              <span class="font-display text-[22px] font-extrabold">9 de 14</span>
+              <span class="text-on-band"> itens em dia</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="grid flex-none grid-cols-4 border-t border-divider bg-white px-1.5 pt-2 pb-[18px]">
+      <div class="absolute inset-x-0 bottom-[66px] bg-linear-to-b from-page/0 to-page to-30% px-3 pt-5 pb-2.5">
+        <span class="flex h-11 items-center justify-center gap-2 rounded-12 bg-primary text-[14px] font-semibold text-white">
+          <Icon d={ICONS.plus} size={17} weight={2.4} />
+          Registrar troca
+        </span>
+      </div>
+
+      <div class="absolute inset-x-0 bottom-0 grid h-[66px] grid-cols-4 border-t border-line bg-white px-1 pt-2">
         {PHONE_TABS.map((t, i) => (
           <div
             class:list={[
@@ -113,7 +175,7 @@ const barTone = { ok: 'bg-primary', warn: 'bg-warn-bar', over: 'bg-over-fg' } as
               i === 0 ? 'text-primary' : 'text-subtle',
             ]}
           >
-            <Icon d={t.d} size={20} weight={2} />
+            <Icon d={t.d} size={20} weight={1.9} />
             {t.label}
           </div>
         ))}
@@ -121,7 +183,7 @@ const barTone = { ok: 'bg-primary', warn: 'bg-warn-bar', over: 'bg-over-fg' } as
     </div>
   </div>
 
-  <div class="absolute top-[18%] left-0 box-content flex w-[250px] items-center gap-3 rounded-18 bg-white px-3.5 py-3 shadow-float">
+  <div class="absolute top-[7%] left-0 box-content flex w-[250px] items-center gap-3 rounded-18 bg-white px-3.5 py-3 shadow-float">
     <span class="flex size-[38px] flex-none items-center justify-center rounded-10 bg-warn-bg text-warn-fg">
       <Icon d={ICONS.bell} size={19} weight={2.2} />
     </span>
