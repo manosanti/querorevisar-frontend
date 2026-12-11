@@ -1,13 +1,6 @@
 // FIPE card texts (docs/domain.md#fipe-no-card-do-veículo).
 import { DAY_MS } from './constants.ts';
 
-export type FipeTrend = 'up' | 'down' | 'flat';
-
-export function fipeTrend(deltaPct: number | null | undefined): FipeTrend {
-  if (!deltaPct) return 'flat';
-  return deltaPct > 0 ? 'up' : 'down';
-}
-
 /** v14: "+1,2% em 30 dias", "−0,8% em 30 dias" (minus sign) or "Estável em 30 dias". deltaPct is a percentage. */
 export function fipeDeltaText(deltaPct: number | null | undefined): string {
   const rounded = Math.round((deltaPct ?? 0) * 10) / 10;
